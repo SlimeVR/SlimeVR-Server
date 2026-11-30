@@ -586,6 +586,8 @@ settings-driver-bones-description = Which bones this output sends is configured 
 settings-driver-bones-link = Open Bone Routing
 settings-driver-velocity = Send velocity
 settings-driver-velocity-description = Send linear and angular velocity data to the driver. Allows SteamVR/Monado tracker pose prediction and compatibility with applications that expect this data.
+settings-driver-controller_tracking_fallback = Controller tracking fallback
+settings-driver-controller_tracking_fallback-description = Override your controllers' tracking, with trackers mounted on your arms and hands, when your controllers lose tracking
 
 ## Tracker mechanics
 settings-general-mounting_method = Mounting calibration method
