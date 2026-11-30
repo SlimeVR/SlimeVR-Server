@@ -27,6 +27,7 @@ const val OFFSET_LIMIT_MAX = 0.20f
 const val COM_DISTANCE_MULTIPLIER = 1.5f
 const val LIFT_MIN = -0.85f
 const val LIFT_MAX = 0.4f
+const val ANKLE_MULTIPLIER = 1.25f
 
 // Parameters to decide if a foot should be locked
 // Higher makes it harder to unlock after being locked
@@ -226,6 +227,7 @@ class SkatingCorrectionTargetProcessor(val settings: Settings, val skeleton: Ske
 
 		for ((bodyPart, ikTargetBodyPart, liftBodyPart) in skatingBodyParts) {
 			val bone = fk[bodyPart] ?: continue
+			val inputBone = inputSkeleton[bodyPart] ?: continue
 			val ikBone = fk[ikTargetBodyPart] ?: continue
 			val liftBone = fk[liftBodyPart] ?: continue
 			val curPosition = mutableIkTargets[ikTargetBodyPart] ?: ikBone.tailPosition
@@ -235,8 +237,10 @@ class SkatingCorrectionTargetProcessor(val settings: Settings, val skeleton: Ske
 			val comMultiplier = computeComMultiplier(comDistances[bodyPart] ?: continue, comDistancesAverage)
 			// liftMultiplier decreases the threshold when the upper leg is lifted. Useful when sitting/lying down
 			val liftMultiplier = computeLiftMultiplier(liftBone.localTailPosition)
+			// ankleMultiplier increases the threshold if the foot doesn't have its own accel data
+			val ankleMultiplier = if (inputBone.isAccelerationActive) 1f else ANKLE_MULTIPLIER
 			// Apply multipliers to the acceleration threshold
-			val scaledAccelerationThreshold = accelerationThreshold * comMultiplier * liftMultiplier
+			val scaledAccelerationThreshold = accelerationThreshold * comMultiplier * liftMultiplier * ankleMultiplier
 
 			// Compute if the body part should be locked
 			val floorLocked = floorLocked(lastState.locked, curPosition, floorLevel)
