@@ -46,6 +46,7 @@ data class BoneRoutingConfig(
 data class DriverConfig(
 	val enabled: Boolean = true,
 	val sendVelocity: Boolean = false,
+	val controllerTrackingFallback: Boolean = false,
 )
 
 // Used in TrackerActionConfig

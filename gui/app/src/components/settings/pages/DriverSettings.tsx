@@ -33,12 +33,14 @@ import { defineSettingsPage } from '@/components/settings/settings-definitions';
 type DriverForm = {
   enabled: boolean;
   sendVelocity: boolean;
+  controllerTrackingFallback: boolean;
 };
 
 function toForm(settings: DriverSettingsResponseT): DriverForm {
   return {
     enabled: settings.enabled,
     sendVelocity: settings.sendVelocity,
+    controllerTrackingFallback: settings.controllerTrackingFallback,
   };
 }
 
@@ -108,6 +110,11 @@ export const driverSettingsPage = defineSettingsPage({
           title: 'settings-driver-velocity',
           description: 'settings-driver-velocity-description',
         },
+        controllerTrackingFallback: {
+          title: 'settings-driver-controller_tracking_fallback',
+          description:
+            'settings-driver-controller_tracking_fallback-description',
+        },
       },
     },
   },
@@ -137,6 +144,7 @@ export function DriverSettings() {
     const settingsReq = new ChangeDriverSettingsRequestT();
     settingsReq.enabled = values.enabled;
     settingsReq.sendVelocity = values.sendVelocity;
+    settingsReq.controllerTrackingFallback = values.controllerTrackingFallback;
     sendRPCPacket(RpcMessage.ChangeDriverSettingsRequest, settingsReq);
   };
 
@@ -240,6 +248,19 @@ export function DriverSettings() {
                   control={control}
                   name="sendVelocity"
                   id="driver-velocity"
+                />
+              }
+            />
+            <SettingRow
+              setting={groups.data.rows.controllerTrackingFallback}
+              controlId="driver-controller-tracking-fallback"
+              {...resetTo('controllerTrackingFallback')}
+              control={
+                <CheckBox
+                  variant="toggle"
+                  control={control}
+                  name="controllerTrackingFallback"
+                  id="driver-controller-tracking-fallback"
                 />
               }
             />
