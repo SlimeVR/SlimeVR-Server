@@ -36,7 +36,7 @@ private const val SMOOTHING_MS_MAX = 50.0
 
 // Prediction
 private const val PREDICTION_MS_MAX = 30.0
-private val PREDICTION_CARRYOVER_TIME = 20.milliseconds // TODO might need to be tuned
+private val PREDICTION_CARRYOVER_TIME = 25.milliseconds
 private const val MAX_PREDICTION_CARRYOVER_RATIO = 0.5
 
 // Used to minimize latency even more for arm tracking where it is more noticeable
