@@ -75,6 +75,8 @@ class LocalizerResetBehaviour(val settings: Settings) : SkeletonBehaviour {
  */
 class YouSpinMeRightRoundBehaviour(val inputHz: Int = 100, val speed: Float = 1f, val randomPacketLoss: Float = 0f, val constantPacketLoss: Float = 0f, val sendPosition: Boolean = false) : SkeletonBehaviour {
 	override fun observe(receiver: Skeleton) {
+		println("YouSpinMeRightRoundBehaviour sending fake bone data for simulation.")
+
 		receiver.context.scope.launch {
 			val interval = (millisecondsInSecond / inputHz.toFloat()).toLong().milliseconds
 			val startTime = timeSource.markNow()

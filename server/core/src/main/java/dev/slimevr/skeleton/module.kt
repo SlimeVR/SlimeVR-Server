@@ -17,6 +17,7 @@ import dev.slimevr.skeleton.inputprocessors.FilteringInputProcessor
 import dev.slimevr.skeleton.inputprocessors.FingersInputProcessor
 import dev.slimevr.skeleton.inputprocessors.HeadPositionFallbackInputProcessor
 import dev.slimevr.skeleton.inputprocessors.NeckInputProcessor
+import dev.slimevr.skeleton.inputprocessors.PacketDropSimulatorInputProcessor
 import dev.slimevr.skeleton.inputprocessors.SpineInputProcessor
 import dev.slimevr.skeleton.inputprocessors.ToesInputProcessor
 import dev.slimevr.skeleton.targetprocessors.FloorClipTargetProcessor
@@ -262,12 +263,13 @@ class Skeleton(
 				ProportionsBehaviour(ctx.config.userConfig),
 				HeightLogBehaviour(),
 				LocalizerResetBehaviour(settings),
-// 				YouSpinMeRightRoundBehaviour(inputHz = 100, speed = 1f, randomPacketLoss = 0f, constantPacketLoss = 0f, sendPosition = true),
+// 				YouSpinMeRightRoundBehaviour(inputHz = 100, speed = 1f, randomPacketLoss = 0.9f, constantPacketLoss = 0f, sendPosition = false),
 				ComputedSkeletonBehaviour(
 					hz = hz,
 					waiter = waiter,
 					// Run before FK on the inputs
 					inputProcessors = listOf(
+//						PacketDropSimulatorInputProcessor(0.85f),
 						FilteringInputProcessor(settings),
 						HeadPositionFallbackInputProcessor(),
 						FallbackInputProcessor(),
