@@ -89,8 +89,9 @@ suspend fun handleSolarXRBridge(
 			}
 		},
 	)
+	val name = bridge.context.name
 
-	AppLogger.solarxr.info("SolarXR[${bridge.id}] connected ($transport)")
+	AppLogger.solarxr.info("$name connected ($transport)")
 	appContext.server.context.dispatch(VRServerActions.SolarXRConnected(bridge))
 
 	// One builder and one send buffer for the life of the connection. clear() keeps the buffer it has
@@ -121,7 +122,7 @@ suspend fun handleSolarXRBridge(
 			onSolarXRMessage(MessageBundle.decode(reader, reader.getInt(0)), bridge)
 		}
 	} finally {
-		AppLogger.solarxr.info("SolarXR[${bridge.id}] disconnected ($transport)")
+		AppLogger.solarxr.info("$name disconnected ($transport)")
 		bridge.disconnect()
 		coroutineContext.cancelChildren()
 	}

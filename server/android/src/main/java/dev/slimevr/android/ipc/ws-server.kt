@@ -37,8 +37,9 @@ suspend fun createAndroidSolarXRWebsocketServer(appContext: AppContextProvider) 
 						appContext = appContext,
 						scope = this,
 					)
+					val name = bridge.context.name
 
-					AppLogger.ipc.info("SolarXR[${bridge.id}] connected (websocket)")
+					AppLogger.ipc.info("$name connected (websocket)")
 					appContext.server.context.dispatch(VRServerActions.SolarXRConnected(bridge))
 
 					bridge.outbound.on<MessageBundle> { bundle ->
@@ -54,7 +55,7 @@ suspend fun createAndroidSolarXRWebsocketServer(appContext: AppContextProvider) 
 							for (frame in incoming) {
 								when (frame) {
 									is Frame.Binary -> emit(frame.data)
-									is Frame.Close -> AppLogger.ipc.info("SolarXR[${bridge.id}] connection closed")
+									is Frame.Close -> AppLogger.ipc.info("$name connection closed")
 									else -> {}
 								}
 							}
@@ -63,7 +64,7 @@ suspend fun createAndroidSolarXRWebsocketServer(appContext: AppContextProvider) 
 							onSolarXRMessage(MessageBundle.decode(reader, reader.getInt(0)), bridge)
 						}
 					} finally {
-						AppLogger.ipc.info("SolarXR[${bridge.id}] disconnected (websocket)")
+						AppLogger.ipc.info("$name disconnected (websocket)")
 						bridge.disconnect()
 					}
 				}
