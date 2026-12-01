@@ -269,7 +269,7 @@ class Skeleton(
 					waiter = waiter,
 					// Run before FK on the inputs
 					inputProcessors = listOf(
-//						PacketDropSimulatorInputProcessor(0.85f),
+// 						PacketDropSimulatorInputProcessor(0.85f),
 						FilteringInputProcessor(settings),
 						HeadPositionFallbackInputProcessor(),
 						FallbackInputProcessor(),
