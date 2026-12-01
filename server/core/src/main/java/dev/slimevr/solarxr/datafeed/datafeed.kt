@@ -207,10 +207,7 @@ class DataFeedInitBehaviour(
 
 			receiver.datafeedTimers.forEach { it.cancelAndJoin() }
 
-			AppLogger.solarxr.info(
-				"SolarXR[${receiver.id}] data feed started: " +
-					dataFeeds.joinToString { "every ${it.minimumTimeSinceLast}ms" },
-			)
+			AppLogger.solarxr.info("Started ${dataFeeds.size} data feeds: " + dataFeeds.joinToString { "${it.minimumTimeSinceLast}ms" })
 
 			val timers = dataFeeds.mapIndexed { index, config ->
 				receiver.context.scope.launch {
