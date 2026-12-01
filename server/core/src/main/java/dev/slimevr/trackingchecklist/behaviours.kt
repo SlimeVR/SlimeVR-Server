@@ -183,8 +183,6 @@ class SteamVRHandsCheckBehaviour(
 			routes: Routes,
 			driverConnected: Boolean,
 		): TrackingChecklistStep {
-			// The skeleton computes a hand bone from the arm chain, so routing one sends a hand
-			// tracker to SteamVR whether or not the user wears anything on that hand.
 			val handsSentToDriver = HAND_BONES.any { hand -> routes[hand]?.contains(RoutingOutput.DRIVER) == true }
 			val handTrackers = trackers.filter { tracker -> tracker.bodyPart in HAND_BONES }
 			// Controllers reach us back through the driver, anything else on a hand is a
