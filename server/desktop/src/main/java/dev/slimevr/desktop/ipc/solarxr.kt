@@ -18,6 +18,7 @@ import dev.slimevr.solarxr.onSolarXRMessage
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +32,7 @@ import okio.Buffer
 import solarxr_protocol.MessageBundle
 import solarxr_protocol.rpc.EnableSteamVRDriverRequest
 import solarxr_protocol.rpc.OpenKeybindSettingsRequest
+import java.io.IOException
 import java.nio.ByteBuffer
 
 class EnableSteamVRDriverBehaviour : SolarXRBridgeBehaviour {
@@ -104,7 +106,12 @@ suspend fun handleSolarXRBridge(
 		fbb.clear()
 		fbb.finish(bundle.encode(JvmFlatBufferWriter(fbb)))
 		sendBuffer.write(fbb.dataBuffer())
-		send(sendBuffer)
+		try {
+			send(sendBuffer)
+		} catch (e: IOException) {
+			AppLogger.solarxr.warn("Exception when sending bundle to $name: ${e.message}")
+			cancel()
+		}
 	}.launchIn(this)
 
 	bridge.startObserving()
