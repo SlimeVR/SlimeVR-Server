@@ -590,11 +590,11 @@ settings-driver-velocity-description = Send linear and angular velocity data to 
 settings-driver-controller_tracking_fallback = Controller tracking fallback
 settings-driver-controller_tracking_fallback-description = Takes over your controllers' tracking when they lose tracking. Requires trackers mounted on your arms and hands.
 settings-driver-controller_tracking_fallback-pose_deadzone = Pose deadzone
-settings-driver-controller_tracking_fallback-pose_deadzone-description = How far the controller position and hand tracker position can diverge before the hand tracker takes over controller tracking.
+settings-driver-controller_tracking_fallback-pose_deadzone-description = How far the controller and hand tracker positions need to diverge before the hand tracker takes over controller tracking.
 settings-driver-controller_tracking_fallback-interpolation = Interpolate on override begin
-settings-driver-controller_tracking_fallback-interpolation-description = Interpolate from the last good pose from the controller toward the pose from your hand tracker when it starts taking over.
-settings-driver-controller_tracking_fallback-interpolation_duration = Interpolation duration
-settings-driver-controller_tracking_fallback-interpolation_duration-description = How long the interpolation should last; as the elapsed time since takeover start increases, the takeover pose will be closer to the pose from your hand tracker.
+settings-driver-controller_tracking_fallback-interpolation-description = Smoothly transition from the controller's last good pose toward your hand tracker's pose when it starts taking over.
+settings-driver-controller_tracking_fallback-interpolation_range = Maximum interpolation range
+settings-driver-controller_tracking_fallback-interpolation_range-description = The maximum allowed range (difference between controller and hand tracker position) interpolation should be performed within; as the difference between the two gets closer to the maximum range, the takeover pose will be closer to the pose from your hand tracker.
 
 ## Tracker mechanics
 settings-general-mounting_method = Mounting calibration method

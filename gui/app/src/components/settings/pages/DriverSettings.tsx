@@ -39,7 +39,7 @@ type DriverForm = {
     enabled: boolean;
     poseDeadzone: number;
     interpolation: boolean;
-    interpolationDuration: number;
+    interpolationRange: number;
   };
 };
 
@@ -51,8 +51,7 @@ function toForm(settings: DriverSettingsResponseT): DriverForm {
       enabled: settings.controllerTrackingFallback,
       poseDeadzone: settings.controllerTrackingFallbackPoseDeadzone,
       interpolation: settings.controllerTrackingFallbackInterpolation,
-      interpolationDuration:
-        settings.controllerTrackingFallbackInterpolationDuration,
+      interpolationRange: settings.controllerTrackingFallbackInterpolationRange,
     },
   };
 }
@@ -143,11 +142,11 @@ export const driverSettingsPage = defineSettingsPage({
           description:
             'settings-driver-controller_tracking_fallback-interpolation-description',
         },
-        controllerTrackingFallbackInterpolationDuration: {
+        controllerTrackingFallbackInterpolationRange: {
           title:
-            'settings-driver-controller_tracking_fallback-interpolation_duration',
+            'settings-driver-controller_tracking_fallback-interpolation_range',
           description:
-            'settings-driver-controller_tracking_fallback-interpolation_duration-description',
+            'settings-driver-controller_tracking_fallback-interpolation_range-description',
         },
       },
     },
@@ -185,8 +184,8 @@ export function DriverSettings() {
       values.controllerTrackingFallback.poseDeadzone;
     settingsReq.controllerTrackingFallbackInterpolation =
       values.controllerTrackingFallback.interpolation;
-    settingsReq.controllerTrackingFallbackInterpolationDuration =
-      values.controllerTrackingFallback.interpolationDuration;
+    settingsReq.controllerTrackingFallbackInterpolationRange =
+      values.controllerTrackingFallback.interpolationRange;
     sendRPCPacket(RpcMessage.ChangeDriverSettingsRequest, settingsReq);
   };
 
@@ -239,12 +238,6 @@ export function DriverSettings() {
     unitDisplay: 'narrow',
     maximumFractionDigits: 2,
   });
-  const secondsFormat = new Intl.NumberFormat(currentLocales, {
-    style: 'unit',
-    unit: 'second',
-    unitDisplay: 'narrow',
-    maximumFractionDigits: 2,
-  });
 
   const toggle = (name: FieldPath<DriverForm>) => ({
     ...resetTo(name),
@@ -258,7 +251,7 @@ export function DriverSettings() {
       />
     ),
   });
-  const timeSelector = (
+  const stepper = (
     name: FieldPath<DriverForm>,
     numberFormat: Intl.NumberFormat,
     min: number,
@@ -340,7 +333,7 @@ export function DriverSettings() {
                 setting={
                   groups.features.rows.controllerTrackingFallbackPoseDeadzone
                 }
-                {...timeSelector(
+                {...stepper(
                   'controllerTrackingFallback.poseDeadzone',
                   metresFormat,
                   0.1,
@@ -358,13 +351,13 @@ export function DriverSettings() {
                 <SettingRow
                   setting={
                     groups.features.rows
-                      .controllerTrackingFallbackInterpolationDuration
+                      .controllerTrackingFallbackInterpolationRange
                   }
-                  {...timeSelector(
-                    'controllerTrackingFallback.interpolationDuration',
-                    secondsFormat,
-                    0.1,
-                    2.0,
+                  {...stepper(
+                    'controllerTrackingFallback.interpolationRange',
+                    metresFormat,
+                    0.2,
+                    6.0,
                     0.1
                   )}
                 />
