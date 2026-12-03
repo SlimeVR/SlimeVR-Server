@@ -25,6 +25,9 @@ internal fun buildDriverSettingsResponse(config: DriverConfig) = DriverSettingsR
 	enabled = config.enabled,
 	sendVelocity = config.sendVelocity,
 	controllerTrackingFallback = config.controllerTrackingFallback,
+	controllerTrackingFallbackPoseDeadzone = config.controllerTrackingFallbackPoseDeadzone,
+	controllerTrackingFallbackInterpolation = config.controllerTrackingFallbackInterpolation,
+	controllerTrackingFallbackInterpolationDuration = config.controllerTrackingFallbackInterpolationDuration,
 )
 
 class DriverSettingsBehaviour(
@@ -52,6 +55,9 @@ class DriverSettingsBehaviour(
 							enabled = req.enabled,
 							sendVelocity = req.sendVelocity,
 							controllerTrackingFallback = req.controllerTrackingFallback,
+							controllerTrackingFallbackPoseDeadzone = req.controllerTrackingFallbackPoseDeadzone,
+							controllerTrackingFallbackInterpolation = req.controllerTrackingFallbackInterpolation,
+							controllerTrackingFallbackInterpolationDuration = req.controllerTrackingFallbackInterpolationDuration,
 						),
 					)
 				},
