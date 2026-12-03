@@ -49,7 +49,7 @@ data class DriverConfig(
 	val controllerTrackingFallback: Boolean = false,
 	val controllerTrackingFallbackPoseDeadzone: Float = 0.2f,
 	val controllerTrackingFallbackInterpolation: Boolean = true,
-	val controllerTrackingFallbackInterpolationDuration: Float = 0.5f,
+	val controllerTrackingFallbackInterpolationRange: Float = 0.5f,
 )
 
 // Used in TrackerActionConfig
