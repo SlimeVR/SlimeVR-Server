@@ -141,8 +141,6 @@ reset-mounting = 重置佩戴
 reset-mounting-feet = 重置脚部佩戴
 reset-mounting-fingers = 重置手指佩戴
 reset-yaw = 重置航向轴
-reset-error-mounting-need_full_reset = 佩戴校准前需要先执行完整重置
-reset-error-yaw-need_full_reset = 航向轴重置前需要先执行完整重置
 
 ## Navigation bar
 
@@ -403,20 +401,16 @@ settings-general-interface-lang-description = 更改要使用的默认语言
 settings-general-interface-lang-placeholder = 选择要使用的语言
 # Keep the font name untranslated
 settings-interface-appearance-font = 字体
-settings-interface-appearance-font-description = 修改使用的字体。
 settings-interface-appearance-font-placeholder = 默认字体
 settings-interface-appearance-font-os_font = 系统字体
 settings-interface-appearance-font-slime_font = 默认字体
 settings-interface-appearance-font_size = 字体缩放
-settings-interface-appearance-font_size-description = 这会影响除此设置面板外所有界面的字体大小。
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = 声音反馈
-settings-general-interface-feedback_sound-description = 开启此选项会在触发重置时发出提示音
 settings-general-interface-feedback_sound-volume = 提示音音量
 settings-general-interface-connected_trackers_warning = 已连接追踪器警告
-settings-general-interface-connected_trackers_warning-description = 启用本选项后，每次当退出 SlimeVR 时仍有追踪器连接着会显示通知，提醒你在使用完毕时关闭追踪器电源来节省电池电量。
 
 ## Behavior settings
 
