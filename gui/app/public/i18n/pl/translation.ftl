@@ -140,8 +140,6 @@ reset-mounting = Zresetuj położenie
 reset-mounting-feet = Zresetuj mocowanie stóp
 reset-mounting-fingers = Zresetuj mocowanie palców
 reset-yaw = Reset odchylenia
-reset-error-mounting-need_full_reset = Potrzebny jest pełny reset przed montażem
-reset-error-yaw-need_full_reset = Potrzebny jest pełny reset przed resetem obrotu
 
 ## Navigation bar
 
@@ -398,20 +396,16 @@ settings-general-interface-lang-description = Zmień podstawowy język jaki chce
 settings-general-interface-lang-placeholder = Wybierz język, który będziesz używać
 # Keep the font name untranslated
 settings-interface-appearance-font = Czcionka interfejsu użytkownika
-settings-interface-appearance-font-description = Spowoduje to zmianę czcionki używanej przez interfejs
 settings-interface-appearance-font-placeholder = Domyślna czcionka
 settings-interface-appearance-font-os_font = Czcionka systemu operacyjnego
 settings-interface-appearance-font-slime_font = Domyślna czcionka
 settings-interface-appearance-font_size = Skalowanie czcionki
-settings-interface-appearance-font_size-description = Wpływa to na rozmiar czcionki całego interfejsu z wyjątkiem tego panelu ustawień
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Dźwięk zwrotny
-settings-general-interface-feedback_sound-description = Ta opcja odtworzy dźwięk, gdy reset zostanie uruchomiony
 settings-general-interface-feedback_sound-volume = Poziom głośności dzwięku zwrotnego
 settings-general-interface-connected_trackers_warning = Ostrzeżenie o podłączonych trackerach
-settings-general-interface-connected_trackers_warning-description = Ta opcja wyświetli wyskakujące okienko za każdym razem, gdy spróbujesz wyjść ze SlimeVR, mając jeden lub więcej podłączonych trackerów. Przypomina o wyłączeniu trackerów, gdy skończysz, aby wydłużyć żywotność baterii.
 
 ## Behavior settings
 
