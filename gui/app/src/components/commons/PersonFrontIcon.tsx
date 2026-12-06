@@ -151,14 +151,6 @@ export function PersonFrontIcon({
 
       <circle
         className="body-part-circle"
-        cx="102"
-        cy="393"
-        r={CIRCLE_RADIUS}
-        id="right-toes"
-      />
-
-      <circle
-        className="body-part-circle"
         cx="15"
         cy="207"
         r={CIRCLE_RADIUS}
@@ -207,13 +199,6 @@ export function PersonFrontIcon({
         cy="372"
         r={CIRCLE_RADIUS}
         id={BodyPart[SIDES[left].foot]}
-      />
-      <circle
-        className="body-part-circle"
-        cx="62"
-        cy="393"
-        r={CIRCLE_RADIUS}
-        id="left-toes"
       />
     </svg>
   );
