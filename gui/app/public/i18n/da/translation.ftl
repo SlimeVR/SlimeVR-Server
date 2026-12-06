@@ -252,7 +252,6 @@ settings-general-interface-lang-placeholder = Vælg det sprog, der skal bruges
 ## Notification settings
 
 settings-general-interface-feedback_sound = Feedback lyd
-settings-general-interface-feedback_sound-description = Denne indstilling afspiller en lyd, når du nulstiller
 settings-general-interface-feedback_sound-volume = Feedback lydstyrke
 
 ## Behavior settings
