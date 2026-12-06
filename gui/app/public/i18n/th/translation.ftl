@@ -140,8 +140,6 @@ reset-mounting = รีเซ็ตตั้งศูนย์การติด
 reset-mounting-feet = รีเซ็ตทิศทางติดตั้งเท้า
 reset-mounting-fingers = รีเซ็ตการติดตั้งนิ้วมือ
 reset-yaw = รีเซ็ตแกนตั้ง
-reset-error-mounting-need_full_reset = ต้องรีเซ็ตทั้งหมดก่อนการตั้งศูนย์การติดตั้ง
-reset-error-yaw-need_full_reset = ต้องรีเซ็ตทั้งหมดก่อนรีเซ็ตแกนตั้ง
 
 ## Navigation bar
 
@@ -393,20 +391,16 @@ settings-general-interface-lang-description = เปลี่ยนภาษา�
 settings-general-interface-lang-placeholder = เลือกภาษาที่จะใช้
 # Keep the font name untranslated
 settings-interface-appearance-font = ฟอนต์ของ GUI
-settings-interface-appearance-font-description = ตัวเลือกนี้เปลี่ยนฟอนต์ที่ใช้อินเทอร์เฟซ
 settings-interface-appearance-font-placeholder = ฟอนต์เริ่มต้น
 settings-interface-appearance-font-os_font = ฟอนต์ของ OS
 settings-interface-appearance-font-slime_font = Font เริ่มต้น
 settings-interface-appearance-font_size = ขนาดฟอนต์พื้นฐาน
-settings-interface-appearance-font_size-description = ตัวเลือกนี้ส่งผลต่อขนาดฟอนต์ของอินเทอร์เฟซทั้งหมด ยกเว้นแผงการตั้งค่านี้
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = การแจ้งเตือนด้วยเสียง
-settings-general-interface-feedback_sound-description = ตัวเลือกนี้จะเล่นเสียงเมื่อมีการใช้การรีเซ็ต
 settings-general-interface-feedback_sound-volume = ระดับเสียง
 settings-general-interface-connected_trackers_warning = แจ้งเตือนแทร็กเกอร์ที่ยังเปิดอยู่
-settings-general-interface-connected_trackers_warning-description = ตัวเลือกนี้จะแสดงหน้าต่างป๊อปอัพทุกครั้งที่คุณพยายามออกจาก SlimeVR ในขณะที่มีแทร็กเกอร์เชื่อมต่ออยู่ตั้งแต่หนึ่งตัวขึ้นไป เตือนให้คุณปิดแทร็กเกอร์เมื่อใช้งานเสร็จเพื่อรักษาอายุแบตเตอรี่
 
 ## Behavior settings
 
