@@ -173,10 +173,6 @@ reset-mounting-feet = 重置腳部配戴
 reset-mounting-toes = 腳趾校正
 reset-mounting-fingers = 重置手指配戴
 reset-yaw = 左右偏擺重置
-reset-error-mounting-need_full_reset = 配戴校正前需要完整重置
-reset-error-yaw-need_full_reset = 左右偏擺重置前需要完整重置
-reset-error-need_positional_head = 踏步配戴校正需要搭配 VR 頭戴顯示器或是可定位的追蹤器
-reset-error-no_trackers = 沒有可用的追蹤器
 reset-error-no_feet_tracker = 未指定/沒有腳部追蹤器
 
 ## Navigation bar
@@ -605,20 +601,16 @@ settings-general-interface-crowdin_in_context-enable = 開啟情境式翻譯
 settings-general-interface-crowdin_in_context-close = 關閉情境式翻譯
 # Keep the font name untranslated
 settings-interface-appearance-font = UI 字體
-settings-interface-appearance-font-description = 本設定會修改 UI 所使用的字體。
 settings-interface-appearance-font-placeholder = 預設字體
 settings-interface-appearance-font-os_font = 作業系統字體
 settings-interface-appearance-font-slime_font = 預設字體
 settings-interface-appearance-font_size = 文字縮放
-settings-interface-appearance-font_size-description = 本設定會影響整個 UI 的文字大小，除了本設定面板以外。
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = 聲音回饋
-settings-general-interface-feedback_sound-description = 啟用本選項後，觸發重置時會發出提示音。
 settings-general-interface-feedback_sound-volume = 聲音回饋音量
 settings-general-interface-connected_trackers_warning = 已連接追蹤器警告
-settings-general-interface-connected_trackers_warning-description = 啟用本選項後，每次當退出 SlimeVR 時仍有追蹤器連接著會顯示通知，提醒你在使用完畢時關閉追蹤器電源來節省電池電量。
 
 ## Behavior settings
 
@@ -647,7 +639,6 @@ settings-interface-behavior-skeleton_mesh-label = 使用 3D 造形
 settings-interface-behavior-skeleton_mesh-lines = 線形
 settings-interface-behavior-skeleton_mesh-mesh = 3D 造形
 settings-interface-behavior-controller_nav = 遊戲控制器操作
-settings-interface-behavior-controller_nav-description = 使用遊戲控制器選擇項目操作，十字鍵或左搖桿移動游標，A 鍵選擇，B 鍵返回，只有在連接控制器時才會使用。按住 Ctrl 或是 Alt 加上鍵盤方向鍵會以相同方式移動游標。
 
 ## Serial settings
 
@@ -840,7 +831,6 @@ settings-home-table_columns = 表格欄位
 settings-home-table_columns-desc = 選擇哪些欄位要顯示在追蹤器表格上
 settings-home-display_group = 顯示
 settings-home-tracker_display = 追蹤器資訊
-settings-home-tracker_display-desc = 選擇哪些額外資訊要顯示在追蹤器上
 settings-home-tracker_display-battery_voltage = 電池電壓
 settings-home-tracker_display-numeric_signal = 訊號強度數值
 
@@ -1238,7 +1228,6 @@ home-settings-close = 關閉
 home-connection_group-wifi = Wi-Fi 追蹤器
 home-connection_group-driver = VR 裝置
 home-no_trackers-title = 追蹤器尚未連接
-home-no_trackers-description = 連接追蹤器或是打開既有的追蹤器來開始使用
 home-no_trackers-connect = 連接追蹤器
 home-no_trackers-guide = 閱讀設定指南
 # Accessible names and tooltips for the icon-only buttons in a connection group's toolbox
