@@ -139,8 +139,6 @@ reset-mounting = Reinicio de montura
 reset-mounting-feet = Restablecer montura de los pies
 reset-mounting-fingers = Restablecer montura de los dedos
 reset-yaw = Reinicio horizontal
-reset-error-mounting-need_full_reset = Es necesario un reinicio completo antes de montar
-reset-error-yaw-need_full_reset = Es necesario un reinicio completo antes del reinicio horizontal
 reset-error-no_feet_tracker = Tracker de pie sin asignar
 
 ## Navigation bar
@@ -376,20 +374,16 @@ settings-general-interface-lang-description = Cambia el idioma que quieras usar.
 settings-general-interface-lang-placeholder = Selecciona el idioma a utilizar
 # Keep the font name untranslated
 settings-interface-appearance-font = Fuente de la interfaz
-settings-interface-appearance-font-description = Esto cambia el estilo de letra utilizado por la interfaz.
 settings-interface-appearance-font-placeholder = Fuente predeterminada
 settings-interface-appearance-font-os_font = Fuente del sistema operativo
 settings-interface-appearance-font-slime_font = Fuente predeterminada
 settings-interface-appearance-font_size = Tamaño base de la fuente
-settings-interface-appearance-font_size-description = Esto afecta al tamaño de las letras en toda la interfaz excepto en este panel de ajustes.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Sonido de feedback
-settings-general-interface-feedback_sound-description = Esta opción reproducirá un sonido cuando se realice un reinicio.
 settings-general-interface-feedback_sound-volume = Volumen del sonido de feedback
 settings-general-interface-connected_trackers_warning = Advertencia de trackers conectados
-settings-general-interface-connected_trackers_warning-description = Esta opción hará que aparezca un pop-up cada vez que intentas salir de SlimeVR mientras tienes uno o más trackers conectados. Te recuerda de apagar tus trackers cuando ya paraste de usarlos así preservas la duración de la batería.
 
 ## Behavior settings
 
