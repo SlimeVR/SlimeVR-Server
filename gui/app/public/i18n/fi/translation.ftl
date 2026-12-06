@@ -276,20 +276,16 @@ settings-general-interface-lang-description = Vaihda oletuskieli, jota haluat k�
 settings-general-interface-lang-placeholder = Valitse käytettävä kieli
 # Keep the font name untranslated
 settings-interface-appearance-font = GUI-fontti
-settings-interface-appearance-font-description = Tämä muuttaa käyttöliittymän käyttämää fonttia.
 settings-interface-appearance-font-placeholder = Oletusfontti
 settings-interface-appearance-font-os_font = OS-fontti
 settings-interface-appearance-font-slime_font = Oletusfontti
 settings-interface-appearance-font_size = Perusfontin skaalaus
-settings-interface-appearance-font_size-description = Tämä vaikuttaa koko käyttöliittymän fonttikokoon tätä asetuspaneelia lukuun ottamatta.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Palaute ääni
-settings-general-interface-feedback_sound-description = Tämä asetus toistaa äänen nollauksen tapahtuessa.
 settings-general-interface-feedback_sound-volume = Palaute äänen voimakkuus
 settings-general-interface-connected_trackers_warning = Yhdistettyjen jäljittimien varoitus
-settings-general-interface-connected_trackers_warning-description = Tämä vaihtoehto näyttää ponnahdusikkunan aina, kun yrität poistua SlimeVR:stä, kun sinulla on yksi tai useampi yhdistetty jäljitin. Se muistuttaa sinua sammuttamaan jäljittimet, kun olet valmis, akun käyttöiän säästämiseksi.
 
 ## Behavior settings
 
