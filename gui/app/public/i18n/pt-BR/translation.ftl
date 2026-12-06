@@ -139,8 +139,6 @@ reset-mounting = Calibração de Montagem
 reset-mounting-feet = Calibrar Pés
 reset-mounting-fingers = Calibrar Dedos
 reset-yaw = Redefinir Rápido (Guinada)
-reset-error-mounting-need_full_reset = É necessário fazer uma redefinição completa antes da montagem
-reset-error-yaw-need_full_reset = É necessário executar "Redefinir Tudo" antes de "Redefinir Rápido (Guinada)"
 
 ## Navigation bar
 
@@ -399,20 +397,16 @@ settings-general-interface-lang-description = Alterar o idioma padrão que prete
 settings-general-interface-lang-placeholder = Selecione o idioma que vai usar
 # Keep the font name untranslated
 settings-interface-appearance-font = Fonte da interface
-settings-interface-appearance-font-description = Isso altera a fonte usada pela interface.
 settings-interface-appearance-font-placeholder = Fonte padrão
 settings-interface-appearance-font-os_font = Fonte do sistema
 settings-interface-appearance-font-slime_font = Fonte padrão
 settings-interface-appearance-font_size = Escala da fonte
-settings-interface-appearance-font_size-description = Isso afeta o tamanho da fonte de toda a interface, exceto neste painel de configurações.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Som de feedback
-settings-general-interface-feedback_sound-description = Essa opção reproduzirá um som quando um reset for acionado.
 settings-general-interface-feedback_sound-volume = Volume do som de feedback
 settings-general-interface-connected_trackers_warning = Aviso de trackers conectados
-settings-general-interface-connected_trackers_warning-description = Essa opção exibirá um pop-up toda vez que você tentar fechar o SlimeVR enquanto tiver um ou mais trackers conectados. Ela o lembrará de desligar os trackers quando você terminar para preservar a vida útil da bateria.
 
 ## Behavior settings
 
