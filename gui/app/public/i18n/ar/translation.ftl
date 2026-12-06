@@ -369,20 +369,16 @@ settings-general-interface-lang-description = قم بتغيير اللغة ال�
 settings-general-interface-lang-placeholder = اختر اللغة التي تريد استخدامها
 # Keep the font name untranslated
 settings-interface-appearance-font = خط واجهة المستخدم الرسومية
-settings-interface-appearance-font-description = هذا يغير الخط المستخدم من قبل الواجهة.
 settings-interface-appearance-font-placeholder = الخط الافتراضي
 settings-interface-appearance-font-os_font = خط نظام التشغيل
 settings-interface-appearance-font-slime_font = الخط الافتراضي
 settings-interface-appearance-font_size = قياس الخط الأساسي
-settings-interface-appearance-font_size-description = يؤثر هذا على حجم خط الواجهة بأكملها باستثناء لوحة الإعدادات هذه.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = صوت ردود الفعل
-settings-general-interface-feedback_sound-description = سيصدر هذا الخيار صوتًا عند تشغيل إعادة الضبط
 settings-general-interface-feedback_sound-volume = حجم صوت ردود الفعل
 settings-general-interface-connected_trackers_warning = تحذير عن أجهزة التعقب المتصلة
-settings-general-interface-connected_trackers_warning-description = سيعرض هذا الخيار نافذة كل مرة تحاول فيها الخروج من SlimeVR أثناء وجود جهاز أو أكثر من أجهزة التعقب المتصلة. سيذكرك بإيقاف تشغيل أجهزة التعقب عند الانتهاء للحفاظ على عمر البطارية.
 
 ## Behavior settings
 
