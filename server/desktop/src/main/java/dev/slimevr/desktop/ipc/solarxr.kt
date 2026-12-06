@@ -101,8 +101,15 @@ suspend fun handleSolarXRBridge(
 	// share: this collector handles one bundle at a time, and send drains the buffer
 	val fbb = FlatBufferBuilder(256)
 	val sendBuffer = Buffer()
+	// If a client connected, sent a message, then immediately disconnected, we want to
+	// stop trying to write but still read the last message, so we can't cancel immediately.
+	// We'll end up dropping the connection since the messages flow finishes collection
+	// when an error happens
+	var writeFailed = false
 
 	bridge.outbound.on<MessageBundle> { bundle ->
+		if (writeFailed) return@on
+
 		fbb.clear()
 		fbb.finish(bundle.encode(JvmFlatBufferWriter(fbb)))
 		sendBuffer.write(fbb.dataBuffer())
@@ -110,7 +117,7 @@ suspend fun handleSolarXRBridge(
 			send(sendBuffer)
 		} catch (e: IOException) {
 			AppLogger.solarxr.warn("Exception when sending bundle to $name: ${e.message}")
-			cancel()
+			writeFailed = true
 		}
 	}.launchIn(this)
 
