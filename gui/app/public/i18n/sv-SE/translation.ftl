@@ -357,20 +357,16 @@ settings-general-interface-lang-description = Ändra det standardspråk som du v
 settings-general-interface-lang-placeholder = Välj det språk du vill använda
 # Keep the font name untranslated
 settings-interface-appearance-font = GUI-teckensnitt
-settings-interface-appearance-font-description = Detta ändrar det teckensnitt som används av gränssnittet.
 settings-interface-appearance-font-placeholder = Standardteckensnitt
 settings-interface-appearance-font-os_font = OS-teckensnitt
 settings-interface-appearance-font-slime_font = Standardteckensnitt
 settings-interface-appearance-font_size = Skalning av basteckensnitt
-settings-interface-appearance-font_size-description = Detta påverkar teckenstorleken i hela gränssnittet utom i denna inställningspanel.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Feedback-ljud
-settings-general-interface-feedback_sound-description = Detta alternativ spelar upp ett ljud när en återställning utlöses.
 settings-general-interface-feedback_sound-volume = Volym för återkopplingsljud
 settings-general-interface-connected_trackers_warning = Varning för uppkopplade spårare
-settings-general-interface-connected_trackers_warning-description = Detta alternativ kommer att visa ett popup-fönster varje gång du försöker lämna SlimeVR medan du har en eller flera anslutna trackers. Det påminner dig om att stänga av dina trackers när du är klar för att spara batteritid.
 
 ## Behavior settings
 
