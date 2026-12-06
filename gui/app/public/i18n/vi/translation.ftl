@@ -300,20 +300,16 @@ settings-general-interface-lang-description = Đổi ngôn ngữ hiển thị (C
 settings-general-interface-lang-placeholder = Chọn ngôn ngữ để sử dụng (Select the language to use)
 # Keep the font name untranslated
 settings-interface-appearance-font = Phông chữ cho GUI
-settings-interface-appearance-font-description = Cài đặt này thay đổi phông chữ được sử dụng bởi giao diện.
 settings-interface-appearance-font-placeholder = Phông chữ mặc định
 settings-interface-appearance-font-os_font = Phông chữ hệ điều hành
 settings-interface-appearance-font-slime_font = Phông chữ mặc định
 settings-interface-appearance-font_size = Tỷ lệ phông chữ cơ bản
-settings-interface-appearance-font_size-description = Điều này ảnh hưởng đến kích thước phông chữ của toàn bộ giao diện ngoại trừ bảng cài đặt này.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Âm thanh phản hồi
-settings-general-interface-feedback_sound-description = Tùy chọn này sẽ phát âm thanh khi thiết lập lại được kích hoạt.
 settings-general-interface-feedback_sound-volume = Âm lượng phản hồi
 settings-general-interface-connected_trackers_warning = Cảnh báo với thiết bị đã kết nối
-settings-general-interface-connected_trackers_warning-description = Tùy chọn này sẽ hiển thị cửa sổ bật lên mỗi khi bạn thử thoát khỏi SlimeVR trong khi có một hoặc nhiều thiết bị theo dõi được kết nối. Nó nhắc nhở bạn tắt trình theo dõi khi bạn hoàn tất để duy trì tuổi thọ pin.
 
 ## Behavior settings
 
