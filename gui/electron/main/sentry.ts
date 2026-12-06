@@ -185,7 +185,13 @@ export function captureServerExit(
 }
 
 export function sendCrashReport(kind: CrashReportKind) {
-  if (!Sentry.isInitialized()) return false;
+  if (!Sentry.isInitialized()) {
+    logger.warn(
+      { kind },
+      'Tried to send Sentry crash report before Sentry has initialised'
+    );
+    return false;
+  }
   const failure = lastServerFailure;
   Sentry.withScope((scope) => {
     scope.setTag(USER_REQUESTED_TAG, 'true');
