@@ -161,8 +161,6 @@ reset-mounting = Befestigungs-Reset
 reset-mounting-feet = Fuß-Befestigungs-Reset
 reset-mounting-fingers = Fingerkalibrierung
 reset-yaw = Horizontaler Reset
-reset-error-mounting-need_full_reset = Ein vollständiger Reset ist vor der Tracker-Ausrichtung erforderlich.
-reset-error-yaw-need_full_reset = Für den Yaw-Reset ist ein vollständiger Reset erforderlich.
 
 ## Navigation bar
 
@@ -470,20 +468,16 @@ settings-general-interface-lang-description = Ändern Sie die Standard-Sprache, 
 settings-general-interface-lang-placeholder = Wählen Sie die zu verwendende Sprache aus
 # Keep the font name untranslated
 settings-interface-appearance-font = GUI-Schriftart
-settings-interface-appearance-font-description = Verändert die Schriftart der Benutzeroberfläche.
 settings-interface-appearance-font-placeholder = Standard-Schriftart
 settings-interface-appearance-font-os_font = Betriebssystem-Schriftart
 settings-interface-appearance-font-slime_font = Standard-Schriftart
 settings-interface-appearance-font_size = Standard-Schriftgröße
-settings-interface-appearance-font_size-description = Verändert die Schriftgröße der gesamten Oberfläche außer diesem Einstellungs-Panel.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Feedback-Geräusch
-settings-general-interface-feedback_sound-description = Diese Option wird ein Geräusch abspielen, wenn ein Reset ausgeführt wurde.
 settings-general-interface-feedback_sound-volume = Feedback-Sound-Lautstärke
 settings-general-interface-connected_trackers_warning = Warnung zu verbundenen Trackern
-settings-general-interface-connected_trackers_warning-description = Diese Option zeigt jedes Mal ein Pop-up-Fenster an, wenn Sie versuchen, SlimeVR zu beenden, während ein oder mehrere Tracker verbunden sind. Es erinnert Sie daran, die Tracker auszuschalten, um die Akkulaufzeit zu verlängern.
 
 ## Behavior settings
 
@@ -505,7 +499,6 @@ settings-interface-behavior-bvh_directory-description = Wähle ein Verzeichnis, 
 settings-interface-behavior-bvh_directory-label = Verzeichnis für BVH-Aufnahmen
 settings-interface-behavior-skeleton_mesh = Skelettvorschau Stil
 settings-interface-behavior-skeleton_mesh-description = Zeichne die Körpervorschau mit festen 3D-Formen anstatt simplen Linien. Deaktiviere dies auf Low-End-Maschinen.
-settings-interface-behavior-controller_nav-description = Bewege den Fokus über das Interface mit einem Spiele-Controller: Das D-Pad oder der linke Stick bewegt sich zwischen den Steuerelementen, A aktiviert, B geht zurück, nur wenn ein Controller angeschlossen ist. Strg oder Alt mit den Pfeiltasten gedrückt zu halten fokussiert immer gleich.
 
 ## Serial settings
 
