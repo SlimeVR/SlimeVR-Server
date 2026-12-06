@@ -391,20 +391,16 @@ settings-general-interface-lang-description = Cambiar el idioma predeterminado q
 settings-general-interface-lang-placeholder = Seleccionar el idioma que desea utilizar
 # Keep the font name untranslated
 settings-interface-appearance-font = Fuente de GUI
-settings-interface-appearance-font-description = Esto cambia la fuente utilizada por la interfaz
 settings-interface-appearance-font-placeholder = Fuente predeterminada
 settings-interface-appearance-font-os_font = Fuente SO
 settings-interface-appearance-font-slime_font = Fuente predeterminada
 settings-interface-appearance-font_size = Escala de la fuente base
-settings-interface-appearance-font_size-description = Esto afecta al tamaño de la fuente de toda la interfaz excepto este panel de configuración
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Sonido de feedback
-settings-general-interface-feedback_sound-description = Esta opción reproducirá un sonido cuando se activa un reinicio
 settings-general-interface-feedback_sound-volume = Volumen del sonido de feedback
 settings-general-interface-connected_trackers_warning = Advertencia de trackers conectados
-settings-general-interface-connected_trackers_warning-description = Esta opción mostrará una ventana emergente cada vez que intentes salir de SlimeVR mientras tengas uno o más trackers conectados. Te recuerda que debes apagar los trackers cuando hayas terminado para ahorrar batería.
 
 ## Behavior settings
 
