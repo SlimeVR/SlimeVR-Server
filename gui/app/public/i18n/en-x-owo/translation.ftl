@@ -350,20 +350,16 @@ settings-general-interface-lang-description = change the defawwt wanguage yuw wa
 settings-general-interface-lang-placeholder = sewect teh wanguage to use
 # Keep the font name untranslated
 settings-interface-appearance-font = gui fawnt
-settings-interface-appearance-font-description = dis change da fawnt use by da intewface.
 settings-interface-appearance-font-placeholder = defawt fawnt
 settings-interface-appearance-font-os_font = os fawnt
 settings-interface-appearance-font-slime_font = defawt fawnt
 settings-interface-appearance-font_size = bass fawn scawing
-settings-interface-appearance-font_size-description = dis affects da fawnt size of da whol intewface except dis setting panew.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = feeback sownd
-settings-general-interface-feedback_sound-description = dis awptshun wiww pway a sownd wen a weset is twiggered (meow~!)
 settings-general-interface-feedback_sound-volume = feedback sownd volyume
 settings-general-interface-connected_trackers_warning = Connected twackews wawning
-settings-general-interface-connected_trackers_warning-description = This option wiww show a pop-up evewy time you twy exiting SwimeVR whiwe having one ow mowe connected twackews. It weminds you to tuwn off youw twackews when you awe done to pwesewve battewy wife.
 
 ## Behavior settings
 
