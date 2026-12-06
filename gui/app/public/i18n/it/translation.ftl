@@ -375,20 +375,16 @@ settings-general-interface-lang-description = Seleziona la lingua che vuoi utili
 settings-general-interface-lang-placeholder = Seleziona la lingua da utilizzare
 # Keep the font name untranslated
 settings-interface-appearance-font = Font della GUI
-settings-interface-appearance-font-description = Questo cambia il font utilizzato dall'interfaccia.
 settings-interface-appearance-font-placeholder = Font predefinito
 settings-interface-appearance-font-os_font = Font di sistema
 settings-interface-appearance-font-slime_font = Font predefinito
 settings-interface-appearance-font_size = Ridimensionamento del font di base
-settings-interface-appearance-font_size-description = Questo influisce sulla dimensione del font dell'intera interfaccia ad eccezione di questo pannello delle impostazioni.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Suono di feedback
-settings-general-interface-feedback_sound-description = Questa opzione riprodurrà un suono quando viene effettuato un ripristino
 settings-general-interface-feedback_sound-volume = Volume del suono di feedback
 settings-general-interface-connected_trackers_warning = Avviso di tracker connessi
-settings-general-interface-connected_trackers_warning-description = Questa opzione mostrerà un pop-up ogni volta che proverai ad uscire da SmileVR mentre uno o più tracker sono connessi. Ció ti permetterà di ricordarti di spegnere i tuoi tracker per preservarne la durata delle batterie.
 
 ## Behavior settings
 
