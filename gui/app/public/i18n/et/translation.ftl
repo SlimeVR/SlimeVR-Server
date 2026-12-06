@@ -278,17 +278,14 @@ settings-general-interface-theme = Värviteema
 settings-general-interface-lang = Vaikekeel
 settings-general-interface-lang-description = Muutke vaikekeelt, mida soovite kasutada.
 settings-general-interface-lang-placeholder = Vali keel, mida kasutada
-settings-interface-appearance-font-description = See muudab liidese kasutatavat fonti.
 settings-interface-appearance-font-placeholder = Vaikimisi font
 settings-interface-appearance-font-os_font = OS-i font
 settings-interface-appearance-font-slime_font = Vaikimisi font
 settings-interface-appearance-font_size = Fondi mastaapimise alus
-settings-interface-appearance-font_size-description = See mõjutab kogu liidese fondi suurust, välja arvatud see seadete paneel.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Tagasiside heli
-settings-general-interface-feedback_sound-description = See suvand esitab lähtestamise käivitamisel heli.
 settings-general-interface-feedback_sound-volume = Tagasiside helitugevus
 
 ## Behavior settings
