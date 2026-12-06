@@ -366,20 +366,16 @@ settings-general-interface-lang-description = Změňte výchozí jazyk, který c
 settings-general-interface-lang-placeholder = Zvolte jazyk, který chcete používat.
 # Keep the font name untranslated
 settings-interface-appearance-font = Font rozhraní
-settings-interface-appearance-font-description = Tohle mění font který používá rozhraní
 settings-interface-appearance-font-placeholder = Toto změní písmo používané v rozhraní.
 settings-interface-appearance-font-os_font = Systémový font
 settings-interface-appearance-font-slime_font = Výchozí font
 settings-interface-appearance-font_size = Výchozí velikost písma
-settings-interface-appearance-font_size-description = Toto ovlivňuje velikost písma celého rozhraní, s výjimkou panelu nastavení.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Zvuk zpětné vazby
-settings-general-interface-feedback_sound-description = Tato možnost spustí zvuk, když je aktivován reset.
 settings-general-interface-feedback_sound-volume = Hlasitost zvuku zpětné vazby
 settings-general-interface-connected_trackers_warning = Upozornění o připojených trackerů
-settings-general-interface-connected_trackers_warning-description = Tato možnost zobrazí vyskakovací okno pokaždé, když se pokusíte opustit SlimeVR, když máte připojen jeden nebo více trackerů. Připomene vám, abyste vypnuli své trackery, až budete hotovi, abyste prodloužili životnost baterie.
 
 ## Behavior settings
 
