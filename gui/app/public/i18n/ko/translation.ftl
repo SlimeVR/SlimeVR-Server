@@ -316,20 +316,16 @@ settings-general-interface-lang-description = 사용하고 싶은 기본 언어�
 settings-general-interface-lang-placeholder = 사용할 언어를 선택하세요
 # Keep the font name untranslated
 settings-interface-appearance-font = GUI 글꼴
-settings-interface-appearance-font-description = 이렇게 하면 인터페이스에서 사용하는 글꼴이 변경돼요.
 settings-interface-appearance-font-placeholder = 기본 글꼴
 settings-interface-appearance-font-os_font = OS 글꼴
 settings-interface-appearance-font-slime_font = 기본 글꼴
 settings-interface-appearance-font_size = 글꼴 크기 조정
-settings-interface-appearance-font_size-description = 변경하면 이 설정 패널을 제외하고 모든 인터페이스의 글꼴 크기가 달라져요.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = 피드백 사운드
-settings-general-interface-feedback_sound-description = 이 옵션을 켜면 트래커를 정렬할 때 효과음을 재생해요
 settings-general-interface-feedback_sound-volume = 피드백 사운드 음량
 settings-general-interface-connected_trackers_warning = 작동 중인 트래커 경고
-settings-general-interface-connected_trackers_warning-description = 이 옵션은 트래커가 연결되어 있는 채로 SlimeVR을 종료하려고 할 때 팝업을 표시합니다. 그렇게 하면 실수로 트래커를 끄지 않아 배터리가 방전되는 일을 예방할 수 있어요.
 
 ## Behavior settings
 
