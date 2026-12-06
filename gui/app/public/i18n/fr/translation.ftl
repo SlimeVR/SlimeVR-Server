@@ -144,8 +144,6 @@ reset-mounting = Réinitialiser l'alignement
 reset-mounting-feet = Réinitialiser l'alignement des pieds
 reset-mounting-fingers = Réinitialiser l'alignement des doigts
 reset-yaw = Réinitialisation horizontale
-reset-error-mounting-need_full_reset = Nécessite une réinitialisation complète avant de le monter
-reset-error-yaw-need_full_reset = Nécessite une réinitialisation complète avant une réinitialisation horizontale
 
 ## Navigation bar
 
@@ -396,20 +394,16 @@ settings-general-interface-lang-description = Choisir la langue par défaut.
 settings-general-interface-lang-placeholder = Langue
 # Keep the font name untranslated
 settings-interface-appearance-font = Police de l'interface
-settings-interface-appearance-font-description = Cela change la police d'écriture utilisée par l'interface.
 settings-interface-appearance-font-placeholder = Police par défaut
 settings-interface-appearance-font-os_font = Police du système d'exploitation
 settings-interface-appearance-font-slime_font = Police par défaut
 settings-interface-appearance-font_size = Agrandissement du texte
-settings-interface-appearance-font_size-description = Cela affecte la taille du texte de toute l'interface, sauf de ce menu.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Son de retour
-settings-general-interface-feedback_sound-description = Cette option va jouer un son lorsqu'une réanitilisation est enclenchée.
 settings-general-interface-feedback_sound-volume = Volume du son de retour
 settings-general-interface-connected_trackers_warning = Avertissement de capteurs connectés
-settings-general-interface-connected_trackers_warning-description = Cette option affichera une fenêtre contextuelle à chaque fois que vous essaierez de quitter SlimeVR en ayant un ou plusieurs capteurs connectés. Il vous rappelle d'éteindre vos capteurs lorsque vous avez terminé pour préserver la durée de vie de la batterie.
 
 ## Behavior settings
 
