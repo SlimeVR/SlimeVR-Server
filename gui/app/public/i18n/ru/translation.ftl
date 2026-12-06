@@ -385,20 +385,16 @@ settings-general-interface-lang-description = Измените язык по у�
 settings-general-interface-lang-placeholder = Выберите язык для использования
 # Keep the font name untranslated
 settings-interface-appearance-font = Шрифт GUI
-settings-interface-appearance-font-description = Это изменяет шрифт, используемый интерфейсом.
 settings-interface-appearance-font-placeholder = Шрифт по умолчанию
 settings-interface-appearance-font-os_font = Шрифт ОС
 settings-interface-appearance-font-slime_font = Шрифт по умолчанию
 settings-interface-appearance-font_size = Масштабирование шрифта
-settings-interface-appearance-font_size-description = Это влияет на размер шрифта всего интерфейса, за исключением этой панели настроек.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Звук уведомления
-settings-general-interface-feedback_sound-description = Эта опция будет воспроизводить звук при срабатывании сброса.
 settings-general-interface-feedback_sound-volume = Громкость звука уведомления
 settings-general-interface-connected_trackers_warning = Предупреждение о подключенных трекерах
-settings-general-interface-connected_trackers_warning-description = Эта опция будет показывать предупреждение каждый раз, когда вы пытаетесь выйти из SlimeVR с одним или несколькими подключенными трекерами. Он напомнит вам о необходимости выключить трекеры, когда вы закончите, чтобы продлить срок службы батареи.
 
 ## Behavior settings
 
