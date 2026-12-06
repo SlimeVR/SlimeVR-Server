@@ -216,10 +216,16 @@ int main() {
         constexpr auto interval = 1000ms / 30;
 
         // Install signal handlers.
+        // Windows does not provide sigaction
+#ifdef _WIN32
+        signal(SIGINT, OnSignal);
+        signal(SIGTERM, OnSignal);
+#else
         struct sigaction action{};
         action.sa_handler = OnSignal;
         sigaction(SIGINT, &action, nullptr);
         sigaction(SIGTERM, &action, nullptr);
+#endif
 
         while (!should_exit) {
             vr::VREvent_t event{};
