@@ -52,49 +52,49 @@ export function PersonFrontIcon({
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="105"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.UPPER_CHEST]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="120"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.LOWER_CHEST]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="181"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.HIP]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="155"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.UPPER_WAIST]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="169"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.LOWER_WAIST]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="80"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.NECK]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="35"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.HEAD]}
