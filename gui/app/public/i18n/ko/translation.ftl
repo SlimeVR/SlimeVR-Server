@@ -260,10 +260,6 @@ settings-driver-enable = 활성화
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = 필터링
-settings-general-tracker_mechanics-filtering-type-none = 필터링 없음
-settings-general-tracker_mechanics-filtering-type-none-description = 어떠한 필터링도 사용하지 않아요. 있는 그대로의 회전 값을 사용해요.
-settings-general-tracker_mechanics-filtering-type-smoothing-description = 움직임을 부드럽게 하지만 약간의 대기 시간이 추가돼요.
-settings-general-tracker_mechanics-filtering-amount = 강도
 settings-general-tracker_mechanics-yaw-reset-smooth-time = Yaw 정렬할 때 부드럽게 움직이는 시간 (비활성화: 0초)
 settings-general-tracker_mechanics-save_mounting_reset = 자동 착용 방향 정렬 보정값 저장
 settings-general-tracker_mechanics-save_mounting_reset-description =
@@ -294,13 +290,11 @@ settings-general-fk_settings-leg_tweak-toe_snap = 토 스냅
 settings-general-fk_settings-leg_tweak-foot_plant = 풋 플랜트
 settings-general-fk_settings-leg_tweak-skating_correction-amount = 스케이팅 보정 강도
 settings-general-fk_settings-leg_fk = 발 트래킹
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = 관절의 회전 각도를 제한합니다
 settings-general-fk_settings-skeleton_settings-ratios = 골격 비율
 settings-general-fk_settings-self_localization-title = Mocap 모드
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = 트래커를 탭하면 쉽게 트래커를 정렬할 수 있어요. 몸통에서 가장 높은 트래커는 Yaw 정렬에 사용되고 왼쪽 다리에서 가장 높은 트래커는 전체 정렬에 사용되며, 오른쪽 다리에서 가장 높은 트래커는 착용 방향 정렬에 사용돼요. 탭할 때의 간격은 0.6초 이내여야 해요.
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps =
@@ -310,17 +304,6 @@ settings-general-gesture_control-taps =
 # This is a unit: 3 trackers, 2 trackers, 1 tracker
 # $amount (Number) - Amount of trackers
 settings-general-gesture_control-trackers = { $amount } 트래커
-settings-general-gesture_control-yawResetEnabled = 탭해서 Yaw 정렬 활성화
-settings-general-gesture_control-yawResetDelay = Yaw 정렬 딜레이
-settings-general-gesture_control-yawResetTaps = Yaw 정렬 탭 횟수
-settings-general-gesture_control-fullResetEnabled = 탭해서 전체 정렬 활성화
-settings-general-gesture_control-fullResetDelay = 전체 정렬 딜레이
-settings-general-gesture_control-fullResetTaps = 탭해서 전체 정렬
-settings-general-gesture_control-mountingResetEnabled = 탭해서 착용 방향 정렬 활성화
-settings-general-gesture_control-mountingResetDelay = 착용 방향 정렬 딜레이
-settings-general-gesture_control-mountingResetTaps = 탭해서 착용 방향 정렬
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = 트래커 감지 한계
 
 ## Appearance settings
 
@@ -332,20 +315,16 @@ settings-general-interface-lang-description = 사용하고 싶은 기본 언어�
 settings-general-interface-lang-placeholder = 사용할 언어를 선택하세요
 # Keep the font name untranslated
 settings-interface-appearance-font = GUI 글꼴
-settings-interface-appearance-font-description = 이렇게 하면 인터페이스에서 사용하는 글꼴이 변경돼요.
 settings-interface-appearance-font-placeholder = 기본 글꼴
 settings-interface-appearance-font-os_font = OS 글꼴
 settings-interface-appearance-font-slime_font = 기본 글꼴
 settings-interface-appearance-font_size = 글꼴 크기 조정
-settings-interface-appearance-font_size-description = 변경하면 이 설정 패널을 제외하고 모든 인터페이스의 글꼴 크기가 달라져요.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = 피드백 사운드
-settings-general-interface-feedback_sound-description = 이 옵션을 켜면 트래커를 정렬할 때 효과음을 재생해요
 settings-general-interface-feedback_sound-volume = 피드백 사운드 음량
 settings-general-interface-connected_trackers_warning = 작동 중인 트래커 경고
-settings-general-interface-connected_trackers_warning-description = 이 옵션은 트래커가 연결되어 있는 채로 SlimeVR을 종료하려고 할 때 팝업을 표시합니다. 그렇게 하면 실수로 트래커를 끄지 않아 배터리가 방전되는 일을 예방할 수 있어요.
 
 ## Behavior settings
 

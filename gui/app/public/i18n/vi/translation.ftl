@@ -245,12 +245,6 @@ settings-driver-enable = Bật
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = Lọc nhiễu
-settings-general-tracker_mechanics-filtering-type-none = Không lọc
-settings-general-tracker_mechanics-filtering-type-none-description = Sử dụng giá trị thực, không áp dụng bất kì bộ lọc nào
-settings-general-tracker_mechanics-filtering-type-smoothing = Khử nhiễu
-settings-general-tracker_mechanics-filtering-type-smoothing-description = Làm chuyển động mềm mại hơn nhưng có thể tăng độ trễ
-settings-general-tracker_mechanics-filtering-type-prediction = Dự đoán
-settings-general-tracker_mechanics-filtering-amount = Mức độ lọc
 settings-general-tracker_mechanics-yaw-reset-smooth-time = Thời gian thiết lập lại chiều quay lệch (0s tắt làm mượt)
 settings-general-tracker_mechanics-save_mounting_reset = Lưu thiết bị đã giao tự động
 settings-general-tracker_mechanics-save_mounting_reset-description =
@@ -285,7 +279,6 @@ settings-general-fk_settings-self_localization-title = Chế độ Mocap
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = Cho phép chạm vào tracker để đặt lại vị trí, chạm hai lần vào tracker cao nhất ở thân để đặt lại nhanh, chạm hai lần vào tracker cao nhất ở chân trái để đặt lại, chạm hai lần vào tracker cao nhất ở chân phải để đặt lại vị trí gắn tracker. Cử chỉ chỉ được tiếp nhận khi thời gian giữa hai lần chạm ngắn hơn 0.6 giây.
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps =
@@ -296,17 +289,6 @@ settings-general-gesture_control-taps =
 # This is a unit: 3 trackers, 2 trackers, 1 tracker
 # $amount (Number) - Amount of trackers
 settings-general-gesture_control-trackers = { $amount } trackers
-settings-general-gesture_control-yawResetEnabled = Bật chạm để đặt lại chiều quay
-settings-general-gesture_control-yawResetDelay = Thời gian delay trước khi đặt lại
-settings-general-gesture_control-yawResetTaps = Số lần chạm để đặt lại chiều quay
-settings-general-gesture_control-fullResetEnabled = Bật chạm để đặt lại chiều quay
-settings-general-gesture_control-fullResetDelay = Thời gian delay trước khi đặt lại full
-settings-general-gesture_control-fullResetTaps = Số lần chạm để đặt lại full
-settings-general-gesture_control-mountingResetEnabled = Chạm để đặt lại hướng gắn tracker
-settings-general-gesture_control-mountingResetDelay = Thời gian delay trước khi đặt lại hướng gắn tracker
-settings-general-gesture_control-mountingResetTaps = Số lần chạm cho đặt lại hướng gắn tracker
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = Số thiết bị có thể vượt phát hiện
 
 ## Appearance settings
 
@@ -318,20 +300,16 @@ settings-general-interface-lang-description = Đổi ngôn ngữ hiển thị (C
 settings-general-interface-lang-placeholder = Chọn ngôn ngữ để sử dụng (Select the language to use)
 # Keep the font name untranslated
 settings-interface-appearance-font = Phông chữ cho GUI
-settings-interface-appearance-font-description = Cài đặt này thay đổi phông chữ được sử dụng bởi giao diện.
 settings-interface-appearance-font-placeholder = Phông chữ mặc định
 settings-interface-appearance-font-os_font = Phông chữ hệ điều hành
 settings-interface-appearance-font-slime_font = Phông chữ mặc định
 settings-interface-appearance-font_size = Tỷ lệ phông chữ cơ bản
-settings-interface-appearance-font_size-description = Điều này ảnh hưởng đến kích thước phông chữ của toàn bộ giao diện ngoại trừ bảng cài đặt này.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Âm thanh phản hồi
-settings-general-interface-feedback_sound-description = Tùy chọn này sẽ phát âm thanh khi thiết lập lại được kích hoạt.
 settings-general-interface-feedback_sound-volume = Âm lượng phản hồi
 settings-general-interface-connected_trackers_warning = Cảnh báo với thiết bị đã kết nối
-settings-general-interface-connected_trackers_warning-description = Tùy chọn này sẽ hiển thị cửa sổ bật lên mỗi khi bạn thử thoát khỏi SlimeVR trong khi có một hoặc nhiều thiết bị theo dõi được kết nối. Nó nhắc nhở bạn tắt trình theo dõi khi bạn hoàn tất để duy trì tuổi thọ pin.
 
 ## Behavior settings
 

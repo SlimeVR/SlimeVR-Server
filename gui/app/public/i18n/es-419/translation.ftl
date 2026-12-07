@@ -139,8 +139,6 @@ reset-mounting = Reinicio de montura
 reset-mounting-feet = Restablecer montura de los pies
 reset-mounting-fingers = Restablecer montura de los dedos
 reset-yaw = Reinicio horizontal
-reset-error-mounting-need_full_reset = Es necesario un reinicio completo antes de montar
-reset-error-yaw-need_full_reset = Es necesario un reinicio completo antes del reinicio horizontal
 reset-error-no_feet_tracker = Tracker de pie sin asignar
 
 ## Navigation bar
@@ -316,12 +314,6 @@ settings-sidebar-advanced = Avanzado
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = Filtrado
-settings-general-tracker_mechanics-filtering-type-none = Sin filtro
-settings-general-tracker_mechanics-filtering-type-none-description = Usa las rotaciones como son. No se realizará ningún filtrado.
-settings-general-tracker_mechanics-filtering-type-smoothing = Suavizado
-settings-general-tracker_mechanics-filtering-type-smoothing-description = Suaviza los movimientos pero añade algo de latencia.
-settings-general-tracker_mechanics-filtering-type-prediction = Predicción
-settings-general-tracker_mechanics-filtering-amount = Cantidad
 settings-general-tracker_mechanics-yaw-reset-smooth-time = Tiempo de interpolación para el reinicio horizontal (0s desactiva el suavizado)
 settings-general-tracker_mechanics-save_mounting_reset = Guardar calibración automática de reinicio de montura
 settings-general-tracker_mechanics-save_mounting_reset-description =
@@ -357,14 +349,12 @@ settings-general-fk_settings-leg_tweak-skating_correction-amount = Agresividad d
 settings-general-fk_settings-leg_fk = Tracking de piernas
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = Forzar reinicio de montura de pies
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = Forzar el reinicio de la montura de los pies durante los reinicios generales del montaje.
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Evita que las articulaciones giren más allá de su límite
 settings-general-fk_settings-ik = Datos de posición
 settings-general-fk_settings-skeleton_settings-ratios = Radios del esqueleto
 settings-general-fk_settings-self_localization-title = Modo mocap
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = Permite la ejecución de un reinicio al tocar un sensor. El sensor más alto en el torso es utilizado para el reinicio rápido, el sensor más alto en tu pierna izquierda es utilizado para el reinicio, y el sensor más alto en tu pierna derecha es utilizado para reiniciar la montura. Cabe destacar que los toques deben suceder dentro de 0.6 segundos para ser registrados.
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps =
@@ -372,17 +362,6 @@ settings-general-gesture_control-taps =
         [one] 1 toque
        *[other] { $amount } toques
     }
-settings-general-gesture_control-yawResetEnabled = Activar toques para reinicio horizontal
-settings-general-gesture_control-yawResetDelay = Retraso del reinicio horizontal
-settings-general-gesture_control-yawResetTaps = Toques para reinicio horizontal
-settings-general-gesture_control-fullResetEnabled = Activar toques para reinicio completo
-settings-general-gesture_control-fullResetDelay = Retraso del reinicio completo
-settings-general-gesture_control-fullResetTaps = Toques para reinicio completo
-settings-general-gesture_control-mountingResetEnabled = Activar toques para reinicio de montura
-settings-general-gesture_control-mountingResetDelay = Retraso del reinicio de montura
-settings-general-gesture_control-mountingResetTaps = Toques para reinicio de montura
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = Trackers sobre el límite
 
 ## Appearance settings
 
@@ -394,20 +373,16 @@ settings-general-interface-lang-description = Cambia el idioma que quieras usar.
 settings-general-interface-lang-placeholder = Selecciona el idioma a utilizar
 # Keep the font name untranslated
 settings-interface-appearance-font = Fuente de la interfaz
-settings-interface-appearance-font-description = Esto cambia el estilo de letra utilizado por la interfaz.
 settings-interface-appearance-font-placeholder = Fuente predeterminada
 settings-interface-appearance-font-os_font = Fuente del sistema operativo
 settings-interface-appearance-font-slime_font = Fuente predeterminada
 settings-interface-appearance-font_size = Tamaño base de la fuente
-settings-interface-appearance-font_size-description = Esto afecta al tamaño de las letras en toda la interfaz excepto en este panel de ajustes.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Sonido de feedback
-settings-general-interface-feedback_sound-description = Esta opción reproducirá un sonido cuando se realice un reinicio.
 settings-general-interface-feedback_sound-volume = Volumen del sonido de feedback
 settings-general-interface-connected_trackers_warning = Advertencia de trackers conectados
-settings-general-interface-connected_trackers_warning-description = Esta opción hará que aparezca un pop-up cada vez que intentas salir de SlimeVR mientras tienes uno o más trackers conectados. Te recuerda de apagar tus trackers cuando ya paraste de usarlos así preservas la duración de la batería.
 
 ## Behavior settings
 
@@ -1024,7 +999,6 @@ tracking_checklist-NETWORK_PROFILE_PUBLIC-open = Abrir Panel de Control
 tracking_checklist-STAY_ALIGNED_CONFIGURED = Configurar Stay Aligned
 tracking_checklist-STAY_ALIGNED_CONFIGURED-desc = Graba las poses de Stay Aligned para reducir el desvío
 tracking_checklist-ignore = Ignorar
-preview-mocap_mode_soon = Modo Mocap (Pronto™)
 preview-disable_render = Desactivar renderizado
 preview-disabled_render = Renderizado desactivado
 toolbar-mounting_calibration = Calibración de montura

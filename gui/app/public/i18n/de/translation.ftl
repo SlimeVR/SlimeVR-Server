@@ -161,8 +161,6 @@ reset-mounting = Befestigungs-Reset
 reset-mounting-feet = Fuß-Befestigungs-Reset
 reset-mounting-fingers = Fingerkalibrierung
 reset-yaw = Horizontaler Reset
-reset-error-mounting-need_full_reset = Ein vollständiger Reset ist vor der Tracker-Ausrichtung erforderlich.
-reset-error-yaw-need_full_reset = Für den Yaw-Reset ist ein vollständiger Reset erforderlich.
 
 ## Navigation bar
 
@@ -245,7 +243,6 @@ tracker-infos-display_name = Anzeigename
 tracker-infos-custom_name = Benutzerdefinierter Name
 tracker-infos-url = Tracker-Adresse
 tracker-infos-hardware_identifier = Hardware-ID
-tracker-infos-data_type = Datentyp
 tracker-infos-imu = IMU-Sensor
 tracker-infos-board_type = Platine
 tracker-infos-network_version = Protokoll Version
@@ -392,18 +389,6 @@ settings-driver-status-connection-waiting = Warte auf die Verbindung von SteamVR
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = Filtern
-settings-general-tracker_mechanics-filtering-type = Filter-Typ
-# This also cares about multilines
-settings-general-tracker_mechanics-filtering-description =
-    Wählen Sie den Filter-Typ für Ihre Tracker aus.
-    "{ settings-general-tracker_mechanics-filtering-type-smoothing }" glättet die Bewegung, während "{ settings-general-tracker_mechanics-filtering-type-prediction }" die Latenz minimiert.
-settings-general-tracker_mechanics-filtering-type-none = Kein Filter
-settings-general-tracker_mechanics-filtering-type-none-description = Verwendet die unveränderten Rotationsdaten der Tracker.
-settings-general-tracker_mechanics-filtering-type-smoothing = Glättung
-settings-general-tracker_mechanics-filtering-type-smoothing-description = Glättet Bewegungen, fügt aber etwas Verzögerung hinzu.
-settings-general-tracker_mechanics-filtering-type-prediction = Vorhersage
-settings-general-tracker_mechanics-filtering-type-prediction-description = Verringert die Latenz und macht die Bewegungen direkter, erhöht jedoch das Zittern.
-settings-general-tracker_mechanics-filtering-amount = Stärke
 settings-general-tracker_mechanics-yaw-reset-smooth-time = Horizontaler Reset Glättungszeit (0s deaktiviert die Glättung)
 settings-general-tracker_mechanics-yaw-reset-smooth-time-description = Glättet die Rotation der Tracker nach einem Gier-Reset. 0s deaktiviert das Glätten.
 settings-general-tracker_mechanics-save_mounting_reset = Automatische Tracker-Ausrichtung speichern
@@ -450,14 +435,12 @@ settings-general-fk_settings-leg_tweak-skating_correction-amount = Rutschkorrekt
 settings-general-fk_settings-leg_fk = Beintracking
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = Fuß-Ausrichtung kalibrieren
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = Erzwinge Fußausrichtungs-Kalibrierung während der Körperausrichtungs-Kalibrierung.
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Verhindert, dass sich Gelenke über ihre Grenzen hinaus drehen
 settings-general-fk_settings-ik = Positionsdaten
 settings-general-fk_settings-skeleton_settings-ratios = Skelettverhältnisse
 settings-general-fk_settings-self_localization-title = Motion-Capture-Modus
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = Erlaubt Reset durch das Antippen eines Trackers auszulösen. Der höchste Tracker auf dem Oberkörper wird für schnelle Resets genutzt, der höchste Tracker auf dem linken Bein wird für Reset genutzt und der höchste Tracker auf dem rechten Bein wird für Reset der Tracker-Ausrichtung genutzt. Das Antippen muss innerhalb von 0.5 Sekunden erfolgen, um erkannt zu werden.
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps =
@@ -472,17 +455,6 @@ settings-general-gesture_control-trackers =
         [one] 1 Tracker
        *[other] { $amount } Tracker
     }
-settings-general-gesture_control-yawResetEnabled = Horizontaler Reset durch Antippen
-settings-general-gesture_control-yawResetDelay = Verzögerung für einen horizontalen Reset
-settings-general-gesture_control-yawResetTaps = Antipp-Anzahl für einen horizontalen Reset
-settings-general-gesture_control-fullResetEnabled = Vollständiger Reset durch Antippen
-settings-general-gesture_control-fullResetDelay = Verzögerung für einen vollständigen Reset
-settings-general-gesture_control-fullResetTaps = Antipp-Anzahl für einen vollständigen Reset
-settings-general-gesture_control-mountingResetEnabled = Aktivieren von Antippen für Reset der Tracker-Ausrichtung
-settings-general-gesture_control-mountingResetDelay = Verzögerung von Reset der Tracker-Ausrichtung
-settings-general-gesture_control-mountingResetTaps = Anzahl für Befestigungs-Reset
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = Tracker über Schwellwert
 
 ## Appearance settings
 
@@ -495,20 +467,16 @@ settings-general-interface-lang-description = Ändern Sie die Standard-Sprache, 
 settings-general-interface-lang-placeholder = Wählen Sie die zu verwendende Sprache aus
 # Keep the font name untranslated
 settings-interface-appearance-font = GUI-Schriftart
-settings-interface-appearance-font-description = Verändert die Schriftart der Benutzeroberfläche.
 settings-interface-appearance-font-placeholder = Standard-Schriftart
 settings-interface-appearance-font-os_font = Betriebssystem-Schriftart
 settings-interface-appearance-font-slime_font = Standard-Schriftart
 settings-interface-appearance-font_size = Standard-Schriftgröße
-settings-interface-appearance-font_size-description = Verändert die Schriftgröße der gesamten Oberfläche außer diesem Einstellungs-Panel.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Feedback-Geräusch
-settings-general-interface-feedback_sound-description = Diese Option wird ein Geräusch abspielen, wenn ein Reset ausgeführt wurde.
 settings-general-interface-feedback_sound-volume = Feedback-Sound-Lautstärke
 settings-general-interface-connected_trackers_warning = Warnung zu verbundenen Trackern
-settings-general-interface-connected_trackers_warning-description = Diese Option zeigt jedes Mal ein Pop-up-Fenster an, wenn Sie versuchen, SlimeVR zu beenden, während ein oder mehrere Tracker verbunden sind. Es erinnert Sie daran, die Tracker auszuschalten, um die Akkulaufzeit zu verlängern.
 
 ## Behavior settings
 
@@ -530,7 +498,6 @@ settings-interface-behavior-bvh_directory-description = Wähle ein Verzeichnis, 
 settings-interface-behavior-bvh_directory-label = Verzeichnis für BVH-Aufnahmen
 settings-interface-behavior-skeleton_mesh = Skelettvorschau Stil
 settings-interface-behavior-skeleton_mesh-description = Zeichne die Körpervorschau mit festen 3D-Formen anstatt simplen Linien. Deaktiviere dies auf Low-End-Maschinen.
-settings-interface-behavior-controller_nav-description = Bewege den Fokus über das Interface mit einem Spiele-Controller: Das D-Pad oder der linke Stick bewegt sich zwischen den Steuerelementen, A aktiviert, B geht zurück, nur wenn ein Controller angeschlossen ist. Strg oder Alt mit den Pfeiltasten gedrückt zu halten fokussiert immer gleich.
 
 ## Serial settings
 
@@ -1128,7 +1095,6 @@ tracking_checklist-STAY_ALIGNED_CONFIGURED = Stay Aligned konfigurieren
 tracking_checklist-STAY_ALIGNED_CONFIGURED-desc = Zeichne die Stay Aligned-Posen auf, um Drift zu reduzieren
 tracking_checklist-VRCHAT_OSC_TRACKING_DISABLED-open = Gehe zu VRChat OSC Einstellungen
 tracking_checklist-ignore = Ignorieren
-preview-mocap_mode_soon = Mocap-Modus (Bald™)
 preview-disable_render = Vorschau deaktivieren
 preview-disabled_render = Vorschau deaktiviert
 preview-render_mode = Rendering-Modus ändern

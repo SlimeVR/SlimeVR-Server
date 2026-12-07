@@ -144,8 +144,6 @@ reset-mounting = Réinitialiser l'alignement
 reset-mounting-feet = Réinitialiser l'alignement des pieds
 reset-mounting-fingers = Réinitialiser l'alignement des doigts
 reset-yaw = Réinitialisation horizontale
-reset-error-mounting-need_full_reset = Nécessite une réinitialisation complète avant de le monter
-reset-error-yaw-need_full_reset = Nécessite une réinitialisation complète avant une réinitialisation horizontale
 
 ## Navigation bar
 
@@ -333,12 +331,6 @@ settings-driver-status-badge-disabled = Désactivé
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = Filtrage
-settings-general-tracker_mechanics-filtering-type-none = Pas de filtrage
-settings-general-tracker_mechanics-filtering-type-none-description = Utilisez les rotations telles quelles.
-settings-general-tracker_mechanics-filtering-type-smoothing = Fluidification
-settings-general-tracker_mechanics-filtering-type-smoothing-description = Fluidifie les mouvements mais ajoute un peu de latence.
-settings-general-tracker_mechanics-filtering-type-prediction = Prédiction
-settings-general-tracker_mechanics-filtering-amount = Intensité du filtrage
 settings-general-tracker_mechanics-yaw-reset-smooth-time = Temps de fluidification de la réinitialisation horizontale (0s désactive la fluidification)
 settings-general-tracker_mechanics-save_mounting_reset = Enregistrer la calibration de la réinitialisation automatique de l'alignement
 settings-general-tracker_mechanics-save_mounting_reset-description =
@@ -377,14 +369,12 @@ settings-general-fk_settings-leg_tweak-skating_correction-amount = Force de la c
 settings-general-fk_settings-leg_fk = Capture des jambes
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = Forcer la réinitialisation de l'alignement des pieds
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = Forcer la réinitialisation de l'alignement des pieds pendant la réinitialisation d'alignement générale.
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Empêche les articulations de tourner au-delà de leur limite
 settings-general-fk_settings-ik = Données de position
 settings-general-fk_settings-skeleton_settings-ratios = Ratios du squelette
 settings-general-fk_settings-self_localization-title = Mode Mocap
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = Permet de déclencher des réinitialisations en tapant un capteur. Le capteur le plus haut sur votre torse est utilisé pour la réinitialisation horizontale, le capteur le plus haut sur votre jambe gauche est utilisé pour la réinitialisation complète, et le capteur le plus haut sur votre jambe droite est utilisé pour la réinitialisation de l'alignement. Les tapes doivent être enchainées en moins de 0,6 seconde pour être pris en compte.
 # This is a unit: 3 trackers, 2 trackers, 1 tracker
 # $amount (Number) - Amount of trackers
 settings-general-gesture_control-trackers =
@@ -392,17 +382,6 @@ settings-general-gesture_control-trackers =
         [one] 1 capteur
        *[other] { $amount } capteurs
     }
-settings-general-gesture_control-yawResetEnabled = Tapoter pour réinitialisation horizontale
-settings-general-gesture_control-yawResetDelay = Délai de réinitialisation horizontale
-settings-general-gesture_control-yawResetTaps = Nombre de tapes pour réinitialisation horizontale
-settings-general-gesture_control-fullResetEnabled = Tapoter pour réinitialisation complète
-settings-general-gesture_control-fullResetDelay = Délai de réinitialisation complète
-settings-general-gesture_control-fullResetTaps = Nombre de tapes pour réinitialisation complète
-settings-general-gesture_control-mountingResetEnabled = Tapoter pour réinitialisation de l'alignement
-settings-general-gesture_control-mountingResetDelay = Délai de réinitialisation de l'alignement
-settings-general-gesture_control-mountingResetTaps = Nombre de tapes pour la réinitialisation de l'alignement
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = Capteurs au-dessus du seuil
 
 ## Appearance settings
 
@@ -414,20 +393,16 @@ settings-general-interface-lang-description = Choisir la langue par défaut.
 settings-general-interface-lang-placeholder = Langue
 # Keep the font name untranslated
 settings-interface-appearance-font = Police de l'interface
-settings-interface-appearance-font-description = Cela change la police d'écriture utilisée par l'interface.
 settings-interface-appearance-font-placeholder = Police par défaut
 settings-interface-appearance-font-os_font = Police du système d'exploitation
 settings-interface-appearance-font-slime_font = Police par défaut
 settings-interface-appearance-font_size = Agrandissement du texte
-settings-interface-appearance-font_size-description = Cela affecte la taille du texte de toute l'interface, sauf de ce menu.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Son de retour
-settings-general-interface-feedback_sound-description = Cette option va jouer un son lorsqu'une réanitilisation est enclenchée.
 settings-general-interface-feedback_sound-volume = Volume du son de retour
 settings-general-interface-connected_trackers_warning = Avertissement de capteurs connectés
-settings-general-interface-connected_trackers_warning-description = Cette option affichera une fenêtre contextuelle à chaque fois que vous essaierez de quitter SlimeVR en ayant un ou plusieurs capteurs connectés. Il vous rappelle d'éteindre vos capteurs lorsque vous avez terminé pour préserver la durée de vie de la batterie.
 
 ## Behavior settings
 
@@ -1017,7 +992,6 @@ tracking_checklist-NETWORK_PROFILE_PUBLIC-open = Ouvrir le panneau de configurat
 tracking_checklist-STAY_ALIGNED_CONFIGURED = Configurer Garder Aligné
 tracking_checklist-STAY_ALIGNED_CONFIGURED-desc = Enregistrez les poses Garder Aligné pour réduire la dérive
 tracking_checklist-ignore = Ignorer
-preview-mocap_mode_soon = Mode Mocap (Bientôt™)
 preview-disable_render = Désactiver le rendu
 preview-disabled_render = Rendu désactivé
 toolbar-mounting_calibration = Calibration de l'alignement
