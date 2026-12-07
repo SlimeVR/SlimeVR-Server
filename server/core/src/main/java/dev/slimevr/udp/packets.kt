@@ -14,6 +14,7 @@ import kotlinx.io.readString
 import kotlinx.io.readUByte
 import kotlinx.io.readUShort
 import kotlinx.io.writeUByte
+import solarxr_protocol.datatypes.BodyPart
 import solarxr_protocol.datatypes.TrackerStatus
 import solarxr_protocol.datatypes.hardware_info.BoardType
 import solarxr_protocol.datatypes.hardware_info.ImuType
@@ -302,7 +303,7 @@ data class SensorInfo(
 	val imuType: ImuType = ImuType.UNKNOWN,
 	val sensorConfig: SensorConfig? = null,
 	val hasCompletedRestCalibration: Boolean? = null,
-	val trackerPosition: Int? = null,
+	val trackerPosition: BodyPart? = null,
 	val trackerDataType: Int? = null,
 ) : SensorSpecificPacket {
 	data class SensorConfig(
@@ -337,13 +338,67 @@ data class SensorInfo(
 			else -> TrackerStatus.DISCONNECTED
 		}
 
+		/** Maps from firmware's `SensorPosition` to SolarXR's `BodyPart` */
+		private val SENSOR_POSITION_TO_BODY_PART = mapOf(
+			1 to BodyPart.HEAD,
+			2 to BodyPart.NECK,
+			3 to BodyPart.UPPER_CHEST,
+			4 to BodyPart.LOWER_CHEST,
+			5 to BodyPart.LOWER_WAIST,
+			6 to BodyPart.HIP,
+			7 to BodyPart.LEFT_UPPER_LEG,
+			8 to BodyPart.RIGHT_UPPER_LEG,
+			9 to BodyPart.LEFT_LOWER_LEG,
+			10 to BodyPart.RIGHT_LOWER_LEG,
+			11 to BodyPart.LEFT_FOOT,
+			12 to BodyPart.RIGHT_FOOT,
+			13 to BodyPart.LEFT_LOWER_ARM,
+			14 to BodyPart.RIGHT_LOWER_ARM,
+			15 to BodyPart.LEFT_UPPER_ARM,
+			16 to BodyPart.RIGHT_UPPER_ARM,
+			17 to BodyPart.LEFT_HAND,
+			18 to BodyPart.RIGHT_HAND,
+			19 to BodyPart.LEFT_SHOULDER,
+			20 to BodyPart.RIGHT_SHOULDER,
+			21 to BodyPart.LEFT_THUMB_METACARPAL,
+			22 to BodyPart.LEFT_THUMB_PROXIMAL,
+			23 to BodyPart.LEFT_THUMB_DISTAL,
+			24 to BodyPart.LEFT_INDEX_PROXIMAL,
+			25 to BodyPart.LEFT_INDEX_INTERMEDIATE,
+			26 to BodyPart.LEFT_INDEX_DISTAL,
+			27 to BodyPart.LEFT_MIDDLE_PROXIMAL,
+			28 to BodyPart.LEFT_MIDDLE_INTERMEDIATE,
+			29 to BodyPart.LEFT_MIDDLE_DISTAL,
+			30 to BodyPart.LEFT_RING_PROXIMAL,
+			31 to BodyPart.LEFT_RING_INTERMEDIATE,
+			32 to BodyPart.LEFT_RING_DISTAL,
+			33 to BodyPart.LEFT_LITTLE_PROXIMAL,
+			34 to BodyPart.LEFT_LITTLE_INTERMEDIATE,
+			35 to BodyPart.LEFT_LITTLE_DISTAL,
+			36 to BodyPart.RIGHT_THUMB_METACARPAL,
+			37 to BodyPart.RIGHT_THUMB_PROXIMAL,
+			38 to BodyPart.RIGHT_THUMB_DISTAL,
+			39 to BodyPart.RIGHT_INDEX_PROXIMAL,
+			40 to BodyPart.RIGHT_INDEX_INTERMEDIATE,
+			41 to BodyPart.RIGHT_INDEX_DISTAL,
+			42 to BodyPart.RIGHT_MIDDLE_PROXIMAL,
+			43 to BodyPart.RIGHT_MIDDLE_INTERMEDIATE,
+			44 to BodyPart.RIGHT_MIDDLE_DISTAL,
+			45 to BodyPart.RIGHT_RING_PROXIMAL,
+			46 to BodyPart.RIGHT_RING_INTERMEDIATE,
+			47 to BodyPart.RIGHT_RING_DISTAL,
+			48 to BodyPart.RIGHT_LITTLE_PROXIMAL,
+			49 to BodyPart.RIGHT_LITTLE_INTERMEDIATE,
+			50 to BodyPart.RIGHT_LITTLE_DISTAL,
+		)
+
 		fun read(src: Source) = with(src) {
 			val id = readU8()
 			val stat = statusFromUDP(readUByte())
 			val imu = if (remaining > 0) ImuType.fromValue(readUByte().toUShort()) ?: ImuType.UNKNOWN else ImuType.UNKNOWN
 			val conf = if (remaining >= 2) SensorConfig.fromUDP(readShort().toUShort()) else null
 			val calib = if (remaining > 0) readU8() != 0 else null
-			val pos = if (remaining > 0) readU8() else null
+			val pos = if (remaining > 0) SENSOR_POSITION_TO_BODY_PART[readU8()] else null
 			val dt = if (remaining > 0) readU8() else null
 			SensorInfo(id, stat, imu, conf, calib, pos, dt)
 		}

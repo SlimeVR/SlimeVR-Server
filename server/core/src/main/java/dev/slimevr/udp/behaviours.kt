@@ -67,6 +67,8 @@ internal fun assignTracker(receiver: UDPConnection, device: Device, info: Sensor
 		origin = DeviceOrigin.UDP,
 		scope = receiver.appContext.server.context.scope,
 		appContext = receiver.appContext,
+		intendedBodyPart = info.trackerPosition,
+		bodyPart = info.trackerPosition,
 	)
 	receiver.appContext.server.context.dispatch(VRServerActions.NewTracker(trackerId = trackerId, context = newTracker))
 	receiver.context.dispatch(
