@@ -319,7 +319,6 @@ settings-general-fk_settings-leg_tweak-toe_snap = toe snap
 settings-general-fk_settings-leg_tweak-foot_plant = pawb pwant
 settings-general-fk_settings-leg_tweak-skating_correction-amount = skawting cowwection stwength
 settings-general-fk_settings-leg_fk = leg twacking
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = pwevents da joins fwom wotating past da wimit
 settings-general-fk_settings-skeleton_settings-ratios = skeweton watios
 settings-general-fk_settings-self_localization-title = mocap mowd
 
