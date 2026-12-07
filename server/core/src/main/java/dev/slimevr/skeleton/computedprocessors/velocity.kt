@@ -15,21 +15,26 @@ import io.github.axisangles.ktmath.Quaternion
 import io.github.axisangles.ktmath.Vector3
 import solarxr_protocol.rpc.ResetType
 
-private data class VelocityData(
+private data class BoneSample(
 	val rotation: Quaternion,
 	val position: Vector3,
 )
 
-private fun computeVelocity(currentVelocityData: VelocityData, lastVelocityData: VelocityData, deltaTime: Float): Velocity {
-	val deltaPosition = currentVelocityData.position - lastVelocityData.position
-	val deltaRotation = currentVelocityData.rotation / lastVelocityData.rotation
+private data class VelocitySample(
+	val boneSample: BoneSample,
+	val velocity: Velocity,
+)
+
+private fun computeVelocity(currentBoneSample: BoneSample, lastBoneSample: BoneSample, deltaTime: Float): Velocity {
+	val deltaPosition = currentBoneSample.position - lastBoneSample.position
+	val deltaRotation = currentBoneSample.rotation / lastBoneSample.rotation
 	return Velocity(
 		linear = deltaPosition / deltaTime,
-		angular = currentVelocityData.rotation.sandwich(deltaRotation.toRotationVectorQ()) / deltaTime,
+		angular = currentBoneSample.rotation.sandwich(deltaRotation.toRotationVectorQ()) / deltaTime,
 	)
 }
 
-private const val SMOOTHING_MS = 25f
+private const val SMOOTHING_MS = 20f
 private fun smoothVelocity(currentVelocity: Velocity, lastVelocity: Velocity, deltaTime: Float): Velocity {
 	val t = (deltaTime * (millisecondsInSecond / SMOOTHING_MS)).coerceAtMost(1f)
 	return Velocity(
@@ -44,7 +49,7 @@ private fun smoothVelocity(currentVelocity: Velocity, lastVelocity: Velocity, de
 class VelocityComputedProcessor :
 	SkeletonComputedProcessor,
 	ResettableSkeletonProcessor {
-	private val lastVelocities: BodyPartMap<Pair<Velocity, VelocityData>> = bodyPartMap()
+	private val lastVelocities: BodyPartMap<VelocitySample> = bodyPartMap()
 	private var lastProcessTime = timeSource.markNow()
 
 	override fun process(mutableComputedSkeleton: ComputedSkeleton, inputSkeleton: InputSkeleton) {
@@ -54,14 +59,19 @@ class VelocityComputedProcessor :
 		lastProcessTime = now
 
 		for ((bodyPart, bone) in mutableComputedSkeleton) {
-			// Compute current velocity
-			val currentVelocityData = VelocityData(bone.rotation, bone.tailPosition)
-			val currentVelocity = lastVelocities[bodyPart]?.second?.let { computeVelocity(currentVelocityData, it, deltaTime) } ?: ZERO_VELOCITY
+			val lastVelocitySample = lastVelocities[bodyPart]
 
-			val smoothedVelocity = smoothVelocity(currentVelocity, lastVelocities[bodyPart]?.first ?: ZERO_VELOCITY, deltaTime)
+			// Compute velocity
+			val currentBoneSample = BoneSample(bone.rotation, bone.tailPosition)
+			val smoothedVelocity = if (lastVelocitySample != null) {
+				val currentVelocity = computeVelocity(currentBoneSample, lastVelocitySample.boneSample, deltaTime)
+				smoothVelocity(currentVelocity, lastVelocitySample.velocity, deltaTime)
+			} else {
+				ZERO_VELOCITY
+			}
+
 			mutableComputedSkeleton[bodyPart] = bone.copy(velocity = smoothedVelocity)
-
-			lastVelocities[bodyPart] = smoothedVelocity to currentVelocityData
+			lastVelocities[bodyPart] = VelocitySample(currentBoneSample, smoothedVelocity)
 		}
 	}
 

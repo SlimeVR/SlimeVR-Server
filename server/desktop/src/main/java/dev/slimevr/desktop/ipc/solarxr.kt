@@ -18,6 +18,7 @@ import dev.slimevr.solarxr.onSolarXRMessage
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +32,7 @@ import okio.Buffer
 import solarxr_protocol.MessageBundle
 import solarxr_protocol.rpc.EnableSteamVRDriverRequest
 import solarxr_protocol.rpc.OpenKeybindSettingsRequest
+import java.io.IOException
 import java.nio.ByteBuffer
 
 class EnableSteamVRDriverBehaviour : SolarXRBridgeBehaviour {
@@ -89,8 +91,9 @@ suspend fun handleSolarXRBridge(
 			}
 		},
 	)
+	val name = bridge.context.name
 
-	AppLogger.solarxr.info("SolarXR[${bridge.id}] connected ($transport)")
+	AppLogger.solarxr.info("$name connected ($transport)")
 	appContext.server.context.dispatch(VRServerActions.SolarXRConnected(bridge))
 
 	// One builder and one send buffer for the life of the connection. clear() keeps the buffer it has
@@ -98,12 +101,24 @@ suspend fun handleSolarXRBridge(
 	// share: this collector handles one bundle at a time, and send drains the buffer
 	val fbb = FlatBufferBuilder(256)
 	val sendBuffer = Buffer()
+	// If a client connected, sent a message, then immediately disconnected, we want to
+	// stop trying to write but still read the last message, so we can't cancel immediately.
+	// We'll end up dropping the connection since the messages flow finishes collection
+	// when an error happens
+	var writeFailed = false
 
 	bridge.outbound.on<MessageBundle> { bundle ->
+		if (writeFailed) return@on
+
 		fbb.clear()
 		fbb.finish(bundle.encode(JvmFlatBufferWriter(fbb)))
 		sendBuffer.write(fbb.dataBuffer())
-		send(sendBuffer)
+		try {
+			send(sendBuffer)
+		} catch (e: IOException) {
+			AppLogger.solarxr.warn("Exception when sending bundle to $name: ${e.message}")
+			writeFailed = true
+		}
 	}.launchIn(this)
 
 	bridge.startObserving()
@@ -121,7 +136,7 @@ suspend fun handleSolarXRBridge(
 			onSolarXRMessage(MessageBundle.decode(reader, reader.getInt(0)), bridge)
 		}
 	} finally {
-		AppLogger.solarxr.info("SolarXR[${bridge.id}] disconnected ($transport)")
+		AppLogger.solarxr.info("$name disconnected ($transport)")
 		bridge.disconnect()
 		coroutineContext.cancelChildren()
 	}

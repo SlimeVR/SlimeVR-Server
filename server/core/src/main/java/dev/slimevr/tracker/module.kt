@@ -30,7 +30,7 @@ import solarxr_protocol.datatypes.hardware_info.ImuType
 import solarxr_protocol.rpc.ResetType
 import kotlin.time.Duration
 
-// A tracker is initialized as ROTATING to prevent TapDetection and Stay Aligned from running immediately.
+// A tracker is initialized as ROTATING to prevent Stay Aligned from running immediately.
 enum class Motion {
 	ROTATING,
 	RESTING,
@@ -75,6 +75,7 @@ data class TrackerState(
 	val rawAcceleration: RawAcceleration?,
 	val acceleration: CalibratedAcceleration?,
 	val rawMagnetometer: Vector3,
+	val rawPosition: Vector3?,
 	val position: Vector3?,
 	val imuTemp: Float?,
 	val accumulatedTicks: UShort,
@@ -89,12 +90,12 @@ data class TrackerState(
 	val needsFullReset: Boolean = false,
 	val needsMountingReset: Boolean = false,
 ) {
-	val isHmd = origin == DeviceOrigin.DRIVER && intendedBodyPart == BodyPart.HEAD
-	val isController = origin == DeviceOrigin.DRIVER && (intendedBodyPart == BodyPart.LEFT_HAND || intendedBodyPart == BodyPart.RIGHT_HAND)
-	val isVmc = origin == DeviceOrigin.VMC
+	val fromVR = origin == DeviceOrigin.DRIVER || origin == DeviceOrigin.VRC
+	val isHmd = fromVR && intendedBodyPart == BodyPart.HEAD
+	val isController = fromVR && (intendedBodyPart == BodyPart.LEFT_HAND || intendedBodyPart == BodyPart.RIGHT_HAND)
 
 	/** Indicates if the tracker is a reliable reference for aligning other trackers. */
-	val isReliableReference = isHmd || isController || isVmc
+	val isReliableReference = isHmd || isController || origin == DeviceOrigin.VMC
 	val isAssignedReliableReference = isReliableReference && bodyPart == intendedBodyPart
 }
 
@@ -217,6 +218,7 @@ class Tracker(
 			rawAcceleration = null,
 			acceleration = null,
 			rawMagnetometer = Vector3.ZERO,
+			rawPosition = null,
 			position = null,
 			imuTemp = null,
 			accumulatedTicks = 0u,

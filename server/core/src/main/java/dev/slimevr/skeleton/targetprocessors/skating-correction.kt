@@ -21,25 +21,34 @@ import kotlin.time.ComparableTimeMark
 
 // Max correction offset length, drags position closer
 const val OFFSET_LIMIT_MIN = 0.12f
-const val OFFSET_LIMIT_MAX = 0.2f
+const val OFFSET_LIMIT_MAX = 0.20f
+
+// Multiply the acceleration threshold
+const val COM_DISTANCE_MULTIPLIER = 1.5f
+const val LIFT_MIN = -0.85f
+const val LIFT_MAX = 0.4f
+const val ANKLE_MULTIPLIER = 1.25f
 
 // Parameters to decide if a foot should be locked
 // Higher makes it harder to unlock after being locked
-const val LOCKED_UNLOCK_MULTIPLIER = 1.12f
+const val LOCKED_UNLOCK_MULTIPLIER = 1.1f
 const val FLOOR_DISTANCE_THRESHOLD = 0.065f
-const val COM_DISTANCE_THRESHOLD = 0.5f // TODO
-const val ACCELERATION_THRESHOLD_MIN = 0.4f
-const val ACCELERATION_THRESHOLD_MAX = 1.3f
+const val ACCELERATION_THRESHOLD_MIN = 0.5f
+const val ACCELERATION_THRESHOLD_MAX = 1.5f
 
 // Need to be locked for this long to actually be locked
-const val LOCK_WARMUP_MIN = 0.250f
-const val LOCK_WARMUP_MAX = 0.150f
+const val LOCK_WARMUP_MIN = 0.150f
+const val LOCK_WARMUP_MAX = 0.080f
+
+// Need to be unlocked for this long to actually be unlocked
+const val UNLOCK_WARMUP_MIN = 0.030f
+const val UNLOCK_WARMUP_MAX = 0.050f
 
 // Smoothing
 // The distance correction scales with the linear velocity and distance from locked position
 const val DISTANCE_MIN = 0.01f
 const val DISTANCE_MAX = 0.1f
-const val DISTANCE_CORRECTION_MIN = 0.45f
+const val DISTANCE_CORRECTION_MIN = 0.05f
 const val DISTANCE_CORRECTION_MAX = 1f
 
 // The correction speed accelerates with time
@@ -51,7 +60,8 @@ const val CORRECTION_EPSILON = 0.001f
 
 data class LockState(
 	val locked: Boolean,
-	val shouldLockTime: ComparableTimeMark? = null,
+	val lockChangeTime: ComparableTimeMark? = null,
+	val unlockChangeTime: ComparableTimeMark? = null,
 	val position: Vector3? = null,
 )
 
@@ -60,28 +70,56 @@ data class ReleaseSmoothing(
 	val offset: Vector3,
 )
 
-fun comLocked(
-	wasLocked: Boolean,
+/**
+ * Horizontal distance from the centre of mass, scaled by COM_DISTANCE_MULTIPLIER
+ */
+fun computeComDistance(
 	position: Vector3,
 	centreOfMass: Vector3,
-) = (position - centreOfMass).let { Vector3(it.x, 0f, it.z) }.len() <= COM_DISTANCE_THRESHOLD * (if (wasLocked) LOCKED_UNLOCK_MULTIPLIER else 1f)
+) = (position - centreOfMass).let { Vector3(it.x, 0f, it.z) }.len() * COM_DISTANCE_MULTIPLIER
 
+/**
+ * Lower comDistance = higher multiplier
+ * Higher comDistance = lower multiplier
+ * Lower comDistancesAverage = lower multiplier
+ * Higher comDistancesAverage = higher multiplier
+ */
+fun computeComMultiplier(
+	comDistance: Float,
+	comDistancesAverage: Float,
+) = (1f + comDistancesAverage) * (comDistancesAverage / comDistance)
+
+/**
+ * Remaps the localLiftPosition (thigh local position).
+ * localLiftPosition.unit().y goes from -1 (downwards) to +1 (upwards)
+ */
+fun computeLiftMultiplier(
+	localLiftPosition: Vector3,
+) = FastMath.remapClamped(localLiftPosition.unit().y, LIFT_MIN, LIFT_MAX, 1f, 0f)
+
+/**
+ * Locked if close enough to the floor
+ */
 fun floorLocked(
 	wasLocked: Boolean,
 	position: Vector3,
 	floorLevel: Float,
 ) = position.y - floorLevel <= FLOOR_DISTANCE_THRESHOLD * (if (wasLocked) LOCKED_UNLOCK_MULTIPLIER else 1f)
 
+/**
+ * Locked if accel is below the threshold
+ */
 fun accelLocked(
 	wasLocked: Boolean,
 	acceleration: Vector3,
 	accelerationThreshold: Float,
 ) = acceleration.len() <= accelerationThreshold * (if (wasLocked) LOCKED_UNLOCK_MULTIPLIER else 1f)
 
-fun computeLockState(
+fun updateLockState(
 	lastState: LockState,
 	now: ComparableTimeMark,
 	lockWarmup: Float,
+	unlockWarmup: Float,
 	shouldLock: Boolean,
 	position: Vector3,
 	offsetLimit: Float,
@@ -96,18 +134,32 @@ fun computeLockState(
 		lastState
 	}
 
-	if (shouldLock) {
-		if (adjustedLastState.locked) return adjustedLastState
-		if (adjustedLastState.shouldLockTime == null) return LockState(shouldLockTime = now, locked = false)
-		return if ((now - adjustedLastState.shouldLockTime).inFloatingSeconds > lockWarmup) {
-			LockState(true, position = position)
+	// No lock change
+	if (shouldLock == adjustedLastState.locked) {
+		return adjustedLastState
+	}
+
+	// Need to have been locked or unlocked for enough time
+	return if (shouldLock) {
+		// Should lock
+		if (adjustedLastState.lockChangeTime == null) {
+			adjustedLastState.copy(lockChangeTime = now, unlockChangeTime = null)
+		} else if ((now - adjustedLastState.lockChangeTime).inFloatingSeconds > lockWarmup) {
+			// Locked state needs position when lock happened
+			LockState(locked = true, position = position)
 		} else {
 			adjustedLastState
 		}
-	} else if (adjustedLastState.locked) {
-		return LockState(locked = false)
 	} else {
-		return adjustedLastState
+		// Should unlock
+		if (adjustedLastState.unlockChangeTime == null) {
+			adjustedLastState.copy(lockChangeTime = null, unlockChangeTime = now)
+		} else if ((now - adjustedLastState.unlockChangeTime).inFloatingSeconds > unlockWarmup) {
+			// Unlocked state doesn't need position at unlock; we just use the current position.
+			LockState(locked = false)
+		} else {
+			adjustedLastState
+		}
 	}
 }
 
@@ -128,6 +180,8 @@ private data class SkatingBodyParts(
 	val bodyPart: BodyPart,
 	// ex. Left lower leg (ankle)
 	val ikTargetBodyPart: BodyPart,
+	// ex. Left upper leg (thigh)
+	val liftBodyPart: BodyPart,
 )
 
 class SkatingCorrectionTargetProcessor(val settings: Settings, val skeleton: Skeleton) :
@@ -137,10 +191,12 @@ class SkatingCorrectionTargetProcessor(val settings: Settings, val skeleton: Ske
 		SkatingBodyParts(
 			BodyPart.LEFT_FOOT,
 			BodyPart.LEFT_LOWER_LEG,
+			BodyPart.LEFT_UPPER_LEG,
 		),
 		SkatingBodyParts(
 			BodyPart.RIGHT_FOOT,
 			BodyPart.RIGHT_LOWER_LEG,
+			BodyPart.RIGHT_UPPER_LEG,
 		),
 	)
 
@@ -154,42 +210,49 @@ class SkatingCorrectionTargetProcessor(val settings: Settings, val skeleton: Ske
 		val offsetLimit = FastMath.remapClamped(skeletonConfig.ratios.skatingCorrectionStrength, 0f, 1f, OFFSET_LIMIT_MIN, OFFSET_LIMIT_MAX)
 		val accelerationThreshold = FastMath.remapClamped(skeletonConfig.ratios.skatingCorrectionStrength, 0f, 1f, ACCELERATION_THRESHOLD_MIN, ACCELERATION_THRESHOLD_MAX)
 		val lockWarmup = FastMath.remapClamped(skeletonConfig.ratios.skatingCorrectionStrength, 0f, 1f, LOCK_WARMUP_MIN, LOCK_WARMUP_MAX)
+		val unlockWarmup = FastMath.remapClamped(skeletonConfig.ratios.skatingCorrectionStrength, 0f, 1f, UNLOCK_WARMUP_MIN, UNLOCK_WARMUP_MAX)
 
 		val now = timeSource.markNow()
 		val deltaTime = (now - lastProcessTime).inFloatingSeconds.coerceIn(0f, 1f)
 		lastProcessTime = now
 
-		// Centre of mass
+		// Compute the distance from the centre of mass for each foot
 		val com = centreOfMass(fk)
-		// If no body part is locked due to com, then we can't rely on it.
-		var noComLocked = true
-		val comLock: BodyPartMap<Boolean> = bodyPartMap()
+		val comDistances: BodyPartMap<Float> = bodyPartMap()
 		for ((bodyPart, ikTargetBodyPart) in skatingBodyParts) {
-			val isComLocked = comLocked(
-				lockState[bodyPart]?.locked == true,
-				mutableIkTargets[ikTargetBodyPart] ?: fk[ikTargetBodyPart]?.tailPosition ?: continue,
-				com,
-			)
-			comLock[bodyPart] = isComLocked
-			if (isComLocked) noComLocked = false
+			val position = mutableIkTargets[ikTargetBodyPart] ?: fk[ikTargetBodyPart]?.tailPosition ?: continue
+			comDistances[bodyPart] = computeComDistance(position, com)
 		}
+		val comDistancesAverage = comDistances.values.average().toFloat()
 
-		for ((bodyPart, ikTargetBodyPart) in skatingBodyParts) {
+		for ((bodyPart, ikTargetBodyPart, liftBodyPart) in skatingBodyParts) {
 			val bone = fk[bodyPart] ?: continue
+			val inputBone = inputSkeleton[bodyPart] ?: continue
 			val ikBone = fk[ikTargetBodyPart] ?: continue
+			val liftBone = fk[liftBodyPart] ?: continue
 			val curPosition = mutableIkTargets[ikTargetBodyPart] ?: ikBone.tailPosition
 			val lastState = lockState[bodyPart] ?: LockState(locked = false)
 
+			// comMultiplier increases the threshold when the foot is alone near COM, or together far from COM
+			val comMultiplier = computeComMultiplier(comDistances[bodyPart] ?: continue, comDistancesAverage)
+			// liftMultiplier decreases the threshold when the upper leg is lifted. Useful when sitting/lying down
+			val liftMultiplier = computeLiftMultiplier(liftBone.localTailPosition)
+			// ankleMultiplier increases the threshold if the foot doesn't have its own accel data
+			val ankleMultiplier = if (inputBone.isAccelerationActive) 1f else ANKLE_MULTIPLIER
+			// Apply multipliers to the acceleration threshold
+			val scaledAccelerationThreshold = accelerationThreshold * comMultiplier * liftMultiplier * ankleMultiplier
+
 			// Compute if the body part should be locked
-			val shouldLock = (noComLocked || comLock[bodyPart] == true) &&
-				floorLocked(lastState.locked, curPosition, floorLevel) &&
-				accelLocked(lastState.locked, bone.acceleration, accelerationThreshold)
+			val floorLocked = floorLocked(lastState.locked, curPosition, floorLevel)
+			val accelLocked = accelLocked(lastState.locked, bone.acceleration, scaledAccelerationThreshold)
+			val shouldLock = floorLocked && accelLocked
 
 			// Update lock state
-			val activeState = computeLockState(
+			val activeState = updateLockState(
 				lastState,
 				now,
 				lockWarmup,
+				unlockWarmup,
 				shouldLock,
 				curPosition,
 				offsetLimit,
@@ -251,10 +314,8 @@ class SkatingCorrectionTargetProcessor(val settings: Settings, val skeleton: Ske
 	}
 
 	override fun reset(resetType: ResetType) {
-		if (resetType == ResetType.FULL) {
-			lastProcessTime = timeSource.markNow()
-			lockState.clear()
-			releaseSmoothing.clear()
-		}
+		lastProcessTime = timeSource.markNow()
+		lockState.clear()
+		releaseSmoothing.clear()
 	}
 }

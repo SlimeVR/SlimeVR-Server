@@ -16,7 +16,7 @@ import dev.slimevr.serial.SerialServer
 import dev.slimevr.skeleton.Skeleton
 import dev.slimevr.solarxr.rpc.ServerInfos
 import dev.slimevr.stepmounting.StepMountingManager
-import dev.slimevr.tapdetection.TapDetectionManager
+import dev.slimevr.trackeraction.TrackerActionManager
 import dev.slimevr.trackingchecklist.TrackingChecklist
 import dev.slimevr.udp.UdpServer
 import dev.slimevr.vmc.VMCManager
@@ -55,7 +55,7 @@ interface AppContextProvider : Phase1ContextProvider {
 	val vrcOscManager: VRCOSCManager
 	val customOscOutputManager: CustomOscOutputManager
 	val resetsManager: ResetsManager
-	val tapDetectionManager: TapDetectionManager
+	val trackerActionManager: TrackerActionManager
 	val stepMountingManager: StepMountingManager
 	val logSources: List<LogSourceProvider>
 	fun startObserving()
@@ -84,7 +84,7 @@ class AppContext(
 	override val vrcOscManager: VRCOSCManager,
 	override val customOscOutputManager: dev.slimevr.customosc.CustomOscOutputManager,
 	override val resetsManager: ResetsManager,
-	override val tapDetectionManager: TapDetectionManager,
+	override val trackerActionManager: TrackerActionManager,
 	override val stepMountingManager: StepMountingManager,
 	override val logSources: List<LogSourceProvider>,
 ) : AppContextProvider {
@@ -103,7 +103,7 @@ class AppContext(
 		vrcOscManager.startObserving(this)
 		customOscOutputManager.startObserving()
 		resetsManager.startObserving()
-		tapDetectionManager.startObserving()
+		trackerActionManager.startObserving()
 		stepMountingManager.startObserving()
 	}
 

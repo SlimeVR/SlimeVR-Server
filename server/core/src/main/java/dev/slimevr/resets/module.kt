@@ -16,6 +16,7 @@ import dev.slimevr.tracker.Tracker
 import dev.slimevr.tracker.TrackerActions
 import dev.slimevr.tracker.behaviours.TrackerRotationRefreshBehaviour
 import dev.slimevr.util.isActive
+import dev.slimevr.vrcosc.VRCOSCManager
 import io.github.axisangles.ktmath.Quaternion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -45,6 +46,9 @@ import kotlin.collections.listOf
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 
+// Feet go slightly inwards on pose mounting
+private const val FEET_POSE_DEG_INWARDS = 15 * FastMath.DEG_TO_RAD
+
 data class ResetsState(
 	val canDoYawReset: Boolean,
 	val canDoMountingReset: Boolean,
@@ -66,6 +70,7 @@ class ResetsManager(
 	val server: VRServer,
 	val settings: Settings,
 	val skeleton: Skeleton,
+	val vrcOscManager: VRCOSCManager?,
 	private val stepMountingManager: StepMountingManager,
 	private val errorReporting: ErrorReportingManager,
 ) {
@@ -172,7 +177,12 @@ class ResetsManager(
 					return
 				}
 			} else {
-				executeTrackerResets(resetType, method, bodyParts, config)
+				val referenceRotation = executeTrackerResets(resetType, method, bodyParts, config)
+
+				// Yaw align VRCOSC
+				if (resetType == ResetType.FULL || resetType == ResetType.YAW) {
+					vrcOscManager?.yawAlign(referenceRotation)
+				}
 			}
 
 			if (resetType == ResetType.FULL) {
@@ -226,6 +236,15 @@ class ResetsManager(
 	}
 
 	private fun getYawOffset(bodyPart: BodyPart?, armsResetMode: ArmsMountingResetMode) = when (bodyPart) {
+		// Feet go back but a little inwards
+		BodyPart.LEFT_FOOT -> FastMath.PI - FEET_POSE_DEG_INWARDS
+
+		in ResetBodyParts.LEFT_TOES -> FastMath.PI - FEET_POSE_DEG_INWARDS
+
+		BodyPart.RIGHT_FOOT -> FastMath.PI + FEET_POSE_DEG_INWARDS
+
+		in ResetBodyParts.RIGHT_TOES -> FastMath.PI + FEET_POSE_DEG_INWARDS
+
 		// Going forward
 		in ResetBodyParts.UPPER_LEGS -> 0f
 
@@ -325,7 +344,7 @@ class ResetsManager(
 		}
 	}
 
-	private fun executeTrackerResets(resetType: ResetType, method: MountingMethod?, bodyParts: List<BodyPart>?, config: ResetsConfig) {
+	private fun executeTrackerResets(resetType: ResetType, method: MountingMethod?, bodyParts: List<BodyPart>?, config: ResetsConfig): Quaternion {
 		val allTrackers = server.context.state.value.trackers.values
 
 		// Get the reference. The reference is used to align rotation/spaces.
@@ -354,10 +373,13 @@ class ResetsManager(
 			// Do the actual reset
 			it.context.dispatch(getResetAction(referenceRotation, resetType, it.context.state.value.bodyPart, config))
 		}
+
+		return referenceRotation
 	}
 
 	companion object {
-		fun create(ctx: Phase1ContextProvider, skeleton: Skeleton, stepMountingManager: StepMountingManager, scope: CoroutineScope): ResetsManager {
+		// TODO vrcOscManager is only nullable for tests bc I'm lazy
+		fun create(ctx: Phase1ContextProvider, skeleton: Skeleton, vrcOscManager: VRCOSCManager?, stepMountingManager: StepMountingManager, scope: CoroutineScope): ResetsManager {
 			val context = Context.create(
 				initialState = ResetsState(
 					canDoYawReset = false,
@@ -369,7 +391,7 @@ class ResetsManager(
 				behaviours = listOf(ResetsMountingTimeoutBehaviour()),
 				name = "ResetsManager",
 			)
-			return ResetsManager(context, ctx.server, ctx.config.settings, skeleton, stepMountingManager, ctx.errorReporting)
+			return ResetsManager(context, ctx.server, ctx.config.settings, skeleton, vrcOscManager, stepMountingManager, ctx.errorReporting)
 		}
 	}
 }

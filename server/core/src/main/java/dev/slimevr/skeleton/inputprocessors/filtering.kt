@@ -11,6 +11,7 @@ import dev.slimevr.skeleton.bodyPartMap
 import dev.slimevr.util.timeSource
 import io.github.axisangles.ktmath.Quaternion
 import io.github.axisangles.ktmath.Vector3
+import solarxr_protocol.datatypes.BodyPart
 import solarxr_protocol.rpc.ResetType
 import kotlin.math.log
 import kotlin.time.ComparableTimeMark
@@ -21,18 +22,34 @@ import kotlin.time.Duration.Companion.seconds
 // Upsampling
 private val UPSAMPLING_EXTRAPOLATION_MAX_DURATION = 0.8.seconds
 
-// Technically Prediction but always on
-private const val UPSAMPLING_EXTRAPOLATION_LOG_BASE_MIN = 7.5f
-private const val UPSAMPLING_EXTRAPOLATION_LOG_BASE_MAX = 3.5f
+// Upsampling (technically Prediction but always active)
+private const val UPSAMPLING_EXTRAPOLATION_LOG_BASE_MIN = 7f
+private const val UPSAMPLING_EXTRAPOLATION_LOG_BASE_MAX = 3f
+
+// Upsampling (technically Smoothing but always active)
+private const val UPSAMPLING_TIME_CARRYOVER_MIN = 0.6f
+private const val UPSAMPLING_TIME_CARRYOVER_MAX = 0.92f
+private val UPSAMPLING_TIME_CARRYOVER_LIMIT = 900.milliseconds
 
 // Smoothing
-private const val SMOOTHING_TIME_CARRYOVER_MIN = 0.65f
-private const val SMOOTHING_TIME_CARRYOVER_MAX = 0.9f
-private const val SMOOTHING_MS_MAX = 20.0
+private const val SMOOTHING_MS_MAX = 50.0
 
 // Prediction
 private const val PREDICTION_MS_MAX = 30.0
-private const val PREVIOUS_PREDICTION_DECAY = 0.25f
+private val PREDICTION_CARRYOVER_TIME = 25.milliseconds
+private const val MAX_PREDICTION_CARRYOVER_RATIO = 0.5
+
+// Used to minimize latency even more for arm tracking where it is more noticeable
+private val PART_MULTIPLIER = BodyPartMap(
+	mapOf(
+		BodyPart.LEFT_SHOULDER to 1.4,
+		BodyPart.RIGHT_SHOULDER to 1.4,
+		BodyPart.LEFT_UPPER_ARM to 1.4,
+		BodyPart.RIGHT_UPPER_ARM to 1.4,
+		BodyPart.LEFT_LOWER_ARM to 1.4,
+		BodyPart.RIGHT_LOWER_ARM to 1.4,
+	),
+)
 
 private data class BoneSample(
 	val rotation: Quaternion,
@@ -47,11 +64,10 @@ private data class BoneSample(
 private data class BoneSamples(
 	// These get assigned everytime we get a new pose for a bone
 	val fromSample: BoneSample?,
-	val targetSample: BoneSample?,
+	val targetSample: BoneSample,
 	val poseTime: ComparableTimeMark,
-	val timeBetweenSamples: Duration,
-	val timeBetweenRotations: Duration,
-	val predictedRotationDelta: Quaternion?,
+	val sampleTime: ComparableTimeMark,
+	val timeBetweenPoses: Duration,
 	val predictedRotation: Quaternion,
 	// Mutable since these get changed every skeleton frame even if no new pose is received
 	var runningSample: BoneSample?,
@@ -69,38 +85,46 @@ private fun computeTimeBetweenPoses(
 	poseTimeDelta: Duration,
 	timeLeftForLastPose: Duration?,
 	timeCarryover: Double,
-	smoothingTime: Duration,
 ): Duration {
 	// Use some of last pose's remaining time
-	val lastPoseCarryoverTime = timeLeftForLastPose?.let { it * timeCarryover } ?: Duration.ZERO
-	return (lastPoseCarryoverTime + poseTimeDelta).coerceAtLeast(Duration.ZERO) + smoothingTime
+	val lastPoseCarryoverTime = timeLeftForLastPose?.let { it.coerceAtMost(UPSAMPLING_TIME_CARRYOVER_LIMIT) * timeCarryover } ?: Duration.ZERO
+	return (lastPoseCarryoverTime + poseTimeDelta).coerceAtLeast(Duration.ZERO)
 }
 
-private fun computePredictedRotationDelta(
+private fun computePredictedRotation(
 	previousRotation: Quaternion?,
-	previousPredictedRotationDelta: Quaternion?,
+	previousPredictedRotation: Quaternion?,
 	targetRotation: Quaternion,
-	rotationPredictionTime: Duration,
+	predictionTime: Duration,
 	poseTimeDelta: Duration,
-) = previousRotation?.let {
+): Quaternion {
+	if (previousRotation == null) return targetRotation
+
 	// Use some of the previous prediction
-	val previousDeltaDecayed = previousPredictedRotationDelta?.pow(PREVIOUS_PREDICTION_DECAY) ?: Quaternion.IDENTITY
-	if (poseTimeDelta <= Duration.ZERO) return@let previousDeltaDecayed
-	val currentDelta = (it.inv() * targetRotation).pow((rotationPredictionTime / poseTimeDelta).toFloat())
-	previousDeltaDecayed * currentDelta
+	val carryoverRatio = (PREDICTION_CARRYOVER_TIME / poseTimeDelta).coerceAtMost(MAX_PREDICTION_CARRYOVER_RATIO).toFloat()
+	val previousPredictionDelta = previousPredictedRotation?.localAbout(previousRotation)?.pow(carryoverRatio)
+		?: Quaternion.IDENTITY
+
+	val currentDelta = if (poseTimeDelta > Duration.ZERO) {
+		val t = (predictionTime / poseTimeDelta).toFloat()
+		targetRotation.localAbout(previousRotation).pow(t)
+	} else {
+		Quaternion.IDENTITY
+	}
+
+	return targetRotation * previousPredictionDelta * currentDelta
 }
 
 private fun computeInterpolationRatio(
-	now: ComparableTimeMark,
-	poseTime: ComparableTimeMark,
-	smoothedTimeBetweenPoses: Duration,
+	timeSinceLastPose: Duration,
+	timeBetweenPoses: Duration,
 	extrapolationLogBase: Double,
 ): Float {
 	// Time between now and tracker data.
-	val timeSinceLastPose = (now - poseTime).coerceAtMost(smoothedTimeBetweenPoses + UPSAMPLING_EXTRAPOLATION_MAX_DURATION)
+	val timeSinceLastPoseClamped = timeSinceLastPose.coerceAtMost(timeBetweenPoses + UPSAMPLING_EXTRAPOLATION_MAX_DURATION)
 	// Ratio of how close we should be to the next pose.
 	//  0 = we just got started, 1 = we should have the next one, >1 = we didn't get it yet; packet lost or late
-	val rawRatio = if (smoothedTimeBetweenPoses > Duration.ZERO) timeSinceLastPose / smoothedTimeBetweenPoses else 1.0
+	val rawRatio = if (timeBetweenPoses > Duration.ZERO) timeSinceLastPoseClamped / timeBetweenPoses else 1.0
 	// In case the rawRatio is >1, we extrapolate using log to keep some smooth perceived movement.
 	val extrapolationAmount = log((rawRatio).coerceAtLeast(1.0), extrapolationLogBase)
 	// Resulting ratio to use for interpolation, including extrapolation if any.
@@ -134,68 +158,70 @@ class FilteringInputProcessor(val settings: Settings) :
 	SkeletonInputProcessor,
 	ResettableSkeletonProcessor {
 	private val boneSamples: BodyPartMap<BoneSamples> = bodyPartMap()
+	private var lastProcessEndTime = timeSource.markNow()
 
 	override fun process(mutableInputSkeleton: InputSkeleton, skeletonHeight: Float) {
 		val now = timeSource.markNow()
+
 		val skeletonRatios = settings.context.state.value.data.skeletonConfig.ratios
-		val timeCarryover = FastMath.remapClamped(skeletonRatios.smoothingStrength, 0f, 1f, SMOOTHING_TIME_CARRYOVER_MIN, SMOOTHING_TIME_CARRYOVER_MAX).toDouble()
+		val timeCarryover = FastMath.remapClamped(skeletonRatios.smoothingStrength, 0f, 1f, UPSAMPLING_TIME_CARRYOVER_MIN, UPSAMPLING_TIME_CARRYOVER_MAX).toDouble()
 		val extrapolationLogBase = FastMath.remapClamped(skeletonRatios.predictionStrength, 0f, 1f, UPSAMPLING_EXTRAPOLATION_LOG_BASE_MIN, UPSAMPLING_EXTRAPOLATION_LOG_BASE_MAX).toDouble()
 		val smoothingTime = (skeletonRatios.smoothingStrength * SMOOTHING_MS_MAX).milliseconds
 		val predictionTime = (skeletonRatios.predictionStrength * PREDICTION_MS_MAX).milliseconds
-		val smoothingEnabled = skeletonRatios.smoothingStrength > 0
-		val predictionEnabled = skeletonRatios.predictionStrength > 0
 
 		for ((bodyPart, bone) in mutableInputSkeleton) {
+			val partPredictionTime = predictionTime * (PART_MULTIPLIER[bodyPart] ?: 1.0)
+
 			if (bone.poseTime == null) {
 				boneSamples.remove(bodyPart)
 				continue
 			}
 
-			// Get our samples for this bone
-			var samples = boneSamples[bodyPart]
+			val previousSamples = boneSamples[bodyPart]
 
 			// New pose data updates the samples
-			if (bone.poseTime != samples?.poseTime) {
+			val samples = if (bone.poseTime != previousSamples?.poseTime) {
 				// Use the runningSample as starting point if any to resume where we were at last frame
-				val fromSample = samples?.runningSample ?: samples?.targetSample
+				val fromSample = previousSamples?.runningSample ?: previousSamples?.targetSample
 				// Need to store this data in time because we mutate the skeleton bones
 				val targetSample = BoneSample.fromBone(bone)
 
 				// How much time has passed between the last 2 bone poses
-				val poseTimeDelta = computePoseTimeDelta(samples?.poseTime, bone.poseTime)
+				val poseTimeDelta = computePoseTimeDelta(previousSamples?.poseTime, bone.poseTime)
 
 				// The time we'll take to interpolate to the new pose
-				val timeBetweenRotations = computeTimeBetweenPoses(poseTimeDelta, samples?.timeLeftForLastPose, timeCarryover, smoothingTime)
+				val timeBetweenPoses = computeTimeBetweenPoses(poseTimeDelta, previousSamples?.timeLeftForLastPose, timeCarryover)
 
-				// The predicted target rotation change
-				val predictedRotationDelta = if (predictionEnabled) {
-					computePredictedRotationDelta(
-						samples?.targetSample?.rotation,
-						samples?.predictedRotationDelta,
+				// The predicted target rotation
+				val predictedRotation = if (partPredictionTime > Duration.ZERO) {
+					// Prediction enabled
+					computePredictedRotation(
+						previousSamples?.targetSample?.rotation,
+						previousSamples?.predictedRotation,
 						targetSample.rotation,
-						predictionTime,
+						partPredictionTime,
 						poseTimeDelta,
 					)
 				} else {
-					null
+					targetSample.rotation
 				}
-				// The predicted target rotation
-				val predictedRotation = predictedRotationDelta?.let { targetSample.rotation * it } ?: targetSample.rotation
 
 				// New samples
-				samples = BoneSamples(fromSample, targetSample, bone.poseTime, poseTimeDelta, timeBetweenRotations, predictedRotationDelta, predictedRotation, null, Duration.ZERO)
+				BoneSamples(fromSample, targetSample, bone.poseTime, lastProcessEndTime, timeBetweenPoses, predictedRotation, null, Duration.ZERO)
+			} else {
+				previousSamples
 			}
 
 			// Filtering
-			if (samples.fromSample != null && samples.targetSample != null) {
-				val upsamplingRatio = computeInterpolationRatio(now, bone.poseTime, samples.timeBetweenSamples, extrapolationLogBase)
+			if (samples.fromSample != null) {
+				val timeSinceLastPose = now - samples.sampleTime
+				val upsamplingRatio = computeInterpolationRatio(timeSinceLastPose, samples.timeBetweenPoses, extrapolationLogBase)
 
 				// Rotation
 				val rotation = if (bone.isRotationActive) {
-					val smoothingRatio = if (smoothingEnabled) {
-						// Compute ratio with smoothing time.
-						// timeBetweenRotations has some carry over from previous poses
-						computeInterpolationRatio(now, bone.poseTime, samples.timeBetweenRotations + smoothingTime, extrapolationLogBase)
+					val smoothingRatio = if (smoothingTime > Duration.ZERO) {
+						// Smoothing enabled
+						computeInterpolationRatio(timeSinceLastPose, samples.timeBetweenPoses + smoothingTime, extrapolationLogBase)
 					} else {
 						upsamplingRatio
 					}
@@ -226,12 +252,14 @@ class FilteringInputProcessor(val settings: Settings) :
 				// Update running sample so that we resume from where we left off if we get a new pose next frame
 				samples.runningSample = BoneSample.fromBone(newBone)
 				// Time left for this pose, using the ratio to account for non-linear extrapolation
-				samples.timeLeftForLastPose = samples.timeBetweenSamples - (samples.timeBetweenSamples * upsamplingRatio.toDouble())
+				samples.timeLeftForLastPose = samples.timeBetweenPoses - (samples.timeBetweenPoses * upsamplingRatio.toDouble())
 			}
 
 			// Save updated samples
 			boneSamples[bodyPart] = samples
 		}
+
+		lastProcessEndTime = now
 	}
 
 	override fun reset(resetType: ResetType) {

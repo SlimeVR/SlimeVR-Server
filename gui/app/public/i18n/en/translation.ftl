@@ -247,10 +247,10 @@ reset-mounting-feet = Feet Calibration
 reset-mounting-toes = Toes Calibration
 reset-mounting-fingers = Fingers Calibration
 reset-yaw = Yaw Reset
-reset-error-mounting-need_full_reset = Need a full reset before mounting
-reset-error-yaw-need_full_reset = Need a full reset before yaw reset
-reset-error-need_positional_head = Step mounting needs a VR headset or a positional tracker
-reset-error-no_trackers = No tracker available
+reset-error-mounting-need_full_reset = Full reset required before before mounting calibration
+reset-error-yaw-need_full_reset = Full reset required before yaw reset
+reset-error-need_positional_head = Step mounting requires a VR headset or a positional tracker
+reset-error-no_trackers = No trackers available
 reset-error-no_feet_tracker = No feet tracker assigned / available
 
 ## Navigation bar
@@ -331,7 +331,6 @@ tracker-infos-custom_name = Custom Name
 tracker-infos-url = Tracker URL
 tracker-infos-hardware_identifier = Hardware ID
 tracker-infos-mac_address = MAC address
-tracker-infos-data_type = Data type
 tracker-infos-imu = IMU Sensor
 tracker-infos-board_type = Main board
 tracker-infos-network_version = Protocol Version
@@ -520,7 +519,7 @@ settings-routing-description =
     SteamVR/Monado, VRChat OSC and VMC can each get a different set of body parts.
 settings-routing-mode = Routing mode
 settings-routing-automatic-label = Automatic routing
-settings-routing-automatic-description = Sends each bone to the best output so nothing is sent twice. Turn it off to choose the outputs for every bone yourself.
+settings-routing-automatic-description = Sends each bone to the best output to avoid duplicates. Disable this to manually pick where bones are routed.
 settings-routing-bone = Bone
 settings-routing-cell-required = Mandatory for this output
 settings-routing-cell-unavailable = Output is unavailable on this platform
@@ -749,7 +748,7 @@ settings-general-fk_settings-leg_tweak-foot_plant = Foot plant
 settings-general-fk_settings-leg_tweak-skating_correction-amount = Skating correction strength
 settings-general-fk_settings-leg_tweak-skating_correction-amount-description = A higher value will result in more aggressive correction at the cost of accuracy during certain movements.
 settings-general-fk_settings-leg_tweak-skating_correction-description = Corrects for foot sliding, but can decrease accuracy during certain movements.
-settings-general-fk_settings-leg_tweak-floor_clip-description = Prevents feet clipping through the floor by shifting them up when they do.
+settings-general-fk_settings-leg_tweak-floor_clip-description = Pushes your feet upwards when they sink below the floor to prevent clipping.
 settings-general-fk_settings-leg_tweak-toe_snap-description = When not using feet trackers, guesses the rotation of your feet when going on your tippy toes.
 settings-general-fk_settings-leg_tweak-foot_plant-description = When not using feet trackers, keeps your feet parallel to the ground when they touch it.
 settings-general-fk_settings-leg_fk = Leg tracking
@@ -783,8 +782,8 @@ settings-general-fk_settings-self_localization-title = Mocap mode
 settings-general-fk_settings-self_localization-description = Mocap Mode allows the skeleton to roughly track its own position without any positional tracker.
 
 ## Gesture control settings (tracker tapping)
-settings-general-gesture_control-subtitle = Tap/button based resets
-settings-general-gesture_control-description = Allows for resets to be triggered by tapping a tracker or pressing its button. Taps must occur within the time limit of 0.3 seconds times the number of taps to be recognized.
+settings-general-gesture_control-subtitle = Tracker actions
+settings-general-gesture_control-description = Allows resets to be triggered by tapping a tracker repetitively or pressing its button.
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps = { $amount ->
@@ -797,28 +796,20 @@ settings-general-gesture_control-trackers = { $amount ->
     [one] 1 tracker
     *[other] { $amount } trackers
 }
-settings-general-gesture_control-column-reset = Reset
+settings-general-gesture_control-BUTTON = Button
+settings-general-gesture_control-TAP = Tap
+settings-general-gesture_control-BOTH = Both
+settings-general-gesture_control-column-action = Action
 settings-general-gesture_control-column-tracker = Tracker
+settings-general-gesture_control-column-method = Method
 settings-general-gesture_control-column-taps = Taps
 settings-general-gesture_control-column-delay = Delay
 settings-general-gesture_control-yawReset-name = Yaw reset
 settings-general-gesture_control-fullReset-name = Full reset
 settings-general-gesture_control-mountingReset-name = Mounting calibration
-settings-general-gesture_control-yawResetEnabled = Enable tap to yaw reset
-settings-general-gesture_control-yawResetDelay = Yaw reset delay
-settings-general-gesture_control-yawResetTaps = Taps for yaw reset
-settings-general-gesture_control-yawResetTracker = Yaw reset tracker
-settings-general-gesture_control-fullResetEnabled = Enable tap to full reset
-settings-general-gesture_control-fullResetDelay = Full reset delay
-settings-general-gesture_control-fullResetTaps = Taps for full reset
-settings-general-gesture_control-fullResetTracker = Full reset tracker
-settings-general-gesture_control-mountingResetEnabled = Enable tap to perform mounting calibration
-settings-general-gesture_control-mountingResetDelay = Mounting calibration delay
-settings-general-gesture_control-mountingResetTaps = Taps for mounting calibration
-settings-general-gesture_control-mountingResetTracker = Mounting reset tracker
 # The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = Trackers over threshold
-settings-general-gesture_control-numberTrackersOverThreshold-description = Increase this value if tap detection is not working. Do not increase it above what is needed to make it work in order to prevent false positives.
+settings-general-gesture_control-tapsTrackersOverThreshold = Taps trackers over threshold
+settings-general-gesture_control-numberTrackersOverThreshold-description = Increase this value if tap detection is not working. Do not increase this higher than necessary, to prevent false positives.
 
 ## Appearance settings
 settings-interface-appearance = Appearance
@@ -840,20 +831,20 @@ settings-general-interface-crowdin_in_context-enable = Open in-context translati
 settings-general-interface-crowdin_in_context-close = Close in-context translation
 # Keep the font name untranslated
 settings-interface-appearance-font = GUI font
-settings-interface-appearance-font-description = This changes the font used by the interface.
+settings-interface-appearance-font-description = Change the font used by the interface.
 settings-interface-appearance-font-placeholder = Default font
 settings-interface-appearance-font-os_font = OS font
 settings-interface-appearance-font-slime_font = Default font
 settings-interface-appearance-font_size = Base font scaling
-settings-interface-appearance-font_size-description = This affects the font size of the whole interface except this settings panel.
+settings-interface-appearance-font_size-description = Control the font size used throughout the whole interface, except for this settings panel.
 
 ## Notification settings
 settings-general-interface-feedback_sound = Feedback sound
-settings-general-interface-feedback_sound-description = This option plays a sound when a reset is triggered.
+settings-general-interface-feedback_sound-description = Play feedback sounds when performing a reset.
 settings-general-interface-feedback_sound-volume = Feedback sound volume
 settings-general-interface-feedback_sound-volume-description = How loud the reset sound is.
 settings-general-interface-connected_trackers_warning = Connected trackers warning
-settings-general-interface-connected_trackers_warning-description = This option will show a pop-up every time you try exiting SlimeVR while having one or more connected trackers. It reminds you to turn off your trackers when you are done to preserve battery life.
+settings-general-interface-connected_trackers_warning-description = Show a pop-up every time you try exiting SlimeVR while having one or more trackers connected, reminding you to preserve battery life by turning off your trackers first.
 
 ## Behavior settings
 settings-interface-behavior = Behaviour
@@ -891,7 +882,7 @@ settings-interface-behavior-skeleton_mesh-label = Use 3D shapes
 settings-interface-behavior-skeleton_mesh-lines = Lines
 settings-interface-behavior-skeleton_mesh-mesh = 3D shapes
 settings-interface-behavior-controller_nav = Game controller navigation
-settings-interface-behavior-controller_nav-description = Move focus around the interface with a game controller: the D-pad or left stick move between controls, A activates, B goes back, only while a controller is connected. Holding Ctrl or Alt with the arrow keys always moves focus the same way.
+settings-interface-behavior-controller_nav-description = Allow usage of a game controller to navigate the interface, or a keyboard by holding Ctrl or Alt while pressing the arrow keys. Use the D-pad or left stick to move between controls, A to activate the selected control, and B to go back.
 
 ## Serial settings
 settings-serial = USB Serial Console
@@ -1190,7 +1181,8 @@ settings-home-table_columns-desc = Choose which columns are shown in the tracker
 
 settings-home-display_group = Display
 settings-home-tracker_display = Tracker info
-settings-home-tracker_display-desc = Choose which extra details are shown on trackers
+settings-home-tracker_display-desc = Choose which extra details are shown on trackers.
+settings-home-tracker_display-battery_runtime_estimate = Battery runtime estimate
 settings-home-tracker_display-battery_voltage = Battery voltage
 settings-home-tracker_display-numeric_signal = Numeric signal strength
 
@@ -1341,7 +1333,7 @@ onboarding-connect_tracker-next = I connected all my trackers
 
 ## Tracker assignment setup
 onboarding-assign_trackers-title = Assign trackers
-onboarding-assign_trackers-description = Let's choose which tracker goes where. Click on a location where you want to place a tracker.
+onboarding-assign_trackers-description = Let's choose where your trackers are placed. Click where you want to place a tracker, or drag the tracker from the list.
 onboarding-assign_trackers-reset_assignments = Reset all assignments
 # Look at translation of onboarding-connect_tracker-connected_trackers on how to use plurals
 # $assigned (Number) - Trackers that have been assigned a body part
@@ -1618,7 +1610,7 @@ home-new_trackers-adding = Connecting…
 home-new_trackers-ignore = Ignore until SlimeVR restarts
 home-new_trackers-official_board = SlimeVR Tracker
 home-no_trackers-title = No trackers connected
-home-no_trackers-description = Connect a tracker or turn on your existing trackers to get started
+home-no_trackers-description = Connect a tracker, or turn on your existing trackers to get started
 home-no_trackers-connect = Connect trackers
 home-no_trackers-guide = View setup guide
 # Accessible names and tooltips for the icon-only buttons in a connection group's toolbox
@@ -1906,7 +1898,7 @@ tracking_checklist-VRCHAT_OSC_TRACKING_DISABLED-open = Go to VRChat OSC Settings
 
 tracking_checklist-ignore = Ignore
 
-preview-mocap_mode_soon = Mocap Mode (Soon™)
+preview-recenter_mocap = Recenter Mocap Mode
 preview-disable_render = Disable rendering
 preview-disabled_render = Rendering disabled
 preview-render_mode = Change rendering mode

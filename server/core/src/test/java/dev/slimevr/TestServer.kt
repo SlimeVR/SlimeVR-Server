@@ -40,7 +40,6 @@ import dev.slimevr.skeleton.buildBones
 import dev.slimevr.solarxr.rpc.ServerInfos
 import dev.slimevr.stepmounting.StepMountingManager
 import dev.slimevr.stepmounting.StepMountingState
-import dev.slimevr.tapdetection.TapDetectionManager
 import dev.slimevr.tracker.Motion
 import dev.slimevr.tracker.SessionCalibration
 import dev.slimevr.tracker.StayAlignedData
@@ -49,6 +48,7 @@ import dev.slimevr.tracker.TrackerBehaviour
 import dev.slimevr.tracker.behaviours.TrackerRotationRefreshBehaviour
 import dev.slimevr.tracker.behaviours.TrackerStaleCalibrationBehaviour
 import dev.slimevr.tracker.behaviours.TrackerTpsBehaviour
+import dev.slimevr.trackeraction.TrackerActionManager
 import dev.slimevr.trackingchecklist.TrackingChecklist
 import dev.slimevr.udp.UdpPeer
 import dev.slimevr.udp.UdpServer
@@ -152,6 +152,7 @@ fun buildTestResetsManager(server: VRServer, settings: Settings, scope: Coroutin
 		server,
 		settings,
 		buildTestSkeleton(scope),
+		null,
 		buildTestStepMountingManager(server, settings, scope),
 		buildTestErrorReporting(scope),
 	)
@@ -276,7 +277,7 @@ fun buildTestAppContext(server: VRServer, config: AppConfig): AppContextProvider
 	override val config: AppConfig = config
 }
 
-private fun buildTestUdpServer(): dev.slimevr.udp.UdpServer {
+private fun buildTestUdpServer(): UdpServer {
 	val context = Context.create(
 		initialState = dev.slimevr.udp.UdpServerState(emptyMap()),
 		scope = CoroutineScope(kotlinx.coroutines.Job()),
@@ -293,11 +294,10 @@ class FakeUdpSocket : UdpSocket {
 	override suspend fun close() {}
 }
 
-@Suppress("RedundantSuspendModifier")
 suspend fun bindFakeUdp(port: Int): UdpSocket = FakeUdpSocket()
 
 abstract class TestAppContext : AppContextProvider {
-	open override val server: VRServer get() = error("not used in test")
+	override val server: VRServer get() = error("not used in test")
 	override val featureFlags: FeatureFlags = FeatureFlags()
 	override val keybindManager: KeybindManager get() = error("not used in test")
 	override val skeleton: Skeleton get() = error("not used in test")
@@ -310,14 +310,14 @@ abstract class TestAppContext : AppContextProvider {
 	override val provisioningManager: ProvisioningManager get() = error("not used in test")
 	override val heightCalibrationManager: HeightCalibrationManager get() = error("not used in test")
 	override val trackingChecklist: TrackingChecklist get() = error("not used in test")
-	override val udpServer: dev.slimevr.udp.UdpServer = buildTestUdpServer()
+	override val udpServer: UdpServer = buildTestUdpServer()
 	override val networkProfileManager: NetworkProfileManager? = null
 	override val bvhManager: BVHManager get() = error("not used in test")
 	override val vmcManager: VMCManager get() = error("not used in test")
 	override val vrcOscManager: VRCOSCManager get() = error("not used in test")
 	override val customOscOutputManager: CustomOscOutputManager get() = error("not used in test")
 	override val resetsManager: ResetsManager get() = error("not used in test")
-	override val tapDetectionManager: TapDetectionManager get() = error("not used in test")
+	override val trackerActionManager: TrackerActionManager get() = error("not used in test")
 	override val boneRouting: BoneRoutingManager get() = error("not used in test")
 	override val stepMountingManager: StepMountingManager get() = error("not used in test")
 	override val logSources: List<LogSourceProvider> = emptyList()

@@ -2,11 +2,11 @@ package dev.slimevr.solarxr.rpc
 
 import dev.slimevr.config.Settings
 import dev.slimevr.config.SettingsActions
-import dev.slimevr.config.TapDetectionConfig
+import dev.slimevr.config.TrackerActionConfig
 import dev.slimevr.solarxr.SolarXRBridge
 import dev.slimevr.solarxr.SolarXRBridgeBehaviour
-import dev.slimevr.tapdetection.TapDetectionActions
-import dev.slimevr.tapdetection.TapDetectionManager
+import dev.slimevr.trackeraction.TrackerActionActions
+import dev.slimevr.trackeraction.TrackerActionManager
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
@@ -20,44 +20,44 @@ import solarxr_protocol.rpc.TrackerActionSettingsRequest
 import solarxr_protocol.rpc.TrackerActionSettingsResponse
 import solarxr_protocol.rpc.TrackerActionSetupModeRequest
 
-internal fun buildTapDetectionSettingsResponse(config: TapDetectionConfig) = TrackerActionSettingsResponse(
-	fullResetAction = TrackerActionSettings(
-		enabled = config.fullResetEnabled,
-		delay = config.fullResetDelay,
-		bodyPart = config.fullResetBodyPart ?: BodyPart.NONE,
-		method = TrackerActionMethod.TAP,
-		taps = config.fullResetTaps.toUByte(),
-	),
+internal fun buildTrackerActionSettingsResponse(config: TrackerActionConfig) = TrackerActionSettingsResponse(
 	yawResetAction = TrackerActionSettings(
-		enabled = config.yawResetEnabled,
-		delay = config.yawResetDelay,
-		bodyPart = config.yawResetBodyPart ?: BodyPart.NONE,
-		method = TrackerActionMethod.TAP,
-		taps = config.yawResetTaps.toUByte(),
+		enabled = config.yawResetAction.enabled,
+		delay = config.yawResetAction.delay,
+		bodyPart = config.yawResetAction.bodyPart ?: BodyPart.NONE,
+		method = config.yawResetAction.method,
+		taps = config.yawResetAction.taps.toUByte(),
+	),
+	fullResetAction = TrackerActionSettings(
+		enabled = config.fullResetAction.enabled,
+		delay = config.fullResetAction.delay,
+		bodyPart = config.fullResetAction.bodyPart ?: BodyPart.NONE,
+		method = config.fullResetAction.method,
+		taps = config.fullResetAction.taps.toUByte(),
 	),
 	mountingResetAction = TrackerActionSettings(
-		enabled = config.mountingResetEnabled,
-		delay = config.mountingResetDelay,
-		bodyPart = config.mountingResetBodyPart ?: BodyPart.NONE,
-		method = TrackerActionMethod.TAP,
-		taps = config.mountingResetTaps.toUByte(),
+		enabled = config.mountingResetAction.enabled,
+		delay = config.mountingResetAction.delay,
+		bodyPart = config.mountingResetAction.bodyPart ?: BodyPart.NONE,
+		method = config.mountingResetAction.method,
+		taps = config.mountingResetAction.taps.toUByte(),
 	),
-	tapsTrackersOverThreshold = config.numberTrackersOverThreshold.toUByte(),
+	tapsTrackersOverThreshold = config.tapsTrackersOverThreshold.toUByte(),
 )
 
-class TapDetectionBehaviour(
+class TrackerActionBehaviour(
 	private val settings: Settings,
-	private val tapDetectionManager: TapDetectionManager,
+	private val trackerActionManager: TrackerActionManager,
 ) : SolarXRBridgeBehaviour {
 	override fun observe(receiver: SolarXRBridge) {
 		// Send config
 		receiver.onRpc<TrackerActionSettingsRequest> { _, txId ->
-			receiver.sendRpc(buildTapDetectionSettingsResponse(settings.context.state.value.data.tapDetectionConfig), txId)
+			receiver.sendRpc(buildTrackerActionSettingsResponse(settings.context.state.value.data.trackerActionConfig), txId)
 		}.launchIn(receiver.context.scope)
 
 		// Push config changes, including profile switches
 		settings.context.state
-			.map { buildTapDetectionSettingsResponse(it.data.tapDetectionConfig) }
+			.map { buildTrackerActionSettingsResponse(it.data.trackerActionConfig) }
 			.distinctUntilChanged()
 			.drop(1)
 			.onEach(receiver::sendRpc)
@@ -68,20 +68,29 @@ class TapDetectionBehaviour(
 			settings.context.dispatch(
 				SettingsActions.Update {
 					copy(
-						tapDetectionConfig = TapDetectionConfig(
-							yawResetDelay = req.yawResetAction?.delay ?: 0f,
-							fullResetDelay = req.fullResetAction?.delay ?: 0f,
-							mountingResetDelay = req.mountingResetAction?.delay ?: 0f,
-							yawResetEnabled = req.yawResetAction?.enabled == true,
-							fullResetEnabled = req.fullResetAction?.enabled == true,
-							mountingResetEnabled = req.mountingResetAction?.enabled == true,
-							yawResetTaps = req.yawResetAction?.taps?.toInt() ?: 2,
-							fullResetTaps = req.fullResetAction?.taps?.toInt() ?: 2,
-							mountingResetTaps = req.mountingResetAction?.taps?.toInt() ?: 2,
-							yawResetBodyPart = req.yawResetAction?.bodyPart,
-							fullResetBodyPart = req.fullResetAction?.bodyPart,
-							mountingResetBodyPart = req.mountingResetAction?.bodyPart,
-							numberTrackersOverThreshold = req.tapsTrackersOverThreshold?.toInt() ?: 1,
+						trackerActionConfig = TrackerActionConfig(
+							yawResetAction = dev.slimevr.config.TrackerActionSettings(
+								enabled = req.yawResetAction?.enabled == true,
+								delay = req.yawResetAction?.delay ?: 0f,
+								bodyPart = req.yawResetAction?.bodyPart,
+								method = req.yawResetAction?.method ?: TrackerActionMethod.TAP,
+								taps = req.yawResetAction?.taps?.toInt() ?: 2,
+							),
+							fullResetAction = dev.slimevr.config.TrackerActionSettings(
+								enabled = req.fullResetAction?.enabled == true,
+								delay = req.fullResetAction?.delay ?: 0f,
+								bodyPart = req.fullResetAction?.bodyPart,
+								method = req.fullResetAction?.method ?: TrackerActionMethod.TAP,
+								taps = req.fullResetAction?.taps?.toInt() ?: 2,
+							),
+							mountingResetAction = dev.slimevr.config.TrackerActionSettings(
+								enabled = req.mountingResetAction?.enabled == true,
+								delay = req.mountingResetAction?.delay ?: 0f,
+								bodyPart = req.mountingResetAction?.bodyPart,
+								method = req.mountingResetAction?.method ?: TrackerActionMethod.TAP,
+								taps = req.mountingResetAction?.taps?.toInt() ?: 2,
+							),
+							tapsTrackersOverThreshold = req.tapsTrackersOverThreshold.toInt(),
 						),
 					)
 				},
@@ -90,7 +99,7 @@ class TapDetectionBehaviour(
 
 		// Setup Mode (tap/button press to assign)
 		receiver.rpcDispatcher.on<TrackerActionSetupModeRequest> { req ->
-			tapDetectionManager.context.dispatch(TapDetectionActions.SetSetupMode(req.setupMode == true))
+			trackerActionManager.context.dispatch(TrackerActionActions.SetSetupMode(req.setupMode))
 		}.launchIn(receiver.context.scope)
 	}
 }

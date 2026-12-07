@@ -48,7 +48,7 @@ import dev.slimevr.sentry.registerErrorReportSnapshots
 import dev.slimevr.skeleton.Skeleton
 import dev.slimevr.solarxr.rpc.ServerInfos
 import dev.slimevr.stepmounting.StepMountingManager
-import dev.slimevr.tapdetection.TapDetectionManager
+import dev.slimevr.trackeraction.TrackerActionManager
 import dev.slimevr.trackingchecklist.TrackingChecklist
 import dev.slimevr.udp.UdpServer
 import dev.slimevr.util.appCoroutineExceptionHandler
@@ -191,8 +191,8 @@ class ForegroundService : Service() {
 			advertise = mdns.advertise,
 		)
 		val stepMountingManager = StepMountingManager.create(ctx = phase1, scope = scope)
-		val resetsManager = ResetsManager.create(ctx = phase1, skeleton = skeleton, stepMountingManager = stepMountingManager, scope = scope)
-		val tapDetectionManager = TapDetectionManager.create(ctx = phase1, resetsManager = resetsManager, scope = scope)
+		val resetsManager = ResetsManager.create(ctx = phase1, skeleton = skeleton, vrcOscManager = vrcOscManager, stepMountingManager = stepMountingManager, scope = scope)
+		val trackerActionManager = TrackerActionManager.create(ctx = phase1, resetsManager = resetsManager, scope = scope)
 		val customOscOutputManager = CustomOscOutputManager.create(skeleton = skeleton, settings = config.settings, scope = scope)
 		val keybindManager = KeybindManager.create(scope = scope)
 		val serverInfos = ServerInfos(::resolveAndroidLocalIpAddress)
@@ -224,7 +224,7 @@ class ForegroundService : Service() {
 			vrcOscManager = vrcOscManager,
 			customOscOutputManager = customOscOutputManager,
 			resetsManager = resetsManager,
-			tapDetectionManager = tapDetectionManager,
+			trackerActionManager = trackerActionManager,
 			stepMountingManager = stepMountingManager,
 			logSources = listOf(serverLogSource),
 		)

@@ -56,21 +56,21 @@ export function PersonFrontIcon({
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="105"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.UPPER_CHEST]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="120"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.LOWER_CHEST]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="181"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.HIP]}
@@ -98,28 +98,28 @@ export function PersonFrontIcon({
       />
       <circle
         className="body-part-circle"
-        cx="82"
-        cy="140"
+        cx="81.8"
+        cy="155"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.UPPER_WAIST]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
-        cy="155"
+        cx="81.8"
+        cy="169"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.LOWER_WAIST]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="80"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.NECK]}
       />
       <circle
         className="body-part-circle"
-        cx="82"
+        cx="81.8"
         cy="35"
         r={CIRCLE_RADIUS}
         id={BodyPart[BodyPart.HEAD]}
@@ -183,14 +183,6 @@ export function PersonFrontIcon({
 
       <circle
         className="body-part-circle"
-        cx="102"
-        cy="393"
-        r={CIRCLE_RADIUS}
-        id="right-toes"
-      />
-
-      <circle
-        className="body-part-circle"
         cx="15"
         cy="207"
         r={CIRCLE_RADIUS}
@@ -246,13 +238,6 @@ export function PersonFrontIcon({
         cy="372"
         r={CIRCLE_RADIUS}
         id={BodyPart[SIDES[left].foot]}
-      />
-      <circle
-        className="body-part-circle"
-        cx="62"
-        cy="393"
-        r={CIRCLE_RADIUS}
-        id="left-toes"
       />
     </svg>
   );
