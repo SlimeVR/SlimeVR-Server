@@ -435,7 +435,6 @@ settings-general-fk_settings-leg_tweak-skating_correction-amount = Rutschkorrekt
 settings-general-fk_settings-leg_fk = Beintracking
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = Fuß-Ausrichtung kalibrieren
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = Erzwinge Fußausrichtungs-Kalibrierung während der Körperausrichtungs-Kalibrierung.
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Verhindert, dass sich Gelenke über ihre Grenzen hinaus drehen
 settings-general-fk_settings-ik = Positionsdaten
 settings-general-fk_settings-skeleton_settings-ratios = Skelettverhältnisse
 settings-general-fk_settings-self_localization-title = Motion-Capture-Modus
