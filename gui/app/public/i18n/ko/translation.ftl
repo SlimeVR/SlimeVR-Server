@@ -290,7 +290,6 @@ settings-general-fk_settings-leg_tweak-toe_snap = 토 스냅
 settings-general-fk_settings-leg_tweak-foot_plant = 풋 플랜트
 settings-general-fk_settings-leg_tweak-skating_correction-amount = 스케이팅 보정 강도
 settings-general-fk_settings-leg_fk = 발 트래킹
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = 관절의 회전 각도를 제한합니다
 settings-general-fk_settings-skeleton_settings-ratios = 골격 비율
 settings-general-fk_settings-self_localization-title = Mocap 모드
 
