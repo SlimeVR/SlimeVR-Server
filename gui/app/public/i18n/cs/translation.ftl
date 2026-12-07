@@ -331,7 +331,6 @@ settings-general-fk_settings-leg_tweak-foot_plant = Narovnání chodidla
 settings-general-fk_settings-leg_tweak-skating_correction-amount = Síla korekce "bruslení"
 settings-general-fk_settings-leg_fk = Sledování nohou
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = Vynutit kalibraci nasazení pro trackery nohou
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Zabránit rotaci kloubům za jejich limit
 settings-general-fk_settings-ik = Data pozice
 settings-general-fk_settings-skeleton_settings-ratios = Poměry kostry
 settings-general-fk_settings-self_localization-title = Režim Mocap
