@@ -330,7 +330,6 @@ settings-general-fk_settings-leg_tweak-toe_snap = انجذاب إلى أصابع
 settings-general-fk_settings-leg_tweak-foot_plant = تثبيت اصبع القدم
 settings-general-fk_settings-leg_tweak-skating_correction-amount = قوة تصحيح التزحلق
 settings-general-fk_settings-leg_fk = تعقب الساق
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = منع المفاصل من الدوران إلى ما بعد الحد الأقصى
 settings-general-fk_settings-skeleton_settings-ratios = نسب الهيكل العظمي
 settings-general-fk_settings-self_localization-title = وضع Mocap
 
