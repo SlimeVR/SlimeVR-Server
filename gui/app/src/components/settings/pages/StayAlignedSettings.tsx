@@ -165,11 +165,11 @@ export function StayAlignedSettings() {
       icon={<HorizontalAlignIcon />}
       title={stayAlignedSettingsPage.title}
     >
-      <div className="flex flex-col">
-        <div className="flex flex-col gap-1 pb-4 max-w-[75ch]">
-          <Typography id="settings-stay_aligned-description" />
-        </div>
+      <div className="flex flex-col pb-4 max-w-[75ch]">
+        <Typography id="settings-stay_aligned-description" />
+      </div>
 
+      <div className="flex flex-col">
         <SettingsGroup>
           <SettingRow
             setting={groups.general.rows.enabled}

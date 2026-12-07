@@ -277,33 +277,36 @@ export function AdvancedSettings() {
                 id="settings-utils-advanced-danger_zone"
               />
             </legend>
-            <div className="px-3 xs:px-4 pb-2 max-w-[75ch]">
+            <div className="px-3 xs:px-4 pb-5 max-w-[75ch]">
               <Typography id="settings-utils-advanced-danger_zone-description" />
             </div>
-            <SettingsGroup group={groups.dangerZone}>
-              {resets.map(({ id, setting, label, open, setOpen, accept }) => (
-                <SettingRow
-                  key={id}
-                  setting={setting}
-                  control={
-                    <>
-                      <Button
-                        variant="danger"
-                        className="whitespace-nowrap"
-                        onClick={() => setOpen(true)}
-                        id={label}
-                      />
-                      <SettingsResetModal
-                        accept={accept}
-                        onClose={() => setOpen(false)}
-                        isOpen={open}
-                        variant={id}
-                      />
-                    </>
-                  }
-                />
-              ))}
-            </SettingsGroup>
+
+            <div className="flex flex-col">
+              <SettingsGroup group={groups.dangerZone}>
+                {resets.map(({ id, setting, label, open, setOpen, accept }) => (
+                  <SettingRow
+                    key={id}
+                    setting={setting}
+                    control={
+                      <>
+                        <Button
+                          variant="danger"
+                          className="whitespace-nowrap"
+                          onClick={() => setOpen(true)}
+                          id={label}
+                        />
+                        <SettingsResetModal
+                          accept={accept}
+                          onClose={() => setOpen(false)}
+                          isOpen={open}
+                          variant={id}
+                        />
+                      </>
+                    }
+                  />
+                ))}
+              </SettingsGroup>
+            </div>
           </fieldset>
         </div>
       </SettingsPagePaneLayout>

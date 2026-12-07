@@ -281,15 +281,13 @@ export function KeybindSettings() {
       title={keybindSettingsPage.title}
     >
       <div className="flex flex-col gap-4">
-        <div>
-          <div className="flex flex-col pt-2 text-background-30">
-            {l10n
-              .getString('settings-keybinds-description')
-              .split('\n')
-              .map((line, i) => (
-                <Typography key={i}>{line}</Typography>
-              ))}
-          </div>
+        <div className="flex flex-col text-background-30">
+          {l10n
+            .getString('settings-keybinds-description')
+            .split('\n')
+            .map((line, i) => (
+              <Typography key={i}>{line}</Typography>
+            ))}
         </div>
 
         {support === KeybindSupport.UNSUPPORTED && (

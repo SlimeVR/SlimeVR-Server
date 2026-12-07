@@ -598,14 +598,14 @@ export function BoneRoutingSettings() {
         icon={<RouterIcon />}
         title={boneRoutingSettingsPage.title}
       >
-        <>
-          <div className="flex flex-col pt-1 pb-4">
-            <Typography
-              id="settings-routing-description"
-              whitespace="whitespace-pre-line"
-            />
-          </div>
+        <div className="flex flex-col pb-4">
+          <Typography
+            id="settings-routing-description"
+            whitespace="whitespace-pre-line"
+          />
+        </div>
 
+        <div className="flex flex-col">
           <SettingsGroup group={groups.mode}>
             <SettingRow
               setting={groups.mode.rows.automatic}
@@ -742,7 +742,7 @@ export function BoneRoutingSettings() {
               </div>
             </div>
           </SettingsGroup>
-        </>
+        </div>
       </SettingsPagePaneLayout>
     </>
   );

@@ -461,16 +461,16 @@ export function VMCSettings() {
   return (
     <form className="w-full">
       <SettingsPagePaneLayout icon={<VMCIcon />} title={vmcSettingsPage.title}>
-        <div className="flex flex-col">
-          <div className="flex flex-col pb-4 max-w-[75ch]">
-            {l10n
-              .getString('settings-osc-vmc-description')
-              .split('\n')
-              .map((line, i) => (
-                <Typography key={i}>{line}</Typography>
-              ))}
-          </div>
+        <div className="flex flex-col pb-4 max-w-[75ch]">
+          {l10n
+            .getString('settings-osc-vmc-description')
+            .split('\n')
+            .map((line, i) => (
+              <Typography key={i}>{line}</Typography>
+            ))}
+        </div>
 
+        <div className="flex flex-col">
           <SettingsGroup group={groups.output}>
             <SettingRow
               setting={groups.output.rows.enable}

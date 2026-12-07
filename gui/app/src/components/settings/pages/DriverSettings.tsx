@@ -63,7 +63,7 @@ function StatusCard({ status }: { status: DriverStatusChangeResponseT }) {
   const badge = CONNECTION_BADGES[state];
 
   return (
-    <div className="flex flex-col bg-background-80 px-4 py-2 mb-5 rounded-lg divide-y divide-background-60">
+    <div className="flex flex-col bg-background-80 px-4 py-2 rounded-lg divide-y divide-background-60">
       <StatusRow
         label={
           <Typography
@@ -187,11 +187,11 @@ export function DriverSettings() {
       icon={<SteamIcon size={24} />}
       title={driverSettingsPage.title}
     >
-      <div className="flex flex-col">
-        <div className="pb-4 max-w-[75ch]">
-          <Typography id="settings-driver-description" />
-        </div>
+      <div className="flex flex-col pb-4 max-w-[75ch]">
+        <Typography id="settings-driver-description" />
+      </div>
 
+      <div className="flex flex-col">
         <SettingsGroup group={groups.output}>
           <SettingRow
             setting={groups.output.rows.enable}
