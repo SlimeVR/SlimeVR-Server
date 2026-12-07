@@ -10,7 +10,7 @@ import dev.slimevr.tracker.Tracker
 import kotlinx.coroutines.CoroutineScope
 import solarxr_protocol.datatypes.BodyPart
 import solarxr_protocol.rpc.ResetType
-import solarxr_protocol.rpc.TapDetectionSetupNotification
+import solarxr_protocol.rpc.TrackerActionSetupNotification
 import kotlin.collections.listOf
 
 data class TapDetectionState(
@@ -38,7 +38,7 @@ class TapDetectionManager(val context: TapDetectionContext, val server: VRServer
 		// If it's in setup mode, tap/button press to assign
 		if (state.setupMode) {
 			server.sendSolarxrRpc(
-				TapDetectionSetupNotification(
+				TrackerActionSetupNotification(
 					trackerId.toUShort(),
 				),
 			)

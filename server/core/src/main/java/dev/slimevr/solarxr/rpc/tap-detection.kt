@@ -12,25 +12,37 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import solarxr_protocol.rpc.ChangeTapDetectionSettingsRequest
-import solarxr_protocol.rpc.TapDetectionSettingsRequest
-import solarxr_protocol.rpc.TapDetectionSettingsResponse
-import solarxr_protocol.rpc.TapDetectionSetupModeRequest
+import solarxr_protocol.datatypes.BodyPart
+import solarxr_protocol.datatypes.TrackerActionMethod
+import solarxr_protocol.rpc.ChangeTrackerActionSettingsRequest
+import solarxr_protocol.rpc.TrackerActionSettings
+import solarxr_protocol.rpc.TrackerActionSettingsRequest
+import solarxr_protocol.rpc.TrackerActionSettingsResponse
+import solarxr_protocol.rpc.TrackerActionSetupModeRequest
 
-internal fun buildTapDetectionSettingsResponse(config: TapDetectionConfig) = TapDetectionSettingsResponse(
-	yawResetDelay = config.yawResetDelay,
-	fullResetDelay = config.fullResetDelay,
-	mountingResetDelay = config.mountingResetDelay,
-	yawResetEnabled = config.yawResetEnabled,
-	fullResetEnabled = config.fullResetEnabled,
-	mountingResetEnabled = config.mountingResetEnabled,
-	yawResetTaps = config.yawResetTaps.toUByte(),
-	fullResetTaps = config.fullResetTaps.toUByte(),
-	mountingResetTaps = config.mountingResetTaps.toUByte(),
-	yawResetTracker = config.yawResetBodyPart,
-	fullResetTracker = config.fullResetBodyPart,
-	mountingResetTracker = config.mountingResetBodyPart,
-	numberTrackersOverThreshold = config.numberTrackersOverThreshold.toUByte(),
+internal fun buildTapDetectionSettingsResponse(config: TapDetectionConfig) = TrackerActionSettingsResponse(
+	fullResetAction = TrackerActionSettings(
+		enabled = config.fullResetEnabled,
+		delay = config.fullResetDelay,
+		bodyPart = config.fullResetBodyPart ?: BodyPart.NONE,
+		method = TrackerActionMethod.TAP,
+		taps = config.fullResetTaps.toUByte(),
+	),
+	yawResetAction = TrackerActionSettings(
+		enabled = config.yawResetEnabled,
+		delay = config.yawResetDelay,
+		bodyPart = config.yawResetBodyPart ?: BodyPart.NONE,
+		method = TrackerActionMethod.TAP,
+		taps = config.yawResetTaps.toUByte(),
+	),
+	mountingResetAction = TrackerActionSettings(
+		enabled = config.mountingResetEnabled,
+		delay = config.mountingResetDelay,
+		bodyPart = config.mountingResetBodyPart ?: BodyPart.NONE,
+		method = TrackerActionMethod.TAP,
+		taps = config.mountingResetTaps.toUByte(),
+	),
+	tapsTrackersOverThreshold = config.numberTrackersOverThreshold.toUByte(),
 )
 
 class TapDetectionBehaviour(
@@ -39,7 +51,7 @@ class TapDetectionBehaviour(
 ) : SolarXRBridgeBehaviour {
 	override fun observe(receiver: SolarXRBridge) {
 		// Send config
-		receiver.onRpc<TapDetectionSettingsRequest> { _, txId ->
+		receiver.onRpc<TrackerActionSettingsRequest> { _, txId ->
 			receiver.sendRpc(buildTapDetectionSettingsResponse(settings.context.state.value.data.tapDetectionConfig), txId)
 		}.launchIn(receiver.context.scope)
 
@@ -52,24 +64,24 @@ class TapDetectionBehaviour(
 			.launchIn(receiver.context.scope)
 
 		// Receive config
-		receiver.rpcDispatcher.on<ChangeTapDetectionSettingsRequest> { req ->
+		receiver.rpcDispatcher.on<ChangeTrackerActionSettingsRequest> { req ->
 			settings.context.dispatch(
 				SettingsActions.Update {
 					copy(
 						tapDetectionConfig = TapDetectionConfig(
-							yawResetDelay = req.yawResetDelay ?: 0f,
-							fullResetDelay = req.fullResetDelay ?: 0f,
-							mountingResetDelay = req.mountingResetDelay ?: 0f,
-							yawResetEnabled = req.yawResetEnabled == true,
-							fullResetEnabled = req.fullResetEnabled == true,
-							mountingResetEnabled = req.mountingResetEnabled == true,
-							yawResetTaps = req.yawResetTaps?.toInt() ?: 2,
-							fullResetTaps = req.fullResetTaps?.toInt() ?: 2,
-							mountingResetTaps = req.mountingResetTaps?.toInt() ?: 2,
-							yawResetBodyPart = req.yawResetTracker,
-							fullResetBodyPart = req.fullResetTracker,
-							mountingResetBodyPart = req.mountingResetTracker,
-							numberTrackersOverThreshold = req.numberTrackersOverThreshold?.toInt() ?: 1,
+							yawResetDelay = req.yawResetAction?.delay ?: 0f,
+							fullResetDelay = req.fullResetAction?.delay ?: 0f,
+							mountingResetDelay = req.mountingResetAction?.delay ?: 0f,
+							yawResetEnabled = req.yawResetAction?.enabled == true,
+							fullResetEnabled = req.fullResetAction?.enabled == true,
+							mountingResetEnabled = req.mountingResetAction?.enabled == true,
+							yawResetTaps = req.yawResetAction?.taps?.toInt() ?: 2,
+							fullResetTaps = req.fullResetAction?.taps?.toInt() ?: 2,
+							mountingResetTaps = req.mountingResetAction?.taps?.toInt() ?: 2,
+							yawResetBodyPart = req.yawResetAction?.bodyPart,
+							fullResetBodyPart = req.fullResetAction?.bodyPart,
+							mountingResetBodyPart = req.mountingResetAction?.bodyPart,
+							numberTrackersOverThreshold = req.tapsTrackersOverThreshold?.toInt() ?: 1,
 						),
 					)
 				},
@@ -77,7 +89,7 @@ class TapDetectionBehaviour(
 		}.launchIn(receiver.context.scope)
 
 		// Setup Mode (tap/button press to assign)
-		receiver.rpcDispatcher.on<TapDetectionSetupModeRequest> { req ->
+		receiver.rpcDispatcher.on<TrackerActionSetupModeRequest> { req ->
 			tapDetectionManager.context.dispatch(TapDetectionActions.SetSetupMode(req.setupMode == true))
 		}.launchIn(receiver.context.scope)
 	}

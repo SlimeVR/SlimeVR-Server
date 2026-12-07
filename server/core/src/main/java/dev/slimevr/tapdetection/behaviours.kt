@@ -18,7 +18,6 @@ import solarxr_protocol.datatypes.BodyPart
 import solarxr_protocol.datatypes.DeviceOrigin
 import solarxr_protocol.datatypes.TrackerStatus
 import solarxr_protocol.rpc.ResetType
-import solarxr_protocol.rpc.TapDetectionSetupNotification
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 
