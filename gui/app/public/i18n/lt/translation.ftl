@@ -335,7 +335,6 @@ settings-general-fk_settings-leg_tweak-toe_snap = Pėdų pasukimo spėjimas
 settings-general-fk_settings-leg_tweak-foot_plant = Pėdos prispaudimas
 settings-general-fk_settings-leg_tweak-skating_correction-amount = Slydimo korekcijos stiprumas
 settings-general-fk_settings-leg_fk = Kojų sekimas
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Neleidžia sąnariams pasisukti už jų fiziologinės ribos.
 
 ## Gesture control settings (tracker tapping)
 
