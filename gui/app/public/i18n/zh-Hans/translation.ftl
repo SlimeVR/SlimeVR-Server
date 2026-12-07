@@ -374,7 +374,6 @@ settings-general-fk_settings-leg_tweak-skating_correction-amount = 脚滑矫正�
 settings-general-fk_settings-leg_fk = 腿部追踪
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = 强制脚部佩戴重置
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = 在进行普通佩戴重置时强制进行脚部佩戴重置。
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = 避免关节旋转超过人体骨骼角度限制
 settings-general-fk_settings-ik = 位置数据
 settings-general-fk_settings-skeleton_settings-ratios = 骨架比例
 settings-general-fk_settings-self_localization-title = 动作捕捉模式
