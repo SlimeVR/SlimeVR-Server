@@ -340,7 +340,6 @@ settings-general-fk_settings-leg_tweak-toe_snap = Snäppning av tå
 settings-general-fk_settings-leg_tweak-foot_plant = Fotväxt
 settings-general-fk_settings-leg_tweak-skating_correction-amount = Styrka vid korrigering av skridskoåkning
 settings-general-fk_settings-leg_fk = Spårning av ben
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Förhindra leder från att rotera förbi dess gränser
 settings-general-fk_settings-skeleton_settings-ratios = Skelettets proportioner
 settings-general-fk_settings-self_localization-title = Mocap-läge
 
