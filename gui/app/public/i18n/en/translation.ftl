@@ -695,7 +695,7 @@ settings-stay_aligned-recorder-state-still = Still
 settings-stay_aligned-recorder-state-moving = Moving
 
 ## Keybinds Page
-settings-keybinds-description = Change keybinds for various shortcuts
+settings-keybinds-description = Change keybinds for various shortcuts.
 keybind_config-keybind_name = Keybind
 keybind_config-keybind_value = Combination
 keybind_config-keybind_delay = Delay (seconds)
@@ -751,7 +751,7 @@ settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = Force feet mounting
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = Force feet mounting calibration during body mounting calibration.
 settings-general-fk_settings-constraints_group = Constraints
 settings-general-fk_settings-enforce_joint_constraints = Skeletal limits
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Prevents joints from rotating past their limit
+settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Prevents joints from rotating past plausible limits.
 settings-general-fk_settings-position_group = Position tracking
 settings-general-fk_settings-ik = Position data
 settings-general-fk_settings-ik-use_position-description = Uses position data from trackers that provide it for IK. When enabling this, make sure to full reset and recalibrate in game.
