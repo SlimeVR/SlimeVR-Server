@@ -350,7 +350,6 @@ settings-general-fk_settings-leg_tweak-toe_snap = Коррекция пальц�
 settings-general-fk_settings-leg_tweak-foot_plant = Коррекция стоп
 settings-general-fk_settings-leg_tweak-skating_correction-amount = Сила коррекции скольжения
 settings-general-fk_settings-leg_fk = Отслеживание ног
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Предотвращает вращение суставов за пределы их возможностей
 settings-general-fk_settings-skeleton_settings-ratios = Соотношения скелета
 settings-general-fk_settings-self_localization-title = Режим Mocap
 
