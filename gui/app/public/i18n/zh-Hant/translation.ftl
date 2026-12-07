@@ -503,7 +503,6 @@ settings-stay_aligned-debug-copy-short = 複製
 
 ## Keybinds Page
 
-settings-keybinds-description = 變更不同捷徑的快捷鍵
 keybind_config-keybind_name = 快捷鍵
 keybind_config-keybind_value = 組合鍵
 settings-keybinds_reset-all-button = 重置全部設定
@@ -546,7 +545,6 @@ settings-general-fk_settings-leg_fk = 腿部追蹤
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = 強制重置腳部配戴
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = 使用普通的配戴重置時，強制重置腳部配戴。
 settings-general-fk_settings-constraints_group = 約束
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = 避免關節旋轉超出極限
 settings-general-fk_settings-position_group = 定位追蹤
 settings-general-fk_settings-ik = 定位資料
 settings-general-fk_settings-reset_settings-reset_reliable_reference_attitude = 重置頭戴顯示器上下旋轉
