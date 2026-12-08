@@ -109,6 +109,7 @@ export function TimeoutSettings({ setting }: { setting: SettingDef }) {
           min={0.0}
           max={3600}
           step={1.0}
+          doubleStep={60.0}
         />
       }
     />
