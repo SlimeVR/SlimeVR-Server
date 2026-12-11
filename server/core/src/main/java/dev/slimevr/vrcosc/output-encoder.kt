@@ -60,6 +60,7 @@ internal fun buildOutgoingBundle(
 		addAll(buildTailMessages(bones))
 		addAll(buildBustMessages(bones))
 		addAll(buildPosteriorMessages(bones))
+		addAll(buildHairMessages(bones))
 	}
 
 	return messages.takeIf { it.isNotEmpty() }?.let { OscBundle(1L, it) }

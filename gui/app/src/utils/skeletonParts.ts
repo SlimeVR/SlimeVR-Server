@@ -293,6 +293,60 @@ export const SKELETON_PART_PRESETS: Record<BodyPart, BonePartConfig> = {
       offset: headOffset,
     })
   ),
+  [BodyPart.HAIR_CENTER_1]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.22, depth: 0.22, length: 1 }) })
+  ),
+  [BodyPart.HAIR_CENTER_2]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.2, depth: 0.2, length: 1 }) })
+  ),
+  [BodyPart.HAIR_CENTER_3]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.18, depth: 0.18, length: 1 }) })
+  ),
+  [BodyPart.HAIR_CENTER_4]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.16, depth: 0.16, length: 1 }) })
+  ),
+  [BodyPart.HAIR_CENTER_5]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.14, depth: 0.14, length: 1 }) })
+  ),
+  [BodyPart.HAIR_CENTER_6]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.12, depth: 0.12, length: 1 }) })
+  ),
+  [BodyPart.HAIR_LEFT_1]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.22, depth: 0.22, length: 1 }) })
+  ),
+  [BodyPart.HAIR_LEFT_2]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.2, depth: 0.2, length: 1 }) })
+  ),
+  [BodyPart.HAIR_LEFT_3]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.18, depth: 0.18, length: 1 }) })
+  ),
+  [BodyPart.HAIR_LEFT_4]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.16, depth: 0.16, length: 1 }) })
+  ),
+  [BodyPart.HAIR_LEFT_5]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.14, depth: 0.14, length: 1 }) })
+  ),
+  [BodyPart.HAIR_LEFT_6]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.12, depth: 0.12, length: 1 }) })
+  ),
+  [BodyPart.HAIR_RIGHT_1]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.22, depth: 0.22, length: 1 }) })
+  ),
+  [BodyPart.HAIR_RIGHT_2]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.2, depth: 0.2, length: 1 }) })
+  ),
+  [BodyPart.HAIR_RIGHT_3]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.18, depth: 0.18, length: 1 }) })
+  ),
+  [BodyPart.HAIR_RIGHT_4]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.16, depth: 0.16, length: 1 }) })
+  ),
+  [BodyPart.HAIR_RIGHT_5]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.14, depth: 0.14, length: 1 }) })
+  ),
+  [BodyPart.HAIR_RIGHT_6]: part(
+    model('lower_leg', { scale: spanBone({ width: 0.12, depth: 0.12, length: 1 }) })
+  ),
   [BodyPart.NECK]: part(
     model('neck', {
       scale: neckScale,

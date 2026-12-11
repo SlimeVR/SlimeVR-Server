@@ -4,7 +4,27 @@ import solarxr_protocol.datatypes.BodyPart
 
 val BODY_PART_HIERARCHY_MAP: BodyPartMap<Array<BodyPart>> = BodyPartMap(
 	mapOf(
-		BodyPart.HEAD to arrayOf(BodyPart.NECK),
+		BodyPart.HEAD to arrayOf(
+			BodyPart.NECK,
+			BodyPart.HAIR_CENTER_1,
+			BodyPart.HAIR_LEFT_1,
+			BodyPart.HAIR_RIGHT_1,
+		),
+		BodyPart.HAIR_CENTER_1 to arrayOf(BodyPart.HAIR_CENTER_2),
+		BodyPart.HAIR_CENTER_2 to arrayOf(BodyPart.HAIR_CENTER_3),
+		BodyPart.HAIR_CENTER_3 to arrayOf(BodyPart.HAIR_CENTER_4),
+		BodyPart.HAIR_CENTER_4 to arrayOf(BodyPart.HAIR_CENTER_5),
+		BodyPart.HAIR_CENTER_5 to arrayOf(BodyPart.HAIR_CENTER_6),
+		BodyPart.HAIR_LEFT_1 to arrayOf(BodyPart.HAIR_LEFT_2),
+		BodyPart.HAIR_LEFT_2 to arrayOf(BodyPart.HAIR_LEFT_3),
+		BodyPart.HAIR_LEFT_3 to arrayOf(BodyPart.HAIR_LEFT_4),
+		BodyPart.HAIR_LEFT_4 to arrayOf(BodyPart.HAIR_LEFT_5),
+		BodyPart.HAIR_LEFT_5 to arrayOf(BodyPart.HAIR_LEFT_6),
+		BodyPart.HAIR_RIGHT_1 to arrayOf(BodyPart.HAIR_RIGHT_2),
+		BodyPart.HAIR_RIGHT_2 to arrayOf(BodyPart.HAIR_RIGHT_3),
+		BodyPart.HAIR_RIGHT_3 to arrayOf(BodyPart.HAIR_RIGHT_4),
+		BodyPart.HAIR_RIGHT_4 to arrayOf(BodyPart.HAIR_RIGHT_5),
+		BodyPart.HAIR_RIGHT_5 to arrayOf(BodyPart.HAIR_RIGHT_6),
 		BodyPart.NECK to arrayOf(BodyPart.UPPER_CHEST, BodyPart.LEFT_SHOULDER, BodyPart.RIGHT_SHOULDER),
 
 		BodyPart.LEFT_SHOULDER to arrayOf(BodyPart.LEFT_UPPER_ARM),

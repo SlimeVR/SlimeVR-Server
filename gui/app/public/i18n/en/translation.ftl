@@ -137,6 +137,24 @@ body_part-RIGHT_LITTLE_TOE = Right Little Toe
 body_part-LEFT_POSTERIOR = Left posterior
 body_part-RIGHT_POSTERIOR = Right posterior
 body_part-TAIL = Tail
+body_part-HAIR_CENTER_1 = Center hair 1
+body_part-HAIR_CENTER_2 = Center hair 2
+body_part-HAIR_CENTER_3 = Center hair 3
+body_part-HAIR_CENTER_4 = Center hair 4
+body_part-HAIR_CENTER_5 = Center hair 5
+body_part-HAIR_CENTER_6 = Center hair 6
+body_part-HAIR_LEFT_1 = Left hair 1
+body_part-HAIR_LEFT_2 = Left hair 2
+body_part-HAIR_LEFT_3 = Left hair 3
+body_part-HAIR_LEFT_4 = Left hair 4
+body_part-HAIR_LEFT_5 = Left hair 5
+body_part-HAIR_LEFT_6 = Left hair 6
+body_part-HAIR_RIGHT_1 = Right hair 1
+body_part-HAIR_RIGHT_2 = Right hair 2
+body_part-HAIR_RIGHT_3 = Right hair 3
+body_part-HAIR_RIGHT_4 = Right hair 4
+body_part-HAIR_RIGHT_5 = Right hair 5
+body_part-HAIR_RIGHT_6 = Right hair 6
 
 ## Proportions
 skeleton_bone-NONE = None
@@ -1367,6 +1385,7 @@ onboarding-assign_trackers-mobile-unassign = Unassign { $part }
 onboarding-assign_trackers-tab-body = Body
 onboarding-assign_trackers-tab-fingers = Fingers
 onboarding-assign_trackers-tab-toes = Toes
+onboarding-assign_trackers-tab-hair = Hair
 onboarding-assign_trackers-side-right = Right
 onboarding-assign_trackers-side-left = Left
 # Accessible name for the left/right pill radiogroup in the assignment panel header

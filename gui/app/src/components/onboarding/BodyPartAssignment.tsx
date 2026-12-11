@@ -18,6 +18,7 @@ import { PersonFrontIcon, SIDES } from '@/components/commons/PersonFrontIcon';
 import {
   BodyPartError,
   COMMONS,
+  HAIR_PARTS,
   useSuggestedBodyParts,
 } from '@/hooks/tracker-picker';
 import {
@@ -42,7 +43,9 @@ type BodySide = (typeof SIDES)[number];
 
 const LEFT_GROUPS = (side: BodySide): BodyPart[][] => [
   [BodyPart.HEAD, BodyPart.NECK],
-  [side.shoulder], [side.bust], [side.upperArm],
+  [side.shoulder],
+  [side.bust],
+  [side.upperArm],
   [side.lowerArm, side.hand],
   [BodyPart.HIP, side.posterior, BodyPart.TAIL],
   [side.upperLeg, side.lowerLeg, side.foot],
@@ -50,7 +53,9 @@ const LEFT_GROUPS = (side: BodySide): BodyPart[][] => [
 
 const RIGHT_GROUPS = (side: BodySide): BodyPart[][] => [
   [BodyPart.UPPER_CHEST, BodyPart.LOWER_CHEST],
-  [side.shoulder],[side.bust], [side.upperArm],
+  [side.shoulder],
+  [side.bust],
+  [side.upperArm],
   [side.lowerArm, side.hand],
   [BodyPart.UPPER_WAIST, BodyPart.LOWER_WAIST, side.posterior],
   [side.upperLeg, side.lowerLeg, side.foot],
@@ -101,9 +106,15 @@ export type ExtremityAssignmentViewProps = CommonAssignmentProps & {
   renderGroup?: ExtremityGroupRenderer;
 };
 
+export type HairAssignmentViewProps = CommonAssignmentProps & {
+  view: { kind: 'hair' };
+  renderCard?: PartCardRenderer;
+};
+
 export type BodyPartAssignmentProps =
   | BodyAssignmentViewProps
-  | ExtremityAssignmentViewProps;
+  | ExtremityAssignmentViewProps
+  | HairAssignmentViewProps;
 
 type AssignmentRenderState = {
   assignedRoles: BodyPart[];
@@ -182,13 +193,60 @@ export function BodyPartAssignment(props: BodyPartAssignmentProps) {
     },
   };
 
-  return props.view.kind === 'body' ? (
-    <BodyAssignmentView {...(props as BodyAssignmentViewProps)} state={state} />
-  ) : (
+  if (props.view.kind === 'body') {
+    return (
+      <BodyAssignmentView
+        {...(props as BodyAssignmentViewProps)}
+        state={state}
+      />
+    );
+  }
+  if (props.view.kind === 'hair') {
+    return (
+      <HairAssignmentView
+        {...(props as HairAssignmentViewProps)}
+        state={state}
+      />
+    );
+  }
+  return (
     <ExtremityAssignmentView
       {...(props as ExtremityAssignmentViewProps)}
       state={state}
     />
+  );
+}
+
+function HairAssignmentView({
+  state,
+  rolesWithErrors = {},
+  onRoleSelected,
+  renderCard,
+}: HairAssignmentViewProps & { state: AssignmentRenderState }) {
+  const { trackerByPart, interactions } = state;
+  const card =
+    renderCard ?? defaultCard(onRoleSelected, interactions.activeParts);
+  const chains = [
+    HAIR_PARTS.slice(0, 6),
+    HAIR_PARTS.slice(6, 12),
+    HAIR_PARTS.slice(12, 18),
+  ];
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-[770px] m-auto">
+      {chains.map((chain, chainIndex) => (
+        <div key={chainIndex} className="flex flex-col gap-2">
+          {chain.map((role) =>
+            card({
+              role,
+              direction: chainIndex === 1 ? 'right' : 'left',
+              td: trackerByPart[role],
+              roleError: rolesWithErrors[role]?.label,
+            })
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 
