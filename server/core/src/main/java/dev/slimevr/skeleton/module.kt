@@ -17,6 +17,7 @@ import dev.slimevr.skeleton.inputprocessors.FilteringInputProcessor
 import dev.slimevr.skeleton.inputprocessors.FingersInputProcessor
 import dev.slimevr.skeleton.inputprocessors.HeadPositionFallbackInputProcessor
 import dev.slimevr.skeleton.inputprocessors.BustInputProcessor
+import dev.slimevr.skeleton.inputprocessors.HairChainInputProcessor
 import dev.slimevr.skeleton.inputprocessors.PosteriorDirectLinkInputProcessor
 import dev.slimevr.skeleton.inputprocessors.PosteriorInputProcessor
 import dev.slimevr.skeleton.inputprocessors.NeckInputProcessor
@@ -288,6 +289,7 @@ class Skeleton(
 						PosteriorInputProcessor(),
 						PosteriorDirectLinkInputProcessor(),
 						TailChainInputProcessor(),
+						HairChainInputProcessor(),
 						ConstraintInputProcessor(settings),
 					),
 					// Run on the result of FK and persist
