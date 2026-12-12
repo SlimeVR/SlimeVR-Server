@@ -45,16 +45,44 @@ export const SPINE_PARTS = [
   BodyPart.HIP,
 ];
 export const COMMONS = [BodyPart.HEAD, ...HANDS_PARTS];
+export const HAIR_PARTS = [
+  BodyPart.HAIR_CENTER_1,
+  BodyPart.HAIR_CENTER_2,
+  BodyPart.HAIR_CENTER_3,
+  BodyPart.HAIR_CENTER_4,
+  BodyPart.HAIR_CENTER_5,
+  BodyPart.HAIR_CENTER_6,
+  BodyPart.HAIR_LEFT_1,
+  BodyPart.HAIR_LEFT_2,
+  BodyPart.HAIR_LEFT_3,
+  BodyPart.HAIR_LEFT_4,
+  BodyPart.HAIR_LEFT_5,
+  BodyPart.HAIR_LEFT_6,
+  BodyPart.HAIR_RIGHT_1,
+  BodyPart.HAIR_RIGHT_2,
+  BodyPart.HAIR_RIGHT_3,
+  BodyPart.HAIR_RIGHT_4,
+  BodyPart.HAIR_RIGHT_5,
+  BodyPart.HAIR_RIGHT_6,
+];
 
 export const ALL_ASSIGNABLE_PARTS = [
   BodyPart.HEAD,
   BodyPart.NECK,
   BodyPart.LEFT_SHOULDER,
   BodyPart.RIGHT_SHOULDER,
+
+  BodyPart.LEFT_BUST,
+  BodyPart.RIGHT_BUST,
+
   BodyPart.LEFT_HAND,
   BodyPart.RIGHT_HAND,
   BodyPart.LEFT_FOOT,
   BodyPart.RIGHT_FOOT,
+  BodyPart.LEFT_POSTERIOR,
+  BodyPart.RIGHT_POSTERIOR,
+  BodyPart.TAIL,
+  ...HAIR_PARTS,
   ...SPINE_PARTS,
   ...ARMS_PARTS,
   ...LEGS_PARTS,
@@ -201,13 +229,16 @@ export function useSuggestedBodyParts(): BodyPart[] {
   );
 }
 
-export type PickerTab = 'body' | 'fingers' | 'toes';
+export type PickerTab = 'body' | 'fingers' | 'toes' | 'hair';
 
 export type PickerTabSpec = {
   labelId: string;
   enabled: boolean;
   dotSize: { drag: number; tap: number };
-  view: { kind: 'body' } | { kind: 'extremity'; descriptor: ExtremityDescriptor };
+  view:
+    | { kind: 'body' }
+    | { kind: 'hair' }
+    | { kind: 'extremity'; descriptor: ExtremityDescriptor };
 };
 
 export const PICKER_TABS: Record<PickerTab, PickerTabSpec> = {
@@ -229,15 +260,23 @@ export const PICKER_TABS: Record<PickerTab, PickerTabSpec> = {
     dotSize: { drag: 20, tap: 18 },
     view: { kind: 'extremity', descriptor: FOOT_EXTREMITY },
   },
+  hair: {
+    labelId: 'onboarding-assign_trackers-tab-hair',
+    enabled: true,
+    dotSize: { drag: 15, tap: 12 },
+    view: { kind: 'hair' },
+  },
 };
 
-export const PICKER_TAB_ORDER: PickerTab[] = ['body', 'fingers', 'toes'];
+export const PICKER_TAB_ORDER: PickerTab[] = ['body', 'fingers', 'toes', 'hair'];
 
 export function getPickerSelection(bodyPart?: BodyPart): {
   tab: PickerTab;
   side: ExtremitySide;
 } {
   if (bodyPart == null) return { tab: 'body', side: 'right' };
+
+  if (HAIR_PARTS.includes(bodyPart)) return { tab: 'hair', side: 'right' };
 
   for (const tab of PICKER_TAB_ORDER) {
     const view = PICKER_TABS[tab].view;

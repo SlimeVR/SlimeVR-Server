@@ -104,6 +104,45 @@ enum class UnityBone(
 	RIGHT_MIDDLE_TOE("RightMiddleToe", arrayOf(BodyPart.RIGHT_MIDDLE_TOE)),
 	RIGHT_RING_TOE("RightRingToe", arrayOf(BodyPart.RIGHT_RING_TOE)),
 	RIGHT_LITTLE_TOE("RightLittleToe", arrayOf(BodyPart.RIGHT_LITTLE_TOE)),
+
+	// Bust
+	LEFT_BUST("LeftBust", arrayOf(BodyPart.LEFT_BUST)),
+	RIGHT_BUST("RightBust", arrayOf(BodyPart.RIGHT_BUST)),
+
+	// Posterior
+	LEFT_POSTERIOR("LeftPosterior", arrayOf(BodyPart.LEFT_POSTERIOR)),
+	RIGHT_POSTERIOR("RightPosterior", arrayOf(BodyPart.RIGHT_POSTERIOR)),
+
+	// Tail
+	TAIL("Tail", arrayOf(BodyPart.TAIL)),
+	TAIL_1("Tail1", arrayOf(BodyPart.TAIL_1)),
+	TAIL_2("Tail2", arrayOf(BodyPart.TAIL_2)),
+	TAIL_3("Tail3", arrayOf(BodyPart.TAIL_3)),
+	TAIL_4("Tail4", arrayOf(BodyPart.TAIL_4)),
+	TAIL_5("Tail5", arrayOf(BodyPart.TAIL_5)),
+	TAIL_6("Tail6", arrayOf(BodyPart.TAIL_6)),
+
+	// Hair
+	HAIR_CENTER_1("HairCenter1", arrayOf(BodyPart.HAIR_CENTER_1)),
+	HAIR_CENTER_2("HairCenter2", arrayOf(BodyPart.HAIR_CENTER_2)),
+	HAIR_CENTER_3("HairCenter3", arrayOf(BodyPart.HAIR_CENTER_3)),
+	HAIR_CENTER_4("HairCenter4", arrayOf(BodyPart.HAIR_CENTER_4)),
+	HAIR_CENTER_5("HairCenter5", arrayOf(BodyPart.HAIR_CENTER_5)),
+	HAIR_CENTER_6("HairCenter6", arrayOf(BodyPart.HAIR_CENTER_6)),
+
+	HAIR_LEFT_1("HairLeft1", arrayOf(BodyPart.HAIR_LEFT_1)),
+	HAIR_LEFT_2("HairLeft2", arrayOf(BodyPart.HAIR_LEFT_2)),
+	HAIR_LEFT_3("HairLeft3", arrayOf(BodyPart.HAIR_LEFT_3)),
+	HAIR_LEFT_4("HairLeft4", arrayOf(BodyPart.HAIR_LEFT_4)),
+	HAIR_LEFT_5("HairLeft5", arrayOf(BodyPart.HAIR_LEFT_5)),
+	HAIR_LEFT_6("HairLeft6", arrayOf(BodyPart.HAIR_LEFT_6)),
+
+	HAIR_RIGHT_1("HairRight1", arrayOf(BodyPart.HAIR_RIGHT_1)),
+	HAIR_RIGHT_2("HairRight2", arrayOf(BodyPart.HAIR_RIGHT_2)),
+	HAIR_RIGHT_3("HairRight3", arrayOf(BodyPart.HAIR_RIGHT_3)),
+	HAIR_RIGHT_4("HairRight4", arrayOf(BodyPart.HAIR_RIGHT_4)),
+	HAIR_RIGHT_5("HairRight5", arrayOf(BodyPart.HAIR_RIGHT_5)),
+	HAIR_RIGHT_6("HairRight6", arrayOf(BodyPart.HAIR_RIGHT_6)),
 	;
 
 	val opposite: UnityBone
@@ -164,6 +203,22 @@ enum class UnityBone(
 			RIGHT_RING_TOE -> LEFT_RING_TOE
 			LEFT_LITTLE_TOE -> RIGHT_LITTLE_TOE
 			RIGHT_LITTLE_TOE -> LEFT_LITTLE_TOE
+			LEFT_BUST -> RIGHT_BUST
+			RIGHT_BUST -> LEFT_BUST
+			LEFT_POSTERIOR -> RIGHT_POSTERIOR
+			RIGHT_POSTERIOR -> LEFT_POSTERIOR
+			HAIR_LEFT_1 -> HAIR_RIGHT_1
+			HAIR_LEFT_2 -> HAIR_RIGHT_2
+			HAIR_LEFT_3 -> HAIR_RIGHT_3
+			HAIR_LEFT_4 -> HAIR_RIGHT_4
+			HAIR_LEFT_5 -> HAIR_RIGHT_5
+			HAIR_LEFT_6 -> HAIR_RIGHT_6
+			HAIR_RIGHT_1 -> HAIR_LEFT_1
+			HAIR_RIGHT_2 -> HAIR_LEFT_2
+			HAIR_RIGHT_3 -> HAIR_LEFT_3
+			HAIR_RIGHT_4 -> HAIR_LEFT_4
+			HAIR_RIGHT_5 -> HAIR_LEFT_5
+			HAIR_RIGHT_6 -> HAIR_LEFT_6
 			else -> this
 		}
 

@@ -256,6 +256,26 @@ fun toBoneOffsets(lengths: Map<SkeletonBone, Float>): BoneOffsets {
 		tail.putAll(getToeOffsets(it))
 		head.putAll(getToeHeadOffsets(it))
 	}
+
+	// Tail chain segment offsets in rest pose
+	val tailSegmentOffset = Vector3(0f, 0f, 0.1f)
+	tail[BodyPart.TAIL] = tailSegmentOffset
+	tail[BodyPart.TAIL_1] = tailSegmentOffset
+	tail[BodyPart.TAIL_2] = tailSegmentOffset
+	tail[BodyPart.TAIL_3] = tailSegmentOffset
+	tail[BodyPart.TAIL_4] = tailSegmentOffset
+	tail[BodyPart.TAIL_5] = tailSegmentOffset
+	tail[BodyPart.TAIL_6] = tailSegmentOffset
+
+    tail.putAll(getHairOffsets())
+	head.putAll(getHairHeadOffsets())
+
+	lengths[SkeletonBone.UPPER_CHEST]?.let {
+		tail.putAll(getBustOffsets(it))
+		head.putAll(getBustHeadOffsets(it))
+		tail.putAll(getPosteriorOffsets(it))
+		head.putAll(getPosteriorHeadOffsets(it))
+	}
 	return BoneOffsets(tail, head)
 }
 
@@ -435,6 +455,93 @@ private fun getToeHeadOffsets(footLength: Float): Map<BodyPart, Vector3> = build
 	}
 }
 
+/**
+ * Returns the offsets for the bust bones scaled from the chest.
+ */
+private fun getBustOffsets(upperChestLength: Float) = buildMap {
+	val zOffset = -upperChestLength * 0.6f
+	put(BodyPart.LEFT_BUST, Vector3(0f, 0f, zOffset))
+	put(BodyPart.RIGHT_BUST, Vector3(0f, 0f, zOffset))
+}
+
+private fun getBustHeadOffsets(upperChestLength: Float): Map<BodyPart, Vector3> = buildMap {
+	val xOffset = upperChestLength * 0.45f
+	val yOffset = -upperChestLength * 0.15f
+	val zOffset = -upperChestLength * 0.8f
+	put(BodyPart.LEFT_BUST, Vector3(-xOffset, yOffset, zOffset))
+	put(BodyPart.RIGHT_BUST, Vector3(xOffset, yOffset, zOffset))
+}
+
+/**
+ * Returns the offsets for the hair bones.
+ */
+private fun getHairOffsets() = buildMap {
+	val zOffset = 0.1f
+	put(BodyPart.HAIR_CENTER_1, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_CENTER_2, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_CENTER_3, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_CENTER_4, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_CENTER_5, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_CENTER_6, Vector3(0f, 0f, zOffset))
+
+	put(BodyPart.HAIR_LEFT_1, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_LEFT_2, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_LEFT_3, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_LEFT_4, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_LEFT_5, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_LEFT_6, Vector3(0f, 0f, zOffset))
+
+	put(BodyPart.HAIR_RIGHT_1, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_RIGHT_2, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_RIGHT_3, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_RIGHT_4, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_RIGHT_5, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_RIGHT_6, Vector3(0f, 0f, zOffset))
+}
+
+private fun getHairHeadOffsets(): Map<BodyPart, Vector3> = buildMap {
+	val xOffset = 0.1f
+	val yOffset = 0.1f
+	val zOffset = -0.02f
+
+	put(BodyPart.HAIR_CENTER_1, Vector3(0f, yOffset, 0.1f))
+	put(BodyPart.HAIR_CENTER_2, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_CENTER_3, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_CENTER_4, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_CENTER_5, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_CENTER_6, Vector3(0f, 0f, 0f))
+
+	put(BodyPart.HAIR_LEFT_1, Vector3(-xOffset, yOffset, zOffset))
+	put(BodyPart.HAIR_LEFT_2, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_LEFT_3, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_LEFT_4, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_LEFT_5, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_LEFT_6, Vector3(0f, 0f, 0f))
+
+	put(BodyPart.HAIR_RIGHT_1, Vector3(xOffset, yOffset, zOffset))
+	put(BodyPart.HAIR_RIGHT_2, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_RIGHT_3, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_RIGHT_4, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_RIGHT_5, Vector3(0f, 0f, 0f))
+	put(BodyPart.HAIR_RIGHT_6, Vector3(0f, 0f, 0f))
+}
+
+private fun getPosteriorOffsets(scale: Float) = buildMap {
+	val zOffset = scale * 0.6f
+	put(BodyPart.LEFT_POSTERIOR, Vector3(0f, 0f, zOffset))
+	put(BodyPart.RIGHT_POSTERIOR, Vector3(0f, 0f, zOffset))
+}
+
+private fun getPosteriorHeadOffsets(scale: Float): Map<BodyPart, Vector3> = buildMap {
+	val xOffset = scale * 0.45f
+	val yOffset = -scale * -0.4f
+	val zOffset = scale * 0.4f
+	put(BodyPart.LEFT_POSTERIOR, Vector3(-xOffset, yOffset, zOffset))
+	put(BodyPart.RIGHT_POSTERIOR, Vector3(xOffset, yOffset, zOffset))
+}
+
 fun reportProportionsMethodUsage(errorReporting: ErrorReportingManager, method: String, calibration: String? = null) {
 	errorReporting.reportUsageOncePerSession("proportions_method_used", mapOf("method" to method, "calibration" to calibration))
 }
+
+
