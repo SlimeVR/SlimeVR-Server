@@ -224,28 +224,6 @@ val BODY_PART_PREFERRED_ROTATION = BodyPartMap(
 		BodyPart.LEFT_LOWER_LEG to Quaternion.rotationAroundXAxis(-20f * FastMath.DEG_TO_RAD),
 		BodyPart.RIGHT_LOWER_LEG to Quaternion.rotationAroundXAxis(-20f * FastMath.DEG_TO_RAD),
 
-		BodyPart.HAIR_CENTER_1 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_CENTER_2 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_CENTER_3 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_CENTER_4 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_CENTER_5 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_CENTER_6 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-
-		BodyPart.HAIR_LEFT_1 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_LEFT_2 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_LEFT_3 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_LEFT_4 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_LEFT_5 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_LEFT_6 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-
-		BodyPart.HAIR_RIGHT_1 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_RIGHT_2 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_RIGHT_3 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_RIGHT_4 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_RIGHT_5 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-		BodyPart.HAIR_RIGHT_6 to Quaternion.rotationAroundXAxis(-90f * FastMath.DEG_TO_RAD),
-
-
 // 		BodyPart.UPPER_CHEST to Quaternion.rotationAroundXAxis(-10f * FastMath.DEG_TO_RAD),
 // 		BodyPart.LOWER_CHEST to Quaternion.rotationAroundXAxis(-5f * FastMath.DEG_TO_RAD),
 // 		BodyPart.UPPER_WAIST to Quaternion.rotationAroundXAxis(7.5f * FastMath.DEG_TO_RAD),
