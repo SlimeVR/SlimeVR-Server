@@ -121,6 +121,28 @@ enum class UnityBone(
 	TAIL_4("Tail4", arrayOf(BodyPart.TAIL_4)),
 	TAIL_5("Tail5", arrayOf(BodyPart.TAIL_5)),
 	TAIL_6("Tail6", arrayOf(BodyPart.TAIL_6)),
+
+	// Hair
+	HAIR_CENTER_1("HairCenter", arrayOf(BodyPart.HAIR_CENTER_1)),
+	HAIR_CENTER_2("HairCenter", arrayOf(BodyPart.HAIR_CENTER_2)),
+	HAIR_CENTER_3("HairCenter", arrayOf(BodyPart.HAIR_CENTER_3)),
+	HAIR_CENTER_4("HairCenter", arrayOf(BodyPart.HAIR_CENTER_4)),
+	HAIR_CENTER_5("HairCenter", arrayOf(BodyPart.HAIR_CENTER_5)),
+	HAIR_CENTER_6("HairCenter", arrayOf(BodyPart.HAIR_CENTER_6)),
+
+	HAIR_LEFT_1("HairLeft", arrayOf(BodyPart.HAIR_LEFT_1)),
+	HAIR_LEFT_2("HairLeft", arrayOf(BodyPart.HAIR_LEFT_2)),
+	HAIR_LEFT_3("HairLeft", arrayOf(BodyPart.HAIR_LEFT_3)),
+	HAIR_LEFT_4("HairLeft", arrayOf(BodyPart.HAIR_LEFT_4)),
+	HAIR_LEFT_5("HairLeft", arrayOf(BodyPart.HAIR_LEFT_5)),
+	HAIR_LEFT_6("HairLeft", arrayOf(BodyPart.HAIR_LEFT_6)),
+
+	HAIR_RIGHT_1("HairRight", arrayOf(BodyPart.HAIR_RIGHT_1)),
+	HAIR_RIGHT_2("HairRight", arrayOf(BodyPart.HAIR_RIGHT_2)),
+	HAIR_RIGHT_3("HairRight", arrayOf(BodyPart.HAIR_RIGHT_3)),
+	HAIR_RIGHT_4("HairRight", arrayOf(BodyPart.HAIR_RIGHT_4)),
+	HAIR_RIGHT_5("HairRight", arrayOf(BodyPart.HAIR_RIGHT_5)),
+	HAIR_RIGHT_6("HairRight", arrayOf(BodyPart.HAIR_RIGHT_6)),
 	;
 
 	val opposite: UnityBone
@@ -185,6 +207,18 @@ enum class UnityBone(
 			RIGHT_BUST -> LEFT_BUST
 			LEFT_POSTERIOR -> RIGHT_POSTERIOR
 			RIGHT_POSTERIOR -> LEFT_POSTERIOR
+			HAIR_LEFT_1 -> HAIR_RIGHT_1
+			HAIR_LEFT_2 -> HAIR_RIGHT_2
+			HAIR_LEFT_3 -> HAIR_RIGHT_3
+			HAIR_LEFT_4 -> HAIR_RIGHT_4
+			HAIR_LEFT_5 -> HAIR_RIGHT_5
+			HAIR_LEFT_6 -> HAIR_RIGHT_6
+			HAIR_RIGHT_1 -> HAIR_LEFT_1
+			HAIR_RIGHT_2 -> HAIR_LEFT_2
+			HAIR_RIGHT_3 -> HAIR_LEFT_3
+			HAIR_RIGHT_4 -> HAIR_LEFT_4
+			HAIR_RIGHT_5 -> HAIR_LEFT_5
+			HAIR_RIGHT_6 -> HAIR_LEFT_6
 			else -> this
 		}
 
