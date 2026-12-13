@@ -476,27 +476,27 @@ private fun getBustHeadOffsets(upperChestLength: Float): Map<BodyPart, Vector3> 
  * Returns the offsets for the hair bones.
  */
 private fun getHairOffsets() = buildMap {
-	val zOffset = 0.1f
-	put(BodyPart.HAIR_CENTER_1, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_CENTER_2, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_CENTER_3, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_CENTER_4, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_CENTER_5, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_CENTER_6, Vector3(0f, 0f, zOffset))
+	val yOffset = -0.1f
+	put(BodyPart.HAIR_CENTER_1, Vector3(0f, yOffset, 0f))
+	put(BodyPart.HAIR_CENTER_2, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_CENTER_3, Vector3(0f, yOffset, 0f))
+	put(BodyPart.HAIR_CENTER_4, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_CENTER_5, Vector3(0f, yOffset, 0f))
+	put(BodyPart.HAIR_CENTER_6, Vector3(0f, yOffset,0f))
 
-	put(BodyPart.HAIR_LEFT_1, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_LEFT_2, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_LEFT_3, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_LEFT_4, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_LEFT_5, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_LEFT_6, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_LEFT_1, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_LEFT_2, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_LEFT_3, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_LEFT_4, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_LEFT_5, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_LEFT_6, Vector3(0f, yOffset,0f))
 
-	put(BodyPart.HAIR_RIGHT_1, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_RIGHT_2, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_RIGHT_3, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_RIGHT_4, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_RIGHT_5, Vector3(0f, 0f, zOffset))
-	put(BodyPart.HAIR_RIGHT_6, Vector3(0f, 0f, zOffset))
+	put(BodyPart.HAIR_RIGHT_1, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_RIGHT_2, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_RIGHT_3, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_RIGHT_4, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_RIGHT_5, Vector3(0f, yOffset,0f))
+	put(BodyPart.HAIR_RIGHT_6, Vector3(0f, yOffset,0f))
 }
 
 private fun getHairHeadOffsets(): Map<BodyPart, Vector3> = buildMap {

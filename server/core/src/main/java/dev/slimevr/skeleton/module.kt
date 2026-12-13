@@ -26,7 +26,6 @@ import dev.slimevr.skeleton.inputprocessors.SpineInputProcessor
 import dev.slimevr.skeleton.inputprocessors.TailChainInputProcessor
 import dev.slimevr.skeleton.inputprocessors.ToesInputProcessor
 import dev.slimevr.skeleton.targetprocessors.FloorClipTargetProcessor
-import dev.slimevr.skeleton.targetprocessors.HairTargetProcessor
 import dev.slimevr.skeleton.targetprocessors.PositionalTargetProcessor
 import dev.slimevr.skeleton.targetprocessors.SkatingCorrectionTargetProcessor
 import dev.slimevr.util.PreciseWaiter
@@ -308,7 +307,6 @@ class Skeleton(
 						PositionalTargetProcessor(settings),
 						SkatingCorrectionTargetProcessor(settings, skeleton),
 						FloorClipTargetProcessor(skeleton),
-						HairTargetProcessor(skeleton),
 					),
 					// Run on the result of IK and persist.
 					ikComputedProcessors = listOf(

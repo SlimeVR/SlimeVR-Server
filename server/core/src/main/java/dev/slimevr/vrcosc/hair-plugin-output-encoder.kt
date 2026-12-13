@@ -6,7 +6,10 @@ import dev.slimevr.osc.OscContent
 import dev.slimevr.osc.OscMessage
 import dev.slimevr.skeleton.BoneState
 import io.github.axisangles.ktmath.EulerOrder
+import io.github.axisangles.ktmath.Quaternion
+import io.github.axisangles.ktmath.Vector3
 import solarxr_protocol.datatypes.BodyPart
+import kotlin.math.sqrt
 
 private const val MAXIMUM_ABSOLUTE_HAIR_RANGE = 90
 
@@ -76,8 +79,13 @@ private fun processHair(
 	val headRot = head.rotation
 	if(hair != null) {
 		val hairRot = hair.rotation
-		val baseRelative = headRot.inv() * hairRot
-
+		var baseRelative = headRot.inv() * hairRot
+		if(axisSent == HairAxis.XZ) {
+			val hairRotation = hair.rotation.unit()
+			val yawLength = sqrt(hairRotation.w * hairRotation.w + hairRotation.y * hairRotation.y)
+			val hairYaw = Quaternion(hairRotation.w / yawLength, 0f, hairRotation.y / yawLength, 0f)
+			val baseRelative = (hairYaw.inv() * hairRotation).unit()
+		}
 		val baseEuler = baseRelative.toEulerAngles(EulerOrder.XYZ)
 		val basePitch = baseEuler.x * FastMath.RAD_TO_DEG
 		val baseRoll = baseEuler.z * FastMath.RAD_TO_DEG
