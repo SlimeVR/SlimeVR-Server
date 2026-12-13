@@ -84,6 +84,10 @@ dependencies {
 	// SLF4J provider, so what ktor logs reaches our sinks
 	runtimeOnly("io.klogging:slf4j-klogging:0.11.7")
 
+	// Required because Java's builtin libraries do not support abstract Unix domain sockets
+	implementation("com.kohlschutter.junixsocket:junixsocket-core:2.11.1")
+	implementation("com.kohlschutter.junixsocket:junixsocket-server:2.11.1")
+
 	// Global keybinds: JIntellitype on Windows, dbus xdg-desktop-portal on Linux
 	implementation("com.melloware:jintellitype:1.+")
 	implementation("com.github.HannahPadd:DbusGlobalShortcutsWayland:v0.1.0")
