@@ -476,7 +476,7 @@ private fun getBustHeadOffsets(upperChestLength: Float): Map<BodyPart, Vector3> 
  * Returns the offsets for the hair bones.
  */
 private fun getHairOffsets() = buildMap {
-	val yOffset = -0.1f
+	val yOffset = -0.04f
 	put(BodyPart.HAIR_CENTER_1, Vector3(0f, yOffset, 0f))
 	put(BodyPart.HAIR_CENTER_2, Vector3(0f, yOffset,0f))
 	put(BodyPart.HAIR_CENTER_3, Vector3(0f, yOffset, 0f))
@@ -500,9 +500,9 @@ private fun getHairOffsets() = buildMap {
 }
 
 private fun getHairHeadOffsets(): Map<BodyPart, Vector3> = buildMap {
-	val xOffset = 0.1f
-	val yOffset = 0.1f
-	val zOffset = -0.02f
+	val xOffset = 0.08f
+	val yOffset = 0.14f
+	val zOffset = -0.07f
 
 	put(BodyPart.HAIR_CENTER_1, Vector3(0f, yOffset, 0.1f))
 	put(BodyPart.HAIR_CENTER_2, Vector3(0f, 0f, 0f))
