@@ -16,13 +16,15 @@ class BoneRoutingBasicBehaviour(private val appContext: AppContextProvider) : Bo
 	override fun observe(receiver: BoneRoutingManager) {
 		val server = appContext.server
 		val settings = appContext.config.settings
+		val skeleton = appContext.skeleton
 
 		combine(
 			settings.context.state.map { it.data.boneRoutingConfig }.distinctUntilChanged(),
 			outputStatesFlow(appContext),
-			::Pair,
+			skeleton.context.state.distinctUntilChanged { old, new -> old.paused == new.paused }.map { it.paused },
+			::Triple,
 		)
-			.onEach { (config, outputStates) ->
+			.onEach { (config, outputStates, _) ->
 				if (!config.automatic) {
 					receiver.context.dispatch(
 						BoneRoutingActions.SetRoutes(
@@ -31,8 +33,8 @@ class BoneRoutingBasicBehaviour(private val appContext: AppContextProvider) : Bo
 					)
 				}
 			}
-			.flatMapLatest { (config, outputStates) ->
-				if (!config.automatic) return@flatMapLatest emptyFlow()
+			.flatMapLatest { (config, outputStates, trackingPaused) ->
+				if (!config.automatic || trackingPaused) return@flatMapLatest emptyFlow()
 
 				// Tracker state emits on every rotation packet, but only bodyPart/status matter here.
 				// Dedup per tracker first, or combine gets resumed once per packet per tracker.
