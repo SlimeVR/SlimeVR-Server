@@ -76,9 +76,12 @@ class TrackerStayAlignedBehaviour(
 			.flatMapLatest { (enabled, imuType, magStatus) ->
 				if (magStatus == MagnetometerStatus.ENABLED || imuType == null || !enabled) return@flatMapLatest emptyFlow()
 
+				// Ignore every other emission for performance (50hz instead of 100hz when at 100TPS)
+				var index = 0
 				var lastRotationTime = timeSource.markNow()
 				receiver.context.state
 					.distinctUntilChangedBy { it.rawRotation }
+					.filter { index++ % 2 == 0 }
 					.onEach { state ->
 						val yawCorrectionPerSec = IMU_TO_YAW_CORRECTION.getOrDefault(imuType, YAW_CORRECTION_DEFAULT)
 						if (yawCorrectionPerSec == Angle.ZERO) return@onEach
