@@ -84,6 +84,8 @@ fun reduce(state: SkeletonState, action: SkeletonActions): SkeletonState = when 
 		state.copy(floorLevel = headHeight - skeletonHeight)
 	}
 
+	is SkeletonActions.AdjustFloorLevel -> state.copy(floorLevel = state.floorLevel + action.change)
+
 	is SkeletonActions.RequestProcessorReset -> state.copy(processorResets = state.processorResets + action.resetType)
 
 	is SkeletonActions.ProcessorResetsApplied -> state.copy(processorResets = state.processorResets.drop(action.count))

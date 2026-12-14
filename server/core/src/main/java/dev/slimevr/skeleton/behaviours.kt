@@ -36,11 +36,23 @@ import kotlin.time.measureTime
 
 class ProportionsBehaviour(private val userConfig: UserConfig) : SkeletonBehaviour {
 	override fun observe(receiver: Skeleton) {
+		var lastHeight: Float? = null
 		userConfig.context.state
 			.map { it.data.proportions }
 			.distinctUntilChanged()
 			.onEach { proportions ->
-				receiver.context.dispatch(SkeletonActions.SetProportions(configToBoneValues(proportions)))
+				// Set proportions in skeleton
+				val boneValues = configToBoneValues(proportions)
+				receiver.context.dispatch(SkeletonActions.SetProportions(boneValues))
+
+				// Adjust floor level
+				val height = boneValues.height()
+				lastHeight?.let {
+					receiver.context.dispatch(SkeletonActions.AdjustFloorLevel(it - height))
+				}
+				lastHeight = height
+
+				// Reset processors
 				receiver.context.dispatch(SkeletonActions.RequestProcessorReset(ResetType.FULL))
 			}
 			.launchIn(receiver.context.scope)

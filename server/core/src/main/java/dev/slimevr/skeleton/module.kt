@@ -189,6 +189,7 @@ sealed interface SkeletonActions {
 	data object ResetHeadPosition : SkeletonActions
 	data object RecenterHeadPosition : SkeletonActions
 	data object ResetFloorLevel : SkeletonActions
+	data class AdjustFloorLevel(val change: Float) : SkeletonActions
 	data class RequestProcessorReset(val resetType: ResetType) : SkeletonActions
 	data class ProcessorResetsApplied(val count: Int) : SkeletonActions
 	data class UpdateLegTweaksTmpOverride(val transform: LegTweaksTmpOverride.() -> LegTweaksTmpOverride) : SkeletonActions
