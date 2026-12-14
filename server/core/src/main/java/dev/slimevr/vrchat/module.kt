@@ -4,6 +4,7 @@ import dev.slimevr.VRServer
 import dev.slimevr.config.AppConfig
 import dev.slimevr.context.Behaviour
 import dev.slimevr.context.Context
+import dev.slimevr.skeleton.EYE_HEIGHT_TO_HEIGHT_RATIO
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -14,11 +15,6 @@ import solarxr_protocol.rpc.VRCConfigValidity
 import solarxr_protocol.rpc.VRCConfigValues
 import solarxr_protocol.rpc.VRCTrackerModel
 import kotlin.math.abs
-
-// The head height is usually taken from the HMD pose, which is between the eyes.
-// This compensates for the offset to the full height (top of the head).
-// From Drillis and Contini (1966)
-const val EYE_HEIGHT_TO_HEIGHT_RATIO = 0.936f
 
 val VRC_VALID_KEYS = setOf(
 	"legacyModeOk",

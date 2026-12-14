@@ -2,6 +2,7 @@ package dev.slimevr.config
 
 import dev.slimevr.context.Behaviour
 import dev.slimevr.context.Context
+import dev.slimevr.skeleton.EYE_HEIGHT_TO_HEIGHT_RATIO
 import dev.slimevr.skeleton.computeAllDefaultProportionsByBone
 import dev.slimevr.skeleton.computeDefaultProportionsByBone
 import kotlinx.coroutines.CoroutineScope
@@ -14,7 +15,11 @@ import kotlinx.serialization.json.jsonPrimitive
 import solarxr_protocol.rpc.StayAlignedRelaxedPose
 
 private const val USER_CONFIG_VERSION = 1
-private const val DEFAULT_USER_HEIGHT = 1.6f
+
+// Based on average human height (1.65m)
+// From https://ourworldindata.org/human-height (January 2024)
+private const val DEFAULT_FULL_HEIGHT = 1.65f
+private const val DEFAULT_USER_HEIGHT = DEFAULT_FULL_HEIGHT * EYE_HEIGHT_TO_HEIGHT_RATIO
 
 /** Lowest eye height accepted as the user height. */
 const val MIN_USER_HEIGHT = 0.9f

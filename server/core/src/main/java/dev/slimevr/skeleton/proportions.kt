@@ -1,13 +1,17 @@
 package dev.slimevr.skeleton
 
 import dev.slimevr.sentry.ErrorReportingManager
-import dev.slimevr.vrchat.EYE_HEIGHT_TO_HEIGHT_RATIO
 import io.github.axisangles.ktmath.Vector3
 import io.github.axisangles.ktmath.times
 import solarxr_protocol.datatypes.BodyPart
 import solarxr_protocol.rpc.SkeletonBone
 import kotlin.collections.map
 import kotlin.collections.plus
+
+// The head height is usually taken from the HMD pose, which is between the eyes.
+// This compensates for the offset to the full height (top of the head).
+// From Drillis and Contini (1966)
+const val EYE_HEIGHT_TO_HEIGHT_RATIO = 0.936f
 
 data class BoneSpec(val default: Float, val min: Float, val max: Float, val curve: List<Pair<Float, Float>>)
 
