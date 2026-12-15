@@ -124,8 +124,8 @@
               pkgs.fakeroot
               pkgs.libarchive
               pkgs.icu
-              pkgs.nodejs_22
-              pkgs.pnpm
+              pkgs.nodejs_24
+              pkgs.pnpm_12
               pkgs.pkg-config
               pkgs.python3
               pkgs.gcc
@@ -140,7 +140,7 @@
             shellHook = ''
               export LD_LIBRARY_PATH="${
                 lib.makeLibraryPath [
-                  pkgs.systemd
+                  pkgs.systemdLibs
                   pkgs.hidapi
                 ]
               }:$LD_LIBRARY_PATH"
@@ -157,6 +157,7 @@
             APPIMAGE_TOOLS_PATH = "${appImageTools}";
             # for electron-vite, so `pnpm gui` works
             ELECTRON_EXEC_PATH = "${pkgs.electron}/bin/electron";
+
             ANDROID_HOME = "${androidComposition.androidsdk}/libexec/android-sdk";
             GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${ANDROID_HOME}/build-tools/${buildToolsVersion}/aapt2";
           };

@@ -44,7 +44,7 @@ be at `server/desktop/build/libs/slimevr.jar` (you can ignore `server.jar`).
 - To launch the GUI in dev mode, run `pnpm gui`.
 - If you get an "Electron uninstall" error, run `node .\gui\electron\node_modules\electron\install.js`.
 - Finally, to compile for production, run `pnpm package:build` under `gui/electron`.
-The result will be in `gui/dist/artifacts/`. Content will change depending on the platform.
+The result will be in `gui/electron/dist/artifacts/`. Content will change depending on the platform.
 
 ## Code style
 
@@ -111,7 +111,7 @@ When touching SolarXR:
 - After editing files, you should run `cd solarxr-protocol`, then either run
 `./generate-flatbuffer.ps1` (Windows) or `./generate-flatbuffer.sh` (Linux/OSX)
 - Make sure to commit your changes inside the submodule.
-- To make sure the gui use the latest generated code, run `pnpm i`.
+- To make sure the gui use the latest generated code, run `pnpm i && pnpm prepare`.
 
 ## Code Licensing
 SlimeVR uses dual MIT and Apache-2.0 license. Be sure that any code that you reference,
