@@ -16,9 +16,14 @@ import dev.slimevr.skeleton.inputprocessors.FallbackInputProcessor
 import dev.slimevr.skeleton.inputprocessors.FilteringInputProcessor
 import dev.slimevr.skeleton.inputprocessors.FingersInputProcessor
 import dev.slimevr.skeleton.inputprocessors.HeadPositionFallbackInputProcessor
+import dev.slimevr.skeleton.inputprocessors.BustInputProcessor
+import dev.slimevr.skeleton.inputprocessors.HairChainInputProcessor
+import dev.slimevr.skeleton.inputprocessors.PosteriorDirectLinkInputProcessor
+import dev.slimevr.skeleton.inputprocessors.PosteriorInputProcessor
 import dev.slimevr.skeleton.inputprocessors.NeckInputProcessor
 import dev.slimevr.skeleton.inputprocessors.PacketDropSimulatorInputProcessor
 import dev.slimevr.skeleton.inputprocessors.SpineInputProcessor
+import dev.slimevr.skeleton.inputprocessors.TailChainInputProcessor
 import dev.slimevr.skeleton.inputprocessors.ToesInputProcessor
 import dev.slimevr.skeleton.targetprocessors.FloorClipTargetProcessor
 import dev.slimevr.skeleton.targetprocessors.PositionalTargetProcessor
@@ -104,8 +109,8 @@ data class SkeletonState(
 	val floorLevel: Float,
 	val paused: Boolean,
 	val pausedProcessedBoneInputs: InputSkeleton?,
-	val processorResets: List<ResetType> = emptyList(),
 	val legTweaksTmpOverride: LegTweaksTmpOverride = LegTweaksTmpOverride(),
+	val processorResets: List<ResetType> = emptyList(),
 )
 
 val DEFAULT_BONE_INPUT = BoneInput(
@@ -135,6 +140,7 @@ val DEFAULT_SKELETON_STATE = run {
 		floorLevel = 0f,
 		paused = false,
 		pausedProcessedBoneInputs = null,
+		processorResets = emptyList(),
 	)
 }
 
@@ -280,6 +286,11 @@ class Skeleton(
 						ArmsInputProcessor(),
 						FingersInputProcessor(),
 						ToesInputProcessor(),
+						BustInputProcessor(),
+						PosteriorInputProcessor(),
+						PosteriorDirectLinkInputProcessor(),
+						TailChainInputProcessor(),
+						HairChainInputProcessor(),
 						ConstraintInputProcessor(settings),
 					),
 					// Run on the result of FK and persist

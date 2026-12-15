@@ -71,7 +71,7 @@ export function SingleTrackerBodyAssignmentMenu({
 
   const { view, dotSize } = PICKER_TABS[picker.tab];
   const sideControl =
-    view.kind === 'extremity' ? (
+    view.kind === 'hair' ? null : view.kind === 'extremity' ? (
       <ExtremitySideToggle
         compact
         descriptor={view.descriptor}
@@ -197,6 +197,15 @@ export function SingleTrackerBodyAssignmentMenu({
                         dotSize={dotSize.tap}
                         compact={isMobile}
                         fitContent={isMobile}
+                        fillHeight
+                        activeParts={activeParts}
+                        dotClass={dotClass}
+                        onRoleSelected={picker.selectPart}
+                      />
+                    ) : view.kind === 'hair' ? (
+                      <BodyPartAssignment
+                        view={{ kind: 'hair' }}
+                        dotSize={dotSize.tap}
                         fillHeight
                         activeParts={activeParts}
                         dotClass={dotClass}

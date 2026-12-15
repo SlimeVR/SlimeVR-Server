@@ -83,16 +83,17 @@ export function PickerPanel({
   const { view, dotSize } = PICKER_TABS[tab];
   const extremity = view.kind === 'extremity' ? view.descriptor : null;
 
-  const legend = extremity ? (
-    <ExtremitySideToggle
-      compact={compact}
-      descriptor={extremity}
-      side={side}
-      onChange={setSide}
-    />
-  ) : (
-    <MirrorLegend compact={compact} />
-  );
+  const legend =
+    view.kind === 'hair' ? null : extremity ? (
+      <ExtremitySideToggle
+        compact={compact}
+        descriptor={extremity}
+        side={side}
+        onChange={setSide}
+      />
+    ) : (
+      <MirrorLegend compact={compact} />
+    );
   const tabs = <PickerTabs compact={compact} />;
 
   return (
@@ -112,7 +113,7 @@ export function PickerPanel({
           </div>
           <div className="flex grow items-center justify-between gap-2">
             {legend}
-            {legendAction}
+            {view.kind !== 'hair' && legendAction}
           </div>
         </div>
       )}
@@ -136,6 +137,17 @@ export function PickerPanel({
               renderGroup={renderGroup}
               dotClass={dotClass}
               dotProps={dotProps}
+              activeParts={activeParts}
+            />
+          ) : view.kind === 'hair' ? (
+            <BodyPartAssignment
+              view={{ kind: 'hair' }}
+              dotSize={dotSize[dots]}
+              fillHeight
+              highlightedRoles={requiredRoles}
+              rolesWithErrors={rolesWithErrors}
+              onRoleSelected={selectPart}
+              renderCard={renderCard}
               activeParts={activeParts}
             />
           ) : (
