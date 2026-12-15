@@ -24,6 +24,10 @@ import solarxr_protocol.rpc.RoutingOutputState
 internal fun buildDriverSettingsResponse(config: DriverConfig) = DriverSettingsResponse(
 	enabled = config.enabled,
 	sendVelocity = config.sendVelocity,
+	controllerTrackingFallback = config.controllerTrackingFallback,
+	controllerTrackingFallbackPoseDeadzone = config.controllerTrackingFallbackPoseDeadzone,
+	controllerTrackingFallbackInterpolation = config.controllerTrackingFallbackInterpolation,
+	controllerTrackingFallbackInterpolationRange = config.controllerTrackingFallbackInterpolationRange,
 )
 
 class DriverSettingsBehaviour(
@@ -50,6 +54,10 @@ class DriverSettingsBehaviour(
 						driverConfig = driverConfig.copy(
 							enabled = req.enabled,
 							sendVelocity = req.sendVelocity,
+							controllerTrackingFallback = req.controllerTrackingFallback,
+							controllerTrackingFallbackPoseDeadzone = req.controllerTrackingFallbackPoseDeadzone,
+							controllerTrackingFallbackInterpolation = req.controllerTrackingFallbackInterpolation,
+							controllerTrackingFallbackInterpolationRange = req.controllerTrackingFallbackInterpolationRange,
 						),
 					)
 				},

@@ -569,6 +569,7 @@ settings-driver = SteamVR / Monado
 settings-driver-description = Settings for the SlimeVR driver, used by SteamVR and Monado alike.
 settings-driver-output_group = Output
 settings-driver-data_group = Data sent
+settings-driver-features_group = Features
 settings-driver-enable = Enable
 settings-driver-enable-description = Send your trackers to and receive trackers from SteamVR or Monado through the SlimeVR driver. If this is off, they won't be able to connect to SlimeVR at all.
 settings-driver-status-title = Status
@@ -586,6 +587,14 @@ settings-driver-bones-description = Which bones this output sends is configured 
 settings-driver-bones-link = Open Bone Routing
 settings-driver-velocity = Send velocity
 settings-driver-velocity-description = Send linear and angular velocity data to the driver. Allows SteamVR/Monado tracker pose prediction and compatibility with applications that expect this data.
+settings-driver-controller_tracking_fallback = Controller tracking fallback
+settings-driver-controller_tracking_fallback-description = Takes over your controllers' tracking when they lose tracking. Requires trackers mounted on your arms and hands.
+settings-driver-controller_tracking_fallback-pose_deadzone = Pose deadzone
+settings-driver-controller_tracking_fallback-pose_deadzone-description = How far the controller and hand tracker positions need to diverge before the hand tracker takes over controller tracking.
+settings-driver-controller_tracking_fallback-interpolation = Interpolate on override begin
+settings-driver-controller_tracking_fallback-interpolation-description = Smoothly transition from the controller's last good pose toward your hand tracker's pose when it starts taking over.
+settings-driver-controller_tracking_fallback-interpolation_range = Maximum interpolation range
+settings-driver-controller_tracking_fallback-interpolation_range-description = The maximum allowed range (difference between controller and hand tracker position) interpolation should be performed within; as the difference between the two gets closer to the maximum range, the takeover pose will be closer to the pose from your hand tracker.
 
 ## Tracker mechanics
 settings-general-mounting_method = Mounting calibration method
