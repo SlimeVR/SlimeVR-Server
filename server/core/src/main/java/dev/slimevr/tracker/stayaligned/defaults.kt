@@ -51,6 +51,7 @@ object StayAlignedDefaults {
 		// ADC_RESISTANCE is a flex sensor so it has no yaw drift
 		set(ImuType.ADC_RESISTANCE, YAW_CORRECTION_IMU_DISABLED)
 		set(ImuType.ICM55686, YAW_CORRECTION_IMU_GOOD)
+		set(ImuType.ISM330BX, YAW_CORRECTION_IMU_GOOD)
 	}
 
 	// Assume any new IMUs are at least OK, or else we wouldn't be writing firmware to
