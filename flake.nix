@@ -112,7 +112,7 @@
               pkgs.jdk25
 
               # for build
-              pkgs.electron
+              pkgs.electron_45
               pkgs.rpm
               pkgs.fpm
               pkgs.p7zip
