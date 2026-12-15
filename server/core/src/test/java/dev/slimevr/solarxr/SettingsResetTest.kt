@@ -10,6 +10,7 @@ import dev.slimevr.config.AppConfig
 import dev.slimevr.config.DevicesConfigActions
 import dev.slimevr.config.GlobalConfigActions
 import dev.slimevr.config.UserConfigActions
+import dev.slimevr.config.UserConfigData
 import dev.slimevr.config.changeConsent
 import dev.slimevr.context.Context
 import dev.slimevr.device.Device
@@ -57,6 +58,7 @@ private fun buildBridge(scope: CoroutineScope, config: AppConfig, server: VRServ
 class SettingsResetTest {
 	@Test
 	fun `reset asks for error reporting consent again and resets the user profile`() = runTest {
+		val defaultHeight = UserConfigData().userHeight
 		val config = buildTestAppConfig(backgroundScope)
 		val userId = config.globalConfig.context.state.value.errorReporting.userId
 		config.globalConfig.context.dispatch(
@@ -76,7 +78,7 @@ class SettingsResetTest {
 		val errorReporting = config.globalConfig.context.state.value.errorReporting
 		assertEquals(ErrorReportingConsent.UNDECIDED, errorReporting.consent)
 		assertEquals(userId, errorReporting.userId)
-		assertEquals(1.6f, config.userConfig.context.state.value.data.userHeight)
+		assertEquals(defaultHeight, config.userConfig.context.state.value.data.userHeight)
 	}
 
 	@Test
