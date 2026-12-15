@@ -8,7 +8,7 @@ This document describes essential knowledge required to contribute to the SlimeV
 
 - [Git](https://git-scm.com/downloads)
 - [Java v25](https://adoptium.net/temurin/releases/)
-- [Node.js v24+](https://nodejs.org) (We recommend the use of `fnm` instead of installing Node.js directly)
+- [Node.js v24+](https://nodejs.org) (We recommend the use of [fnm](https://github.com/schniz/fnm) instead of installing Node.js directly)
 - [pnpm](https://pnpm.io/installation)
 
 ## Cloning the code
