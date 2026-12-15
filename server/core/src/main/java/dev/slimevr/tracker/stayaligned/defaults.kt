@@ -46,6 +46,7 @@ object StayAlignedDefaults {
 		set(ImuType.LSM6DSV, YAW_CORRECTION_IMU_GOOD)
 		set(ImuType.LSM6DSO, YAW_CORRECTION_IMU_OK)
 		set(ImuType.LSM6DSR, YAW_CORRECTION_IMU_GOOD)
+		set(ImuType.ISM330BX, YAW_CORRECTION_IMU_GOOD)
 		set(ImuType.ICM45686, YAW_CORRECTION_IMU_GOOD)
 		set(ImuType.ICM45605, YAW_CORRECTION_IMU_GOOD)
 		// ADC_RESISTANCE is a flex sensor so it has no yaw drift
