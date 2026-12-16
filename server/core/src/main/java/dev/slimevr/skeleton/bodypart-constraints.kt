@@ -55,7 +55,7 @@ val BODY_PART_CONSTRAINT_MAP: BodyPartMap<Constraint> = BodyPartMap(
 		BodyPart.LEFT_LOWER_ARM to LooseHingeConstraint(
 			-160f * FastMath.DEG_TO_RAD,
 			0f * FastMath.DEG_TO_RAD,
-			55f * FastMath.DEG_TO_RAD,
+			90f * FastMath.DEG_TO_RAD,
 			Vector3.NEG_Z,
 		),
 		BodyPart.LEFT_HAND to TwistSwingConstraint(
@@ -76,7 +76,7 @@ val BODY_PART_CONSTRAINT_MAP: BodyPartMap<Constraint> = BodyPartMap(
 		BodyPart.RIGHT_LOWER_ARM to LooseHingeConstraint(
 			-160f * FastMath.DEG_TO_RAD,
 			0f * FastMath.DEG_TO_RAD,
-			55f * FastMath.DEG_TO_RAD,
+			90f * FastMath.DEG_TO_RAD,
 			Vector3.POS_Z,
 		),
 		BodyPart.RIGHT_HAND to TwistSwingConstraint(
@@ -224,10 +224,10 @@ val BODY_PART_PREFERRED_ROTATION = BodyPartMap(
 		BodyPart.LEFT_LOWER_LEG to Quaternion.rotationAroundXAxis(-20f * FastMath.DEG_TO_RAD),
 		BodyPart.RIGHT_LOWER_LEG to Quaternion.rotationAroundXAxis(-20f * FastMath.DEG_TO_RAD),
 
-// 		BodyPart.UPPER_CHEST to Quaternion.rotationAroundXAxis(-10f * FastMath.DEG_TO_RAD),
-// 		BodyPart.LOWER_CHEST to Quaternion.rotationAroundXAxis(-5f * FastMath.DEG_TO_RAD),
-// 		BodyPart.UPPER_WAIST to Quaternion.rotationAroundXAxis(7.5f * FastMath.DEG_TO_RAD),
-// 		BodyPart.LOWER_WAIST to Quaternion.rotationAroundXAxis(7.5f * FastMath.DEG_TO_RAD),
+// 		BodyPart.UPPER_CHEST to Quaternion.rotationAroundXAxis(-5f * FastMath.DEG_TO_RAD),
+// 		BodyPart.LOWER_CHEST to Quaternion.rotationAroundXAxis(-2.5f * FastMath.DEG_TO_RAD),
+// 		BodyPart.UPPER_WAIST to Quaternion.rotationAroundXAxis(2.5f * FastMath.DEG_TO_RAD),
+// 		BodyPart.LOWER_WAIST to Quaternion.rotationAroundXAxis(5f * FastMath.DEG_TO_RAD),
 	),
 )
 

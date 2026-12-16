@@ -29,10 +29,6 @@ val POSITIONAL_IK_TARGETS = arrayOf(
 // TODO Use active rotations as IK constraints instead and fill in the blanks
 private val requiredInactive = BodyPartMap(
 	mapOf(
-		BodyPart.LEFT_LOWER_LEG to arrayOf(BodyPart.LEFT_UPPER_LEG),
-		BodyPart.RIGHT_LOWER_LEG to arrayOf(BodyPart.RIGHT_UPPER_LEG),
-		BodyPart.LEFT_FOOT to arrayOf(BodyPart.LEFT_LOWER_LEG, BodyPart.LEFT_UPPER_LEG),
-		BodyPart.RIGHT_FOOT to arrayOf(BodyPart.RIGHT_LOWER_LEG, BodyPart.RIGHT_UPPER_LEG),
 		BodyPart.LEFT_HAND to arrayOf(BodyPart.LEFT_SHOULDER, BodyPart.LEFT_UPPER_ARM, BodyPart.LEFT_LOWER_ARM),
 		BodyPart.RIGHT_HAND to arrayOf(BodyPart.RIGHT_SHOULDER, BodyPart.RIGHT_UPPER_ARM, BodyPart.RIGHT_LOWER_ARM),
 	),
