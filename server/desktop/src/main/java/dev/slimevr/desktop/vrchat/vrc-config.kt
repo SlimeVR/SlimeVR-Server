@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.emptyFlow
 import solarxr_protocol.rpc.VRCAvatarMeasurementType
 import solarxr_protocol.rpc.VRCConfigValues
+import solarxr_protocol.rpc.VRCSpineMode
 import solarxr_protocol.rpc.VRCTrackerModel
 
 internal const val VRC_REG_PATH = "Software\\VRChat\\VRChat"
@@ -48,6 +49,12 @@ internal suspend fun buildVRCConfigValues(
 		2 -> VRCTrackerModel.BOX
 		3 -> VRCTrackerModel.AXIS
 		else -> VRCTrackerModel.UNKNOWN
+	},
+	spineMode = when (intValue("VRC_IK_FBT_SPINE_MODE")) {
+		0 -> VRCSpineMode.LOCK_HIP
+		1 -> VRCSpineMode.LOCK_HEAD
+		2 -> VRCSpineMode.LOCK_BOTH
+		else -> VRCSpineMode.UNKNOWN
 	},
 	calibrationVisuals = intValue("VRC_IK_CALIBRATION_VIS") == 1,
 	avatarMeasurementType = when (intValue("VRC_IK_AVATAR_MEASUREMENT_TYPE")) {

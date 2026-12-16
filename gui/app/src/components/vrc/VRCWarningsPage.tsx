@@ -5,11 +5,12 @@ import { CheckIcon } from '@/components/commons/icon/CheckIcon';
 import { WarningIcon } from '@/components/commons/icon/WarningIcon';
 import {
   avatarMeasurementTypeTranslationMap,
+  spineModeTranslationMap,
   trackerModelTranslationMap,
   useVRCConfig,
   VRCConfigStateSupported,
 } from '@/hooks/vrc-config';
-import { Localized } from '@fluent/react';
+import { Localized, useLocalization } from '@fluent/react';
 import classNames from 'classnames';
 import { useLocaleConfig } from '@/i18n/config';
 import { A } from '@/components/commons/A';
@@ -116,6 +117,7 @@ export const vrcWarningsSettingsPage = defineSettingsPage({
 });
 
 export function VRCWarningsPage() {
+  const { l10n } = useLocalization();
   const { state, toggleMutedSettings } = useVRCConfig();
   const { currentLocales } = useLocaleConfig();
 
@@ -214,6 +216,18 @@ export function VRCWarningsPage() {
             <Typography variant="section-title" />
             <Typography id="vrc_config-page-wrist_menu-desc" />
             <Table>
+              <SettingRow
+                {...settingRowProps('spineModeOk')}
+                name="vrc_config-spine_mode"
+                recommendedValue={state.recommended.spineMode
+                  .map((mode) => l10n.getString(spineModeTranslationMap[mode]))
+                  .join(', ')}
+                value={
+                  <Localized
+                    id={spineModeTranslationMap[state.state.spineMode]}
+                  />
+                }
+              />
               <SettingRow
                 {...settingRowProps('avatarMeasurementTypeOk')}
                 name="vrc_config-avatar_measurement_type"
