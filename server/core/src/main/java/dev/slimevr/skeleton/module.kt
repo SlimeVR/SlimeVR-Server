@@ -1,5 +1,6 @@
 package dev.slimevr.skeleton
 
+import com.jme3.math.FastMath
 import dev.slimevr.Phase1ContextProvider
 import dev.slimevr.config.Settings
 import dev.slimevr.context.Behaviour
@@ -17,7 +18,6 @@ import dev.slimevr.skeleton.inputprocessors.FilteringInputProcessor
 import dev.slimevr.skeleton.inputprocessors.FingersInputProcessor
 import dev.slimevr.skeleton.inputprocessors.HeadPositionFallbackInputProcessor
 import dev.slimevr.skeleton.inputprocessors.NeckInputProcessor
-import dev.slimevr.skeleton.inputprocessors.PacketDropSimulatorInputProcessor
 import dev.slimevr.skeleton.inputprocessors.SpineInputProcessor
 import dev.slimevr.skeleton.inputprocessors.ToesInputProcessor
 import dev.slimevr.skeleton.targetprocessors.FloorClipTargetProcessor
@@ -219,8 +219,28 @@ class Skeleton(
 	val context: SkeletonContext,
 	val computed: MutableSharedFlow<ComputedSkeleton>,
 	val settings: Settings,
+	val hz: Int,
 ) {
+	/** Returns the last computed skeleton value */
 	val currentComputed: ComputedSkeleton get() = computed.replayCache.first()
+
+	/** Returns the skeleton standing up in T-Pose with current proportions */
+	val tPose: ComputedSkeleton get() = run {
+		val computedBones: ComputedSkeleton = bodyPartMap()
+		val tPoseInputs = DEFAULT_SKELETON_STATE.boneInputs.mutateCopy {
+			// Head at height, standing up
+			it[BodyPart.HEAD] = it[BodyPart.HEAD]?.copy(position = Vector3(0f, DEFAULT_SKELETON_STATE.skeletonHeight, 0f))
+			// Arms in T-Pose
+			for ((_, part) in iterateBodyPartHierarchy(BodyPart.LEFT_UPPER_ARM, false)) {
+				it[part] = it[part]?.copy(rotation = Quaternion.rotationAroundZAxis(-FastMath.HALF_PI))
+			}
+			for ((_, part) in iterateBodyPartHierarchy(BodyPart.RIGHT_UPPER_ARM, false)) {
+				it[part] = it[part]?.copy(rotation = Quaternion.rotationAroundZAxis(FastMath.HALF_PI))
+			}
+		}
+		buildBones(computedBones, tPoseInputs)
+		computedBones
+	}
 
 	val effectiveFloorClip: Boolean
 		get() = context.state.value.legTweaksTmpOverride.floorClip
@@ -238,7 +258,7 @@ class Skeleton(
 	fun startObserving() = context.observeAll(this)
 
 	companion object {
-		const val DEFAULT_HZ = 500
+		private const val DEFAULT_HZ = 500
 
 		fun create(scope: CoroutineScope, ctx: Phase1ContextProvider, waiter: PreciseWaiter, hz: Int = DEFAULT_HZ): Skeleton {
 			val settings = ctx.config.settings
@@ -258,7 +278,7 @@ class Skeleton(
 			buildBones(initialBones, context.state.value.boneInputs)
 			computed.tryEmit(initialBones)
 
-			val skeleton = Skeleton(context, computed, settings)
+			val skeleton = Skeleton(context, computed, settings, hz)
 
 			val behaviours = listOf(
 				ProportionsBehaviour(ctx.config.userConfig),

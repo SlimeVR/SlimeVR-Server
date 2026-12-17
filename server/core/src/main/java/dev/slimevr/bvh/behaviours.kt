@@ -22,6 +22,10 @@ private suspend fun resolveBvhPath(storage: ConfigStorage, path: String): String
 	}
 }
 
+// Skeleton.DEFAULT_HZ should be a multiple of this to have the most accuracy,
+// but this doesn't guarantee the recording will be this exact framerate
+// (actually a bit lower, and then we mark the average frame time)
+private const val RECORDING_HZ = 125
 class BVHRecordingBehaviour(
 	private val skeleton: Skeleton,
 	private val storage: ConfigStorage,
@@ -40,9 +44,10 @@ class BVHRecordingBehaviour(
 					}
 					try {
 						AppLogger.bvh.info("Opening BVH recording at ${storage.displayPath(resolvedPath)}")
-						stream = BvhStream(storage.openTextFile(resolvedPath)).also {
-							it.writeHeader(skeleton.currentComputed)
-							// TODO: we could write the initial T-Pose or whatever here
+						stream = BvhStream(storage.openTextFile(resolvedPath)).also { stream ->
+							val tPose = skeleton.tPose
+							stream.writeHeader(tPose)
+							stream.writeFrame(tPose)
 						}
 					} catch (e: Exception) {
 						AppLogger.bvh.error(e, "Failed to start BVH recording")
@@ -60,9 +65,19 @@ class BVHRecordingBehaviour(
 				}
 			}.launchIn(receiver.context.scope)
 
+		// Skeleton is at 500hz, but we want to record at a lower hz.
+		val hzDivider = skeleton.hz / RECORDING_HZ
+		var index = hzDivider
 		skeleton.computed.onEach { computedSkeleton ->
 			try {
-				stream?.writeFrame(computedSkeleton)
+				stream?.let {
+					if (index >= hzDivider) {
+						it.writeFrame(computedSkeleton)
+						index = 0
+					} else {
+						index++
+					}
+				}
 			} catch (e: Exception) {
 				AppLogger.bvh.error(e, "Failed to write BVH frame")
 				receiver.context.dispatch(BVHActions.StopRecording)

@@ -4,7 +4,8 @@ import com.jme3.math.FastMath
 import dev.slimevr.config.TextFileHandle
 import dev.slimevr.skeleton.BODY_PART_HIERARCHY_MAP
 import dev.slimevr.skeleton.ComputedSkeleton
-import dev.slimevr.util.millisecondsInSecond
+import dev.slimevr.util.inFloatingSeconds
+import dev.slimevr.util.timeSource
 import io.github.axisangles.ktmath.EulerOrder
 import io.github.axisangles.ktmath.Quaternion
 import io.github.axisangles.ktmath.Vector3
@@ -23,7 +24,7 @@ class BvhStream(
 	private var frameCount = 0L
 	private var frameCountOffset = 0L
 	private var frameTimeOffset = 0L
-	private var lastFrameTime = System.currentTimeMillis()
+	private var lastFrameTime = timeSource.markNow()
 	private val frameIntervals = mutableListOf<Float>()
 	private var closed = false
 
@@ -42,7 +43,7 @@ class BvhStream(
 			file.flush()
 			frameTimeOffset = file.position()
 			file.write(getBufferedFrameInterval(0.01f) + "\n")
-			lastFrameTime = System.currentTimeMillis()
+			lastFrameTime = timeSource.markNow()
 		}
 	}
 
@@ -50,12 +51,11 @@ class BvhStream(
 		mutex.withLock {
 			if (closed) return
 
-			val now = System.currentTimeMillis()
 			if (frameCount > 0) {
-				val interval = (now - lastFrameTime) / millisecondsInSecond
+				val interval = lastFrameTime.elapsedNow().inFloatingSeconds
 				frameIntervals.add(interval)
 			}
-			lastFrameTime = now
+			lastFrameTime = timeSource.markNow()
 
 			val head = bones[BodyPart.HEAD]
 			val pos = head?.headPosition ?: Vector3.ZERO
