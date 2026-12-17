@@ -19,10 +19,10 @@ class HIDSleepV3Behaviour : HIDReceiverBehaviour {
 
 		receiver.packetEvents.on<HIDTimeout> { packet ->
 			timers.onPacket(packet.hidId)
-			if (packet.secondsUntilTimeout == HID_TIME_UNKNOWN) {
+			if (packet.msUntilTimeout == HID_TIME_UNKNOWN) {
 				timers.clearSleepDeadline(packet.hidId)
 			} else {
-				timers.setSleepDeadline(packet.hidId, packet.secondsUntilTimeout * 1000)
+				timers.setSleepDeadline(packet.hidId, packet.msUntilTimeout)
 			}
 		}.launchIn(receiver.context.scope)
 

@@ -20,6 +20,13 @@ const val HID_TIME_UNKNOWN: Long = 0xFFFFFFFFL
  * that are listed here just so the walker can step over them.
  */
 enum class HIDPacketIdV3(val id: Int, val length: Int, val decode: ((ByteArray, Int) -> HIDPacket?)?) {
+	LEGACY_ROTATION(1, 16, { d, i -> HIDRotationLegacy.decode(d, i) }),
+	LEGACY_ROTATION_BATTERY(2, 16, { d, i -> HIDRotationBatteryLegacy.decode(d, i) }),
+	LEGACY_STATUS(3, 16, { d, i -> HIDStatusLegacy.decode(d, i) }),
+	LEGACY_ROTATION_MAG(4, 16, { d, i -> HIDRotationMagLegacy.decode(d, i) }),
+	LEGACY_RUNTIME(5, 16, { d, i -> HIDRuntimeLegacy.decode(d, i) }),
+	LEGACY_DATA(6, 16, { d, i -> HIDDataLegacy.decode(d, i) }),
+	LEGACY_ROTATION_BUTTON(7, 16, { d, i -> HIDRotationButtonLegacy.decode(d, i) }),
 	RSSI(8, 4, { d, i -> HIDRssi.decode(d, i) }),
 	ROTATION(9, 11, { d, i -> HIDRotationV3.decode(d, i, sensor = false) }),
 	ACCELERATION(10, 9, { d, i -> HIDAccelerationV3.decode(d, i, sensor = false) }),
@@ -27,11 +34,11 @@ enum class HIDPacketIdV3(val id: Int, val length: Int, val decode: ((ByteArray, 
 	ROTATION_SENSOR(12, 12, { d, i -> HIDRotationV3.decode(d, i, sensor = true) }),
 	ACCELERATION_SENSOR(13, 10, { d, i -> HIDAccelerationV3.decode(d, i, sensor = true) }),
 	MAGNETOMETER_SENSOR(14, 10, { d, i -> HIDMagnetometerV3.decode(d, i, sensor = true) }),
-	DEVICE_INFO(15, 21, { d, i -> HIDDeviceInfoV3.decode(d, i) }),
+	DEVICE_INFO(15, 22, { d, i -> HIDDeviceInfoV3.decode(d, i) }),
 	CUSTOM_BOARD_ID(16, 16, { d, i -> HIDCustomBoardId.decode(d, i) }),
-	SENSOR_INFO(17, 9, { d, i -> HIDSensorInfo.decode(d, i) }),
-	DEVICE_STATE(18, 12, { d, i -> HIDDeviceStateV3.decode(d, i) }),
-	TIMEOUT(19, 8, { d, i -> HIDTimeout.decode(d, i) }),
+	SENSOR_INFO(17, 11, { d, i -> HIDSensorInfo.decode(d, i) }),
+	DEVICE_STATE(18, 16, { d, i -> HIDDeviceStateV3.decode(d, i) }),
+	TIMEOUT(19, 12, { d, i -> HIDTimeout.decode(d, i) }),
 	BUTTON(20, 5, { d, i -> HIDButton.decode(d, i) }),
 	CONFIG_TRACKER(21, 13, null), // TBD
 	SERVER_HELLO(204, 5, null),
@@ -169,6 +176,7 @@ data class HIDDeviceInfoV3(
 	val deviceType: Int,
 	val firmwareVersion: String,
 	val firmwareDate: String,
+	val sensorsNumber: Int
 ) : HIDTrackerPacket,
 	HIDSeqPacket {
 	companion object {
@@ -183,6 +191,7 @@ data class HIDDeviceInfoV3(
 			deviceType = readU8(data, i + 15),
 			firmwareDate = formatFwDate(readU8(data, i + 17) shl 8 or readU8(data, i + 16)),
 			firmwareVersion = "%d.%d.%d".format(readU8(data, i + 18), readU8(data, i + 19), readU8(data, i + 20)),
+			sensorsNumber =  readU8(data, i + 21)
 		)
 	}
 }
@@ -203,6 +212,7 @@ data class HIDSensorInfo(
 	val magStatus: MagnetometerStatus,
 	val sensorState: Int,
 	val defaultBodyPosition: Int,
+	val targetTps: Int,
 ) : HIDTrackerPacket,
 	HIDSeqPacket {
 	companion object {
@@ -214,6 +224,7 @@ data class HIDSensorInfo(
 			magStatus = MagnetometerStatus.fromValue(readU8(data, i + 5).toUByte()) ?: MagnetometerStatus.NOT_SUPPORTED,
 			sensorState = readU8(data, i + 6),
 			defaultBodyPosition = readU8(data, i + 7),
+			targetTps = readLE16Unsigned(data, i + 8),
 		)
 	}
 }
@@ -240,7 +251,7 @@ data class HIDDeviceStateV3(
 			deviceTemp = decodeTemp(data, i + 5),
 			sensorTemp = decodeTemp(data, i + 6),
 			stateRaw = readU8(data, i + 7),
-			runtimeSeconds = readLE32Unsigned(data, i + 8).toLong(),
+			runtimeSeconds = readLE64Unsigned(data, i + 8),
 		)
 	}
 }
@@ -250,7 +261,7 @@ data class HIDTimeout(
 	override val hidId: Int,
 	val reason: Int,
 	/** Seconds until timeout, or [HID_TIME_UNKNOWN]. 0 = timeout activated now. */
-	val secondsUntilTimeout: Long,
+	val msUntilTimeout: Long,
 ) : HIDTrackerPacket,
 	HIDSeqPacket {
 	companion object {
@@ -258,7 +269,7 @@ data class HIDTimeout(
 			seq = readU8(data, i),
 			hidId = readU8(data, i + 2),
 			reason = readU8(data, i + 3),
-			secondsUntilTimeout = readLE32Unsigned(data, i + 4).toLong(),
+			msUntilTimeout = readLE64Unsigned(data, i + 4),
 		)
 	}
 }

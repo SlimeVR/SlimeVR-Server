@@ -33,6 +33,8 @@ fun readI8(data: ByteArray, offset: Int): Int = data[offset].toInt()
 
 fun readLE16Signed(data: ByteArray, offset: Int): Int = data[offset + 1].toInt() shl 8 or data[offset].toUByte().toInt()
 
+fun readLE16Unsigned(data: ByteArray, offset: Int): Int = ((data[offset].toUInt() and 0xFFu) or ((data[offset + 1].toUInt() and 0xFFu) shl 8)).toInt()
+
 fun readLE32Unsigned(data: ByteArray, offset: Int): UInt = (data[offset].toUInt() and 0xFFu) or
 	((data[offset + 1].toUInt() and 0xFFu) shl 8) or
 	((data[offset + 2].toUInt() and 0xFFu) shl 16) or

@@ -14,8 +14,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import solarxr_protocol.data_feed.dongle_data.DongleStatus
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 val HID_POLL_INTERVAL = 3.seconds
@@ -126,6 +128,7 @@ private suspend fun readDevice(connection: HidConnection, receiver: HIDReceiver,
 		// 205 Dongle Info means v3, anything else means the dongle never answered and is legacy v2.
 		sendHidCommand(connection, encodeServerHello())
 		var protocol: Int? = null
+		val helloTime = System.currentTimeMillis();
 
 		while (currentCoroutineContext().isActive) {
 			val read = try {
@@ -146,16 +149,24 @@ private suspend fun readDevice(connection: HidConnection, receiver: HIDReceiver,
 				read > 0 -> {
 					emptyReads = 0
 					if (protocol == null) {
-						protocol = if (buffer[1].toUByte().toInt() == HIDPacketIdV3.DONGLE_INFO.id) HID_PROTOCOL_V3 else HID_PROTOCOL_LEGACY
-						receiver.observeProtocol(protocol)
-						if (protocol == HID_PROTOCOL_V3) sendHidCommand(connection, encodeSendTrackersList())
-					}
-					val packets = if (protocol == HID_PROTOCOL_V3) {
-						parseHIDBundleV3(buffer, read)
+						val newProtocol = if (buffer[1].toUByte().toInt() == HIDPacketIdV3.DONGLE_INFO.id) {
+							buffer[12].toUByte().toInt()
+						} else if(helloTime + 200 < System.currentTimeMillis()) {
+							HID_PROTOCOL_LEGACY
+						} else
+							null
+						if(newProtocol != null) {
+							protocol = newProtocol;
+							receiver.observeProtocol(protocol)
+						}
 					} else {
-						parseLegacyHIDPackets(buffer, read)
+						val packets = if (protocol >= HID_PROTOCOL_V3) {
+							parseHIDBundleV3(buffer, read)
+						} else {
+							parseLegacyHIDPackets(buffer, read)
+						}
+						packets.forEach { receiver.packetEvents.emit(it) }
 					}
-					packets.forEach { receiver.packetEvents.emit(it) }
 				}
 
 				// A timeout with no data: the read already blocked, so just go again, unless the
