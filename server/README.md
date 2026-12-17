@@ -145,9 +145,9 @@ Behaviours live in a `behaviours.kt` file in the same package as the module, sep
 
 ```
 tracker/
-├── module.kt       ← Tracker class, TrackerState, TrackerActions, typealiases
-├── behaviours.kt   ← TrackerBasicBehaviour, TrackerTPSBehaviour, ...
-└── config.kt       ← TrackerConfigBehaviour (its own file - distinct concern)
+|-> module.kt       ← Tracker class, TrackerState, TrackerActions, typealiases
+|-> behaviours.kt   ← TrackerBasicBehaviour, TrackerTPSBehaviour, ...
+|-> config.kt       ← TrackerConfigBehaviour (its own file - distinct concern)
 ```
 
 `module.kt` is the standard name for the file containing the module class, state, actions, and typealiases. `behaviours.kt` holds the implementations. For modules with many distinct feature areas, split behaviours by feature instead of one file - `solarxr/` uses this: `datafeed.kt`, `firmware.kt`, `provisioning.kt`, etc. each live alongside `module.kt`.
@@ -198,11 +198,11 @@ val bridge = SolarXRBridge.create(id = id, appContext = appContext, scope = scop
 
 ## Dependency Injection
 
-The server uses a typed context hierarchy for dependency injection. Contexts are interfaces - modules declare the minimum phase they need in `create()`, which gives compile-time guarantees that their dependencies exist.
+The server uses a typed context hierarchy for dependency injection. Modules declare the minimum phase they need in `create()`, which gives compile-time guarantees that their dependencies exist.
 
 ```
 Phase1ContextProvider
-└── AppContextProvider
+|-> AppContextProvider
 ```
 
 **`Phase1ContextProvider`** - the bootstrap phase. Available before `AppContext` is assembled:
@@ -253,10 +253,10 @@ The choice between a flexible `Update` action and a named action is about who el
 - **Named action** when other behaviours need to react to this specific event. `Handshake` in `UDPConnectionActions` signals to multiple behaviours that a connection is now established; each one matches it independently.
 
 ```kotlin
-// Nothing else needs to react - use Update
+// Nothing else needs to react. use Update.
 tracker.context.dispatch(TrackerActions.Update { copy(tps = newTps) })
 
-// Multiple behaviours react to this - use a named action
+// Multiple behaviours react to this. Use a named action.
 connection.context.dispatch(UDPConnectionActions.Handshake(deviceId = id))
 ```
 
@@ -370,13 +370,14 @@ A dedicated coroutine per connection drains the channel and calls `EventDispatch
 
 ## Config
 
-Config is not just file I/O - it is a live state machine. The server supports runtime profile switching, so config data lives in a `StateFlow` like everything else. Code that needs to react to config changes (e.g. tracker body part assignment saving to disk) subscribes to the settings state flow.
+Config is not just file I/O; it is a live state machine. The server supports runtime profile switching, so config data lives in a `StateFlow` like everything else. Code that needs to react to config changes (e.g. tracker body part assignment saving to disk) subscribes to the settings state flow.
 
 The config system has three layers:
 
-- **`AppConfig`** - global state: which user profile and settings profile are active
-- **`UserConfig`** - per-user data (body proportions, etc.)
-- **`Settings`** - per-profile settings (tracker assignments, port, VRC warnings); persists to disk
+- **`AppConfig`**: global state: which user profile and settings profile are active
+- **`UserConfig`**: per-user data (body proportions, etc.)
+- **`Settings`**: per-profile settings (tracker assignments, port, VRC warnings)
+- **`DevicesConfig`**: Individual tracker assignments and settings
 
 Each is a full module with its own `Context`, behaviours, and JSON autosave. Migrations live in the module's `parseAndMigrate` function - add a `version < N` branch there.
 
@@ -448,19 +449,25 @@ bridge.startObserving()
 
 ## What Goes Where
 
-| Location | Purpose |
-|---|---|
-| `server/core` | Protocol-agnostic business logic |
-| `server/desktop` | Platform entry point, IPC wiring, HID, serial flash |
-| `context/context.kt` | `Context` and `Behaviour` primitives - no domain logic here |
-| `udp/` | UDP wire protocol: connection state, packets, behaviours, server loop |
-| `hid/` | HID tracker receiver: registration, rotation, battery, status |
-| `solarxr/` | `SolarXRBridge` + per-feature behaviour files (one per RPC area) |
-| `config/` | 3-tier config: `AppConfig`, `UserConfig`, `Settings` |
-| `firmware/` | OTA and serial flash; independent of UDP tracker protocol |
-| `trackingchecklist/` | Checklist steps as behaviours observing server/tracker/VRC state |
-| `skeleton/` | Skeleton solving, proportions, bone geometry |
-| `vrchat/` | VRChat config monitoring and recommended-value computation |
+| Location                      | Purpose                                                               |
+|-------------------------------|-----------------------------------------------------------------------|
+| `server/core`                 | Protocol-agnostic business logic                                      |
+| `server/desktop`              | Platform entry point, IPC wiring, HID, serial flash                   |
+| `context/context.kt`          | `Context` and `Behaviour` primitives - no domain logic here           |
+| `udp/`                        | UDP wire protocol: connection state, packets, behaviours, server loop |
+| `hid/`                        | HID tracker receiver: registration, rotation, battery, status         |
+| `solarxr/`                    | `SolarXRBridge` + per-feature behaviour files                         |
+| `config/`                     | `Settings`, `UserConfig`, `DevicesConfig`, and profiles               |
+| `firmware/`                   | OTA and serial flash; independent of UDP tracker protocol             |
+| `trackingchecklist/`          | Checklist steps as behaviours observing server/tracker/VRC state      |
+| `resets/`                     | Calling and logging resets, handling reset restrictions               |
+| `skeleton/`                   | Skeleton solving (FK + IK), proportions                               |
+| `skeleton/computedprocessors` | Run on the computed FK, persisting, and/or IK                         |
+| `skeleton/fkprocessors`       | Run on the inputs with the result of FK and run FK                    |
+| `skeleton/inputprocessors`    | Run before FK on the inputs                                           |
+| `skeleton/targetprocessors`   | Create targets for IK                                                 |
+| `tracker/`                    | Tracker declaration, reset math, Stay Aligned math                    |
+| `vrchat/`                     | VRChat config monitoring and recommended-value computation            |
 
 ---
 
@@ -522,11 +529,11 @@ receiver.packetEvents.on<MyPacket> { event ->
 
 ## Style Conventions
 
-- **Prefer plain functions over classes.** A single-method interface should almost always be a function type (`() -> Unit`, `suspend (ByteArray) -> Unit`). When in doubt, write a function.
-- **Behaviours are always `class`, never `object`.** Even behaviours with no constructor arguments. `observe()` frequently captures mutable state (timers, counters, flags), and a singleton `object` would share that state across every module instance — a subtle, cross-connection bug. Instantiate every behaviour at the call site: `listOf(PacketBehaviour(), PingBehaviour())`.
+- **Prefer plain functions over classes.** A single-method interface should almost always be a function type. For example, see `reduce(state, action)`
+- **Behaviours are always `class`, never `object`.** Even behaviours with no constructor arguments. `observe()` frequently uses mutable state (timers, counters, flags), and a singleton `object` would share that state across every module instance. Instantiate every behaviour at the call site: `listOf(PacketBehaviour(), PingBehaviour())`.
 - **Prefer plain functions over extension functions.** Only use extensions when the receiver type is genuinely the primary subject.
-- **State data classes are all `val`.** Mutable fields in a state class are a design mistake - use `var` in a plain class if you need local mutability, never in state.
-- **Use `sealed interface` for actions**, not `sealed class` - no constructor overhead.
+- **State data classes are all `val`.** Mutable fields in a state class are a design mistake. Use `var` in a plain class if you need local mutability, never in state.
+- **Use `sealed interface` for actions**, not `sealed class` to avoid constructor overhead.
 - **Module creation lives in `companion object { fun create(...) }`.**
 - **Module observation wiring lives in `startObserving()`**, called via `context.observeAll(this)`.
 - **Never expose `MutableStateFlow` directly.** Expose `StateFlow` via `context.state`.
