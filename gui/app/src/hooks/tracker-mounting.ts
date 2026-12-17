@@ -23,7 +23,12 @@ export function useMountingOrientation(td: FlatDeviceTracker | undefined) {
     const bodyPart = td.tracker.info?.bodyPart || BodyPart.NONE;
     const orientation = MountingOrientationDegreesToQuatT(mountingOrientationDegrees);
 
-    assignTracker(td.tracker.trackerId, bodyPart, orientation);
+    assignTracker(
+      td.tracker.trackerId,
+      bodyPart,
+      td.tracker.info?.forceManualMounting ?? false,
+      orientation
+    );
   };
 
   return { currRotation, setDirection };

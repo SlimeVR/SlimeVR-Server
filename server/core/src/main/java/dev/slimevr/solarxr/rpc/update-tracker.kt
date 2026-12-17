@@ -38,6 +38,8 @@ class UpdateTrackerBehaviour(
 					)
 				}
 			}
+
+			val oldForceManualMounting = tracker.context.state.value.forceManualMounting
 			tracker.context.dispatch(
 				TrackerActions.Update {
 					copy(
@@ -48,12 +50,14 @@ class UpdateTrackerBehaviour(
 								boneOffsets.toMutableMap().apply { put(part, offset.toVector3()) }
 							}
 						} ?: boneOffsets,
+						forceManualMounting = req.forceManualMounting,
 					)
 				},
 			)
 
-			// Override default mounting orientation set from changing the bodyPart
+			// Separate dispatch after to override default mounting orientation set from changing the bodyPart
 			val mountingOrientation = req.mountingOrientation?.let { Quaternion(it.w, it.x, it.y, it.z) }
+				?: if (req.forceManualMounting && !oldForceManualMounting) tracker.context.state.value.mountingOrientation else null
 			if (mountingOrientation != null) {
 				val current = tracker.context.state.value.mountingOrientation
 				tracker.context.dispatch(

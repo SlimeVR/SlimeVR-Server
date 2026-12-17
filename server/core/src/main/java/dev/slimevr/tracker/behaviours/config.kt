@@ -44,6 +44,7 @@ class TrackerConfigBehaviour(
 				// Use manual mounting
 				state.sessionCalibration.copy(headingAlignment = config.mountingOrientation)
 			},
+			forceManualMounting = config.forceManualMounting,
 			magStatus = when (config.magEnabled) {
 				true -> MagnetometerStatus.ENABLED
 				false -> MagnetometerStatus.DISABLED
@@ -57,6 +58,7 @@ class TrackerConfigBehaviour(
 			customName = state.customName,
 			mountingOrientation = state.mountingOrientation,
 			mountingResetOrientation = if (saveMountingReset && state.lastMountingMethod != MountingMethod.MANUAL) state.sessionCalibration.headingAlignment else null,
+			forceManualMounting = state.forceManualMounting,
 			magEnabled = when (state.magStatus) {
 				MagnetometerStatus.ENABLED -> true
 				MagnetometerStatus.DISABLED -> false

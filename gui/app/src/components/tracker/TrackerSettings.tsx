@@ -39,6 +39,7 @@ import { MagnetometerToggleSetting } from '@/components/settings/pages/component
 import { checkForUpdate } from '@/hooks/firmware-update';
 import { Tooltip } from '@/components/commons/Tooltip';
 import { roundVector3, Vector3Object, Vector3ToVec3fT } from '@/maths/vector3';
+import { CheckBox } from '@/components/commons/Checkbox';
 
 type FormOffset = { x: number | null; y: number | null; z: number | null };
 
@@ -72,18 +73,7 @@ export function TrackerSettingsPage() {
     trackernum: string;
     deviceid: string;
   }>();
-  const { control, watch, reset, setValue, handleSubmit } = useForm<{
-    trackerName: string | null;
-    boneOffset: { x: number | null; y: number | null; z: number | null };
-  }>({
-    defaultValues: {
-      trackerName: null,
-      boneOffset: { x: 0, y: 0, z: 0 },
-    },
-    reValidateMode: 'onSubmit',
-  });
   const navigate = useNavigate();
-  const { trackerName, boneOffset } = watch();
 
   const tracker = useTrackerFromId(trackernum, deviceid);
   const bodyPart = tracker?.tracker.info?.bodyPart ?? BodyPart.NONE;
@@ -91,6 +81,20 @@ export function TrackerSettingsPage() {
   const trackerOffset = trackerOffsetVec
     ? roundVector3(trackerOffsetVec)
     : null;
+
+  const { control, watch, handleSubmit } = useForm<{
+    forceManualMounting: boolean;
+    trackerName: string | null;
+    boneOffset: { x: number | null; y: number | null; z: number | null };
+  }>({
+    defaultValues: tracker && {
+      forceManualMounting: tracker.tracker.info?.forceManualMounting ?? false,
+      trackerName: (tracker.tracker.info?.customName as string | null) ?? null,
+      boneOffset: trackerOffset ?? ZERO_OFFSET,
+    },
+    reValidateMode: 'onSubmit',
+  });
+  const { forceManualMounting, trackerName, boneOffset } = watch();
 
   const assignTracker = useAssignTracker();
 
@@ -104,18 +108,28 @@ export function TrackerSettingsPage() {
   const onRoleSelected = (role: BodyPart) => {
     if (!tracker) return;
 
-    assignTracker(tracker.tracker.trackerId, role);
+    assignTracker(
+      tracker.tracker.trackerId,
+      role,
+      tracker.tracker.info?.forceManualMounting ?? false
+    );
     setSelectBodyPart(false);
   };
 
   const updateTrackerSettings = () => {
     if (!tracker) return;
-    if (trackerName == tracker.tracker.info?.customName) return;
+    if (
+      trackerName == tracker.tracker.info?.customName &&
+      forceManualMounting ===
+        (tracker.tracker.info?.forceManualMounting ?? false)
+    )
+      return;
 
     const assignReq = new UpdateTrackerRequestT();
-    assignReq.bodyPosition = tracker?.tracker.info?.bodyPart || BodyPart.NONE;
+    assignReq.trackerId = tracker.tracker.trackerId;
+    assignReq.bodyPosition = tracker.tracker.info?.bodyPart || BodyPart.NONE;
+    assignReq.forceManualMounting = forceManualMounting;
     assignReq.displayName = trackerName ?? null;
-    assignReq.trackerId = tracker?.tracker.trackerId;
     sendRPCPacket(RpcMessage.UpdateTrackerRequest, assignReq);
   };
 
@@ -137,29 +151,20 @@ export function TrackerSettingsPage() {
 
     const req = new UpdateTrackerRequestT();
     req.trackerId = tracker.tracker.trackerId;
-    req.bodyPosition = bodyPart;
+    req.bodyPosition = tracker?.tracker.info?.bodyPart || BodyPart.NONE;
+    req.forceManualMounting =
+      tracker?.tracker.info?.forceManualMounting ?? false;
     req.boneOffset = Vector3ToVec3fT(offset);
     sendRPCPacket(RpcMessage.UpdateTrackerRequest, req);
   };
 
+  useEffect(() => updateTrackerSettings(), [forceManualMounting]);
   useDebouncedEffect(() => updateTrackerSettings(), [trackerName], 800);
   useDebouncedEffect(
     () => updateBoneOffset(),
     [boneOffset.x, boneOffset.y, boneOffset.z],
     250
   );
-
-  useEffect(() => {
-    reset({
-      trackerName: tracker?.tracker.info?.customName as string | null,
-      boneOffset: trackerOffset ?? ZERO_OFFSET,
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!trackerOffset) return;
-    setValue('boneOffset', trackerOffset);
-  }, [trackerOffset?.x, trackerOffset?.y, trackerOffset?.z, bodyPart]);
 
   const boardType = useMemo(() => {
     if (tracker?.device?.hardwareInfo?.officialBoardType) {
@@ -480,38 +485,69 @@ export function TrackerSettingsPage() {
               (tracker?.tracker.origin == DeviceOrigin.DRIVER &&
                 tracker?.tracker.info?.intendedBodyPart !=
                   tracker?.tracker.info?.bodyPart)) && (
-              <div className="flex flex-col gap-2 w-full mt-3">
-                <Typography variant="section-title">
-                  {l10n.getString('tracker-settings-mounting_section')}
-                </Typography>
-                <Typography>
-                  {l10n.getString(
-                    'tracker-settings-mounting_section-description'
-                  )}
-                </Typography>
-                <div className="flex justify-between bg-background-80 w-full p-3 rounded-lg">
-                  <div className="flex gap-3 items-center">
-                    <BodyPartIcon bodyPart={BodyPart.NONE} />
-                    <Typography>
+              <div>
+                <div className="flex flex-col gap-2 w-full mt-3">
+                  <Typography variant="section-title">
+                    {l10n.getString('tracker-settings-mounting_section')}
+                  </Typography>
+                  <Typography>
+                    {l10n.getString(
+                      'tracker-settings-mounting_section-description'
+                    )}
+                  </Typography>
+                  <div className="flex justify-between bg-background-80 w-full p-3 rounded-lg">
+                    <div className="flex gap-3 items-center">
+                      <BodyPartIcon bodyPart={BodyPart.NONE} />
+                      <Typography>
+                        {l10n.getString(
+                          tracker.tracker.info?.lastMountingMethod !=
+                            MountingMethod.MANUAL
+                            ? `${l10n.getString('tracker-rotation-custom')} ${l10n.getString('tracker-rotation-mounting_reset')}`
+                            : (rotationsLabels.find(
+                                (q) =>
+                                  currRotation &&
+                                  similarQuaternions(q[0], currRotation)
+                              ) || [])[1] || 'tracker-rotation-custom'
+                        )}
+                      </Typography>
+                    </div>
+                    <div className="flex">
+                      <Button
+                        variant="secondary"
+                        onClick={() => setSelectRotation(true)}
+                      >
+                        {l10n.getString(
+                          'tracker-settings-mounting_section-edit'
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2 w-full mt-3 sentry-mask">
+                  <div className="flex flex-col gap-2 w-full mt-3">
+                    <Typography variant="section-title">
                       {l10n.getString(
-                        tracker.tracker.info?.lastMountingMethod !=
-                          MountingMethod.MANUAL
-                          ? `${l10n.getString('tracker-rotation-custom')} ${l10n.getString('tracker-rotation-mounting_reset')}`
-                          : (rotationsLabels.find(
-                              (q) =>
-                                currRotation &&
-                                similarQuaternions(q[0], currRotation)
-                            ) || [])[1] || 'tracker-rotation-custom'
+                        'tracker-settings-force_manual_mounting_section'
                       )}
                     </Typography>
-                  </div>
-                  <div className="flex">
-                    <Button
-                      variant="secondary"
-                      onClick={() => setSelectRotation(true)}
-                    >
-                      {l10n.getString('tracker-settings-mounting_section-edit')}
-                    </Button>
+
+                    <Typography>
+                      {l10n.getString(
+                        'tracker-settings-force_manual_mounting_section-description'
+                      )}
+                    </Typography>
+
+                    <CheckBox
+                      variant="toggle"
+                      control={control}
+                      outlined
+                      name="forceManualMounting"
+                      id="forceManualMounting"
+                      label={l10n.getString(
+                        'tracker-settings-force_manual_mounting_section'
+                      )}
+                    />
                   </div>
                 </div>
               </div>

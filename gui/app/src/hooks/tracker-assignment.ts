@@ -30,11 +30,13 @@ export function useAssignTracker() {
   return (
     trackerId: number,
     bodyPart: BodyPart,
+    forceManualMounting: boolean,
     mountingOrientation: QuatT | null = null
   ) => {
     const request = new UpdateTrackerRequestT();
     request.trackerId = trackerId;
     request.bodyPosition = bodyPart;
+    request.forceManualMounting = forceManualMounting;
     request.mountingOrientation = mountingOrientation;
     sendRPCPacket(RpcMessage.UpdateTrackerRequest, request);
   };
@@ -45,7 +47,7 @@ export function useTrackerAssignment(mode: AssignmentMode) {
   const { sendRPCPacket, useRPCPacket, useConnectedEffect } = useWebsocketAPI();
   const sendAssign = useAssignTracker();
   const shell = providePicker();
-  const { trackerByPart } = shell;
+  const { flatTrackers, trackerByPart } = shell;
 
   const [pending, setPending] = useState<Pending>(null);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -77,16 +79,26 @@ export function useTrackerAssignment(mode: AssignmentMode) {
   };
 
   const moveTrackerToBodyPart = (trackerId: number, bodyPart: BodyPart) => {
+    const current = flatTrackers.find(({ tracker }) => tracker.trackerId === trackerId);
     const occupant = trackerByPart[bodyPart];
+
     if (
       bodyPart !== BodyPart.NONE &&
       occupant &&
       occupant.tracker.trackerId !== trackerId
     ) {
-      sendAssign(occupant.tracker.trackerId, BodyPart.NONE);
+      sendAssign(
+        occupant.tracker.trackerId,
+        BodyPart.NONE,
+        occupant.tracker.info?.forceManualMounting ?? false
+      );
     }
 
-    sendAssign(trackerId, bodyPart);
+    sendAssign(
+      trackerId,
+      bodyPart,
+      current?.tracker.info?.forceManualMounting ?? false
+    );
   };
 
   const { tryOpenChokerWarning, closeChokerWarning, shouldShowChokerWarn } =
@@ -118,7 +130,11 @@ export function useTrackerAssignment(mode: AssignmentMode) {
   const unassignPart = (part: BodyPart) => {
     const td = trackerByPart[part];
     if (td) {
-      sendAssign(td.tracker.trackerId, BodyPart.NONE);
+      sendAssign(
+        td.tracker.trackerId,
+        BodyPart.NONE,
+        td.tracker.info?.forceManualMounting ?? false
+      );
     }
     if (armedPart === part) clearPending();
   };

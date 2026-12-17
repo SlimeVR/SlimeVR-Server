@@ -63,6 +63,7 @@ private fun createTracker(device: DeviceState, tracker: TrackerState, trackerMas
 			intendedBodyPart = tracker.intendedBodyPart ?: BodyPart.NONE,
 			mountingOrientation = tracker.mountingOrientation.toQuat(),
 			mountingResetOrientation = tracker.sessionCalibration.headingAlignment.toQuat(),
+			forceManualMounting = tracker.forceManualMounting,
 			displayName = tracker.name,
 			customName = tracker.customName,
 			lastMountingMethod = tracker.lastMountingMethod,

@@ -188,6 +188,8 @@ fun reduce(
 	}
 
 	is TrackerActions.PoseMountingReset -> {
+		if (state.forceManualMounting) return state
+
 		// Positional trackers' heading is aligned on full reset, not on mounting reset, except for a reference.
 		val alignHeading = (state.position == null || action.referenceRotation == null) && !state.isAssignedReliableReference
 		// A positional reference tracker needs to correct its heading on mounting reset.
@@ -272,6 +274,8 @@ fun reduce(
 	}
 
 	is TrackerActions.SetStepMounting -> {
+		if (state.forceManualMounting) return state
+
 		val newHeadingAlignment = state.sessionCalibration.headingAlignment * action.headingAlignment
 		state.copy(
 			sessionCalibration = state.sessionCalibration.copy(headingAlignment = newHeadingAlignment),

@@ -349,6 +349,8 @@ tracker-settings-assignment_section-edit = Edit assignment
 tracker-settings-mounting_section = Mounting orientation
 tracker-settings-mounting_section-description = Where is the tracker mounted?
 tracker-settings-mounting_section-edit = Edit mounting
+tracker-settings-force_manual_mounting_section = Force manual mounting
+tracker-settings-force_manual_mounting_section-description = Ignore automatic mounting and always use manual mounting for this tracker.
 tracker-settings-use_mag = Allow magnetometer on this tracker
 # Multiline!
 tracker-settings-use_mag-description =
