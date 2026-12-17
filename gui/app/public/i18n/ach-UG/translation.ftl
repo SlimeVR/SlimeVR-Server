@@ -303,6 +303,8 @@ tracker-settings-assignment_section-edit = crwdns7532:0crwdne7532:0
 tracker-settings-mounting_section = crwdns7534:0crwdne7534:0
 tracker-settings-mounting_section-description = crwdns7536:0crwdne7536:0
 tracker-settings-mounting_section-edit = crwdns7538:0crwdne7538:0
+tracker-settings-force_manual_mounting_section = crwdns10268:0crwdne10268:0
+tracker-settings-force_manual_mounting_section-description = crwdns10270:0crwdne10270:0
 tracker-settings-use_mag = crwdns7540:0crwdne7540:0
 # Multiline!
 tracker-settings-use_mag-description = crwdns7542:0crwdne7542:0
