@@ -79,12 +79,24 @@ private fun processHair(
 	val headRot = head.rotation
 	if(hair != null) {
 		val hairRot = hair.rotation
-		var baseRelative = headRot.inv() * hairRot
-		if(axisSent == HairAxis.XZ) {
-			val hairRotation = hair.rotation.unit()
-			val yawLength = sqrt(hairRotation.w * hairRotation.w + hairRotation.y * hairRotation.y)
-			val hairYaw = Quaternion(hairRotation.w / yawLength, 0f, hairRotation.y / yawLength, 0f)
-			val baseRelative = (hairYaw.inv() * hairRotation).unit()
+		var baseRelative = (headRot.inv() * hairRot).unit()
+
+		if (axisSent == HairAxis.XZ) {
+			val yawLength = sqrt(
+				baseRelative.w * baseRelative.w +
+					baseRelative.y * baseRelative.y
+			)
+
+			if (yawLength > 0.00001f) {
+				val yaw = Quaternion(
+					baseRelative.w / yawLength,
+					0f,
+					baseRelative.y / yawLength,
+					0f
+				)
+
+				baseRelative = (yaw.inv() * baseRelative).unit()
+			}
 		}
 		val baseEuler = baseRelative.toEulerAngles(EulerOrder.XYZ)
 		val basePitch = baseEuler.x * FastMath.RAD_TO_DEG
