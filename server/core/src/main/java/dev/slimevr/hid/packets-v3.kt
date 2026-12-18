@@ -41,6 +41,7 @@ enum class HIDPacketIdV3(val id: Int, val length: Int, val decode: ((ByteArray, 
 	TIMEOUT(19, 12, { d, i -> HIDTimeout.decode(d, i) }),
 	BUTTON(20, 5, { d, i -> HIDButton.decode(d, i) }),
 	CONFIG_TRACKER(21, 13, null), // TBD
+	TRACKER_HELLO(50, 5, null),
 	SERVER_HELLO(204, 5, null),
 	DONGLE_INFO(205, -1, { d, i -> HIDDongleInfo.decode(d, i) }), // length is data[i + 3] + 4
 	CLEAR_PAIRING(206, 3, null),

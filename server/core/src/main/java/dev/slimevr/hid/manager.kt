@@ -14,16 +14,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.coroutineScope
 import solarxr_protocol.data_feed.dongle_data.DongleStatus
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 val HID_POLL_INTERVAL = 3.seconds
 const val HID_READ_BUFFER_SIZE = 64
 const val HID_READ_TIMEOUT_MS = 100
-const val HID_STALL_READS = 30
+const val HID_STALL_READS = 100
 
 private data class ActiveReceiver(val job: Job, val receiver: HIDReceiver)
 
@@ -119,71 +118,84 @@ fun runHidManager(appContext: AppContextProvider, transport: HidTransport, scope
 	}
 }
 
+private suspend fun handlePacket(receiver: HIDReceiver, protocol: Int, buffer: ByteArray, read: Int) {
+	val packets = if (protocol >= HID_PROTOCOL_V3) {
+		parseHIDBundleV3(buffer, read)
+	} else {
+		parseLegacyHIDPackets(buffer, read)
+	}
+	packets.forEach { receiver.packetEvents.emit(it) }
+}
+
 private suspend fun readDevice(connection: HidConnection, receiver: HIDReceiver, stallReads: Int?) {
 	try {
-		val buffer = ByteArray(HID_READ_BUFFER_SIZE)
-		var emptyReads = 0
-
-		// Negotiate the protocol on every fresh connection. The first report decides it: a
-		// 205 Dongle Info means v3, anything else means the dongle never answered and is legacy v2.
-		sendHidCommand(connection, encodeServerHello())
-		var protocol: Int? = null
-		val helloTime = System.currentTimeMillis();
-
-		while (currentCoroutineContext().isActive) {
-			val read = try {
-				connection.read(buffer, HID_READ_TIMEOUT_MS)
-			} catch (e: CancellationException) {
-				throw e
-			} catch (_: Exception) {
-				// A throwing read means the same thing as a negative one: the device is gone
-				-1
+		coroutineScope {
+			val writer = launch {
+				var seq = 0
+				sendHidCommand(connection, encodeServerHello(), (seq++).toUByte())
+				for (packet in receiver.commands) sendHidCommand(connection, packet, (seq++).toUByte())
 			}
-			when {
-				// The transport gave up on the device, so let the manager reopen it
-				read < 0 -> {
-					AppLogger.hid.info("HID read failed for ${receiver.context.state.value.serialNumber}, reopening")
-					return
-				}
-
-				read > 0 -> {
-					emptyReads = 0
-					if (protocol == null) {
-						val newProtocol = if (buffer[1].toUByte().toInt() == HIDPacketIdV3.DONGLE_INFO.id) {
-							buffer[12].toUByte().toInt()
-						} else if(helloTime + 200 < System.currentTimeMillis()) {
-							HID_PROTOCOL_LEGACY
-						} else
-							null
-						if(newProtocol != null) {
-							protocol = newProtocol;
-							receiver.observeProtocol(protocol)
-						}
-					} else {
-						val packets = if (protocol >= HID_PROTOCOL_V3) {
-							parseHIDBundleV3(buffer, read)
-						} else {
-							parseLegacyHIDPackets(buffer, read)
-						}
-						packets.forEach { receiver.packetEvents.emit(it) }
-					}
-				}
-
-				// A timeout with no data: the read already blocked, so just go again, unless the
-				// device has been silent long enough to count as wedged
-				else -> {
-					emptyReads++
-					if (stallReads != null && emptyReads >= stallReads) {
-						AppLogger.hid.info("No HID data from ${receiver.context.state.value.serialNumber}, reopening")
-						return
-					}
-				}
-			}
+			readReports(connection, receiver, stallReads)
+			writer.cancel()
 		}
 	} finally {
 		withContext(NonCancellable) {
 			connection.close()
 			receiver.onDisconnected()
+		}
+	}
+}
+
+private suspend fun readReports(connection: HidConnection, receiver: HIDReceiver, stallReads: Int?) {
+	val buffer = ByteArray(HID_READ_BUFFER_SIZE)
+	var emptyReads = 0
+
+	var protocol: Int? = null
+	val helloTime = System.currentTimeMillis()
+
+	while (currentCoroutineContext().isActive) {
+		val read = try {
+			connection.read(buffer, HID_READ_TIMEOUT_MS)
+		} catch (e: CancellationException) {
+			throw e
+		} catch (_: Exception) {
+			// A throwing read means the same thing as a negative one: the device is gone
+			-1
+		}
+		when {
+			// The transport gave up on the device, so let the manager reopen it
+			read < 0 -> {
+				AppLogger.hid.info("HID read failed for ${receiver.context.state.value.serialNumber}, reopening")
+				return
+			}
+
+			read > 0 -> {
+				emptyReads = 0
+				if (protocol == null) {
+					val newProtocol = when {
+						buffer[1].toUByte().toInt() == HIDPacketIdV3.DONGLE_INFO.id -> buffer[16].toUByte().toInt()
+						helloTime + 1000 < System.currentTimeMillis() -> HID_PROTOCOL_LEGACY
+						else -> null
+					}
+					if (newProtocol != null) {
+						protocol = newProtocol
+						receiver.observeProtocol(protocol)
+						handlePacket(receiver, protocol, buffer, read)
+					}
+				} else {
+					handlePacket(receiver, protocol, buffer, read)
+				}
+			}
+
+			// A timeout with no data: the read already blocked, so just go again, unless the
+			// device has been silent long enough to count as wedged
+			else -> {
+				emptyReads++
+				if (stallReads != null && emptyReads >= stallReads) {
+					AppLogger.hid.info("No HID data from ${receiver.context.state.value.serialNumber}, reopening")
+					return
+				}
+			}
 		}
 	}
 }

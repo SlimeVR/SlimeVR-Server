@@ -29,6 +29,7 @@ import dev.slimevr.tracker.Tracker
 import dev.slimevr.tracker.TrackerActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import solarxr_protocol.data_feed.dongle_data.DongleStatus
 import solarxr_protocol.datatypes.TrackerStatus
 
@@ -104,6 +105,9 @@ class HIDReceiver(
 	val appContext: AppContextProvider,
 	val packetEvents: HIDPacketDispatcher,
 ) {
+	/** Commands for the dongle. Only the open connection's writer drains it */
+	val commands = Channel<ByteArray>(capacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
 	fun startObserving() = context.observeAll(this)
 
 	/**
@@ -126,6 +130,8 @@ class HIDReceiver(
 	}
 
 	fun onDisconnected() {
+		// queued commands were meant for this connection, so we drain it on disconnect
+		while (commands.tryReceive().isSuccess) Unit
 		context.behaviours.snapshot().forEach {
 			(it as? HIDReceiverBehaviour)?.onDisconnect()
 		}
@@ -151,6 +157,10 @@ class HIDReceiver(
 		val record = context.state.value.trackers[hidId] ?: return null
 		val trackerId = record.trackerId ?: return null
 		return appContext.server.getTracker(trackerId)
+	}
+
+	fun sendCommand(packet: ByteArray) {
+		commands.trySend(packet)
 	}
 
 	companion object {

@@ -7,8 +7,8 @@ import dev.slimevr.hid.HIDReceiverBehaviour
 import dev.slimevr.hid.HIDTrackerListEntry
 import dev.slimevr.hid.HID_ALL_TRACKERS
 import dev.slimevr.hid.HID_PROTOCOL_V3
-import dev.slimevr.hid.behaviours.ensureHidTracker
 import dev.slimevr.hid.behaviours.registerHidDevice
+import dev.slimevr.hid.encodeTrackerHello
 import dev.slimevr.logging.AppLogger
 import solarxr_protocol.datatypes.DeviceOrigin
 import solarxr_protocol.datatypes.TrackerStatus
@@ -24,14 +24,15 @@ class HIDTrackerListBehaviour : HIDReceiverBehaviour {
 				AppLogger.hid.info("Unpaired HID device ${packet.hwid}")
 				return@on
 			}
-			val deviceId = registerHidDevice(
+
+			registerHidDevice(
 				receiver,
 				packet.hidId,
 				packet.hwid,
 				protocolVersion = HID_PROTOCOL_V3,
 				sensorCount = packet.sensorCount,
 			)
-			ensureHidTracker(receiver, packet.hidId, deviceId)
+			receiver.sendCommand(encodeTrackerHello(packet.hidId))
 		}.launchIn(receiver.context.scope)
 	}
 }
