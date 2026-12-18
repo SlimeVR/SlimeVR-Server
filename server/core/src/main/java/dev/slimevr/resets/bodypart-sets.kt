@@ -82,17 +82,9 @@ object ResetBodyParts {
 
 	val LOWER_ARMS = LEFT_LOWER_ARM + RIGHT_LOWER_ARM
 
-	val LEFT_ARM = setOf(
-		BodyPart.LEFT_SHOULDER,
-		BodyPart.LEFT_UPPER_ARM,
-	) +
-		LEFT_LOWER_ARM
+	val LEFT_ARM = LEFT_LOWER_ARM + BodyPart.LEFT_UPPER_ARM
 
-	val RIGHT_ARM = setOf(
-		BodyPart.RIGHT_SHOULDER,
-		BodyPart.RIGHT_UPPER_ARM,
-	) +
-		RIGHT_LOWER_ARM
+	val RIGHT_ARM = RIGHT_LOWER_ARM + BodyPart.RIGHT_UPPER_ARM
 
 	val ARMS = LEFT_ARM + RIGHT_ARM
 }
