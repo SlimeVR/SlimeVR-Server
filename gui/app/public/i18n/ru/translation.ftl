@@ -316,12 +316,6 @@ settings-driver-status-badge-disabled = Отключено
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = Фильтрация
-settings-general-tracker_mechanics-filtering-type-none = Нет фильтрации
-settings-general-tracker_mechanics-filtering-type-none-description = Используется вращение как есть. Не применяет никакой фильтрации.
-settings-general-tracker_mechanics-filtering-type-smoothing = Сглаживание
-settings-general-tracker_mechanics-filtering-type-smoothing-description = Сглаживает движения, но добавляет некоторую задержку.
-settings-general-tracker_mechanics-filtering-type-prediction = Предсказывание
-settings-general-tracker_mechanics-filtering-amount = Количество
 settings-general-tracker_mechanics-yaw-reset-smooth-time = Время сглаживания сброса отклонения (0 сек. отключает сглаживание)
 settings-general-tracker_mechanics-save_mounting_reset = Сохранить калибровку автоматического сброса крепления
 settings-general-tracker_mechanics-save_mounting_reset-description =
@@ -356,13 +350,11 @@ settings-general-fk_settings-leg_tweak-toe_snap = Коррекция пальц�
 settings-general-fk_settings-leg_tweak-foot_plant = Коррекция стоп
 settings-general-fk_settings-leg_tweak-skating_correction-amount = Сила коррекции скольжения
 settings-general-fk_settings-leg_fk = Отслеживание ног
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Предотвращает вращение суставов за пределы их возможностей
 settings-general-fk_settings-skeleton_settings-ratios = Соотношения скелета
 settings-general-fk_settings-self_localization-title = Режим Mocap
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = Позволяет запускать сброс настроек нажатием на трекер. Трекер, расположенный выше всего на вашем торсе, используется для быстрого сброса, трекер, расположенный выше всего на вашей левой ноге, используется для сброса, а трекер, расположенный выше всего на вашей правой ноге, используется для сброса установок. Нажатия должны происходить в течение 0.3 секунд, умноженное на количество нажатий для регистрации нажатия.
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps =
@@ -381,17 +373,6 @@ settings-general-gesture_control-trackers =
         [many] { $amount } трекеров
        *[other] { $amount } трекеров
     }
-settings-general-gesture_control-yawResetEnabled = Включить нажатие для сброса
-settings-general-gesture_control-yawResetDelay = Задержка сброса по рысканью
-settings-general-gesture_control-yawResetTaps = Нажатия для сброса
-settings-general-gesture_control-fullResetEnabled = Включить нажатия для полного сброса
-settings-general-gesture_control-fullResetDelay = Задержка полного сброса
-settings-general-gesture_control-fullResetTaps = Нажатия для полного сброса
-settings-general-gesture_control-mountingResetEnabled = Включить нажатия для сброса крепления
-settings-general-gesture_control-mountingResetDelay = Задержка сброса крепления
-settings-general-gesture_control-mountingResetTaps = Нажатия для сброса крепления
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = Трекеры, превышающие порог
 
 ## Appearance settings
 
@@ -403,20 +384,16 @@ settings-general-interface-lang-description = Измените язык по у�
 settings-general-interface-lang-placeholder = Выберите язык для использования
 # Keep the font name untranslated
 settings-interface-appearance-font = Шрифт GUI
-settings-interface-appearance-font-description = Это изменяет шрифт, используемый интерфейсом.
 settings-interface-appearance-font-placeholder = Шрифт по умолчанию
 settings-interface-appearance-font-os_font = Шрифт ОС
 settings-interface-appearance-font-slime_font = Шрифт по умолчанию
 settings-interface-appearance-font_size = Масштабирование шрифта
-settings-interface-appearance-font_size-description = Это влияет на размер шрифта всего интерфейса, за исключением этой панели настроек.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Звук уведомления
-settings-general-interface-feedback_sound-description = Эта опция будет воспроизводить звук при срабатывании сброса.
 settings-general-interface-feedback_sound-volume = Громкость звука уведомления
 settings-general-interface-connected_trackers_warning = Предупреждение о подключенных трекерах
-settings-general-interface-connected_trackers_warning-description = Эта опция будет показывать предупреждение каждый раз, когда вы пытаетесь выйти из SlimeVR с одним или несколькими подключенными трекерами. Он напомнит вам о необходимости выключить трекеры, когда вы закончите, чтобы продлить срок службы батареи.
 
 ## Behavior settings
 

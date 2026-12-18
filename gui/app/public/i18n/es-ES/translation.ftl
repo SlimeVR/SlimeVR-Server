@@ -322,12 +322,6 @@ settings-driver-status-badge-disabled = Apagado
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = Filtro
-settings-general-tracker_mechanics-filtering-type-none = Sin filtrar
-settings-general-tracker_mechanics-filtering-type-none-description = Usa las rotaciones tal como son. No hará ningún filtrado.
-settings-general-tracker_mechanics-filtering-type-smoothing = Suavizado
-settings-general-tracker_mechanics-filtering-type-smoothing-description = Suaviza los movimientos pero añade algo de latencia.
-settings-general-tracker_mechanics-filtering-type-prediction = Predicción
-settings-general-tracker_mechanics-filtering-amount = Cantidad
 settings-general-tracker_mechanics-yaw-reset-smooth-time = Tiempo de suavizado al restablecer el eje horizontal (0s deshabilita el suavizado)
 settings-general-tracker_mechanics-save_mounting_reset = Guardar la calibración de reajuste de montaje automático
 settings-general-tracker_mechanics-save_mounting_reset-description =
@@ -364,13 +358,11 @@ settings-general-fk_settings-leg_tweak-skating_correction-amount = Intensidad de
 settings-general-fk_settings-leg_fk = Tracking de piernas
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = Forzar reinicio de la montura de los pies.
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = Forzar el restablecimiento del montaje de los pies durante los reinicios generales del montaje.
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Evita que las articulaciones giren más allá de su límite
 settings-general-fk_settings-skeleton_settings-ratios = Proporciones del esqueleto
 settings-general-fk_settings-self_localization-title = Modo Captura de movimiento
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = Permite que los reinicios se activen tocando un tracker. El tracker situado más arriba en tu torso se utiliza para el restablecimiento horizontal, el tracker situado más arriba en tu pierna izquierda se utiliza para el reinicio completo y el tracker situado más arriba en tu pierna derecha se utiliza para el reinicio de montaje. Los toques deben producirse dentro del tiempo límite de 0,3 segundos multiplicado por el número de toques a reconocer.
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps =
@@ -387,17 +379,6 @@ settings-general-gesture_control-trackers =
         [many] trackers
        *[other] trackers
     }
-settings-general-gesture_control-yawResetEnabled = Activa toque para restablecimiento horizontal
-settings-general-gesture_control-yawResetDelay = Retraso de restablecimiento horizontal
-settings-general-gesture_control-yawResetTaps = Toques para restablecimiento horizontal
-settings-general-gesture_control-fullResetEnabled = Activa toque para reinicio completo
-settings-general-gesture_control-fullResetDelay = Retraso de reinicio completo
-settings-general-gesture_control-fullResetTaps = Da toquecitos para reinicio completo
-settings-general-gesture_control-mountingResetEnabled = Activa toquecitos para reiniciar montaje
-settings-general-gesture_control-mountingResetDelay = Reinicio de montaje retrasado
-settings-general-gesture_control-mountingResetTaps = Da toquecitos para reinicio de montaje
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = Trackers por encima del limite
 
 ## Appearance settings
 
@@ -409,20 +390,16 @@ settings-general-interface-lang-description = Cambiar el idioma predeterminado q
 settings-general-interface-lang-placeholder = Seleccionar el idioma que desea utilizar
 # Keep the font name untranslated
 settings-interface-appearance-font = Fuente de GUI
-settings-interface-appearance-font-description = Esto cambia la fuente utilizada por la interfaz
 settings-interface-appearance-font-placeholder = Fuente predeterminada
 settings-interface-appearance-font-os_font = Fuente SO
 settings-interface-appearance-font-slime_font = Fuente predeterminada
 settings-interface-appearance-font_size = Escala de la fuente base
-settings-interface-appearance-font_size-description = Esto afecta al tamaño de la fuente de toda la interfaz excepto este panel de configuración
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Sonido de feedback
-settings-general-interface-feedback_sound-description = Esta opción reproducirá un sonido cuando se activa un reinicio
 settings-general-interface-feedback_sound-volume = Volumen del sonido de feedback
 settings-general-interface-connected_trackers_warning = Advertencia de trackers conectados
-settings-general-interface-connected_trackers_warning-description = Esta opción mostrará una ventana emergente cada vez que intentes salir de SlimeVR mientras tengas uno o más trackers conectados. Te recuerda que debes apagar los trackers cuando hayas terminado para ahorrar batería.
 
 ## Behavior settings
 

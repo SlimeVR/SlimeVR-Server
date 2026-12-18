@@ -309,12 +309,6 @@ settings-driver-status-badge-disabled = Av
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = Filtrering
-settings-general-tracker_mechanics-filtering-type-none = Ingen filtrering
-settings-general-tracker_mechanics-filtering-type-none-description = Använd rotationer som de är. Kommer inte att göra någon filtrering.
-settings-general-tracker_mechanics-filtering-type-smoothing = Utjämning
-settings-general-tracker_mechanics-filtering-type-smoothing-description = Utjämnar rörelser men ger viss fördröjning.
-settings-general-tracker_mechanics-filtering-type-prediction = Förutsägelse
-settings-general-tracker_mechanics-filtering-amount = Belopp
 settings-general-tracker_mechanics-yaw-reset-smooth-time = Tid för utjämning av Yaw reset (0s avaktiverar utjämning)
 settings-general-tracker_mechanics-save_mounting_reset = Spara automatisk montering återställning kalibrering
 settings-general-tracker_mechanics-save_mounting_reset-description = Sparar de automatiska kalibreringarna för återställning av montering för trackers mellan omstarter. Användbart när du bär en dräkt där trackers inte flyttas mellan sessionerna. <b>Rekommenderas inte för normala användare!</b>
@@ -346,24 +340,11 @@ settings-general-fk_settings-leg_tweak-toe_snap = Snäppning av tå
 settings-general-fk_settings-leg_tweak-foot_plant = Fotväxt
 settings-general-fk_settings-leg_tweak-skating_correction-amount = Styrka vid korrigering av skridskoåkning
 settings-general-fk_settings-leg_fk = Spårning av ben
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Förhindra leder från att rotera förbi dess gränser
 settings-general-fk_settings-skeleton_settings-ratios = Skelettets proportioner
 settings-general-fk_settings-self_localization-title = Mocap-läge
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = Gör att återställningar kan utlösas genom att trycka på en tracker. Den tracker som sitter högst upp på din bål används för Yaw Reset, den tracker som sitter högst upp på ditt vänstra ben används för Full Reset och den tracker som sitter högst upp på ditt högra ben används för Mounting Reset. Taps måste ske inom tidsgränsen 0,3 sekunder gånger antalet taps som ska erkännas.
-settings-general-gesture_control-yawResetEnabled = Aktivera återställning av tap till yaw
-settings-general-gesture_control-yawResetDelay = Fördröjning av återställning av yaw
-settings-general-gesture_control-yawResetTaps = Tryck för återställning av yaw
-settings-general-gesture_control-fullResetEnabled = Aktivera tryck för fullständig återställning
-settings-general-gesture_control-fullResetDelay = Fördröjning vid fullständig återställning
-settings-general-gesture_control-fullResetTaps = Kranar för fullständig återställning
-settings-general-gesture_control-mountingResetEnabled = Aktivera tryck för att återställa montering
-settings-general-gesture_control-mountingResetDelay = Fördröjning av återställning av montering
-settings-general-gesture_control-mountingResetTaps = Gängtappar för montering av återställning
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = Trackers över tröskelvärdet
 
 ## Appearance settings
 
@@ -375,20 +356,16 @@ settings-general-interface-lang-description = Ändra det standardspråk som du v
 settings-general-interface-lang-placeholder = Välj det språk du vill använda
 # Keep the font name untranslated
 settings-interface-appearance-font = GUI-teckensnitt
-settings-interface-appearance-font-description = Detta ändrar det teckensnitt som används av gränssnittet.
 settings-interface-appearance-font-placeholder = Standardteckensnitt
 settings-interface-appearance-font-os_font = OS-teckensnitt
 settings-interface-appearance-font-slime_font = Standardteckensnitt
 settings-interface-appearance-font_size = Skalning av basteckensnitt
-settings-interface-appearance-font_size-description = Detta påverkar teckenstorleken i hela gränssnittet utom i denna inställningspanel.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Feedback-ljud
-settings-general-interface-feedback_sound-description = Detta alternativ spelar upp ett ljud när en återställning utlöses.
 settings-general-interface-feedback_sound-volume = Volym för återkopplingsljud
 settings-general-interface-connected_trackers_warning = Varning för uppkopplade spårare
-settings-general-interface-connected_trackers_warning-description = Detta alternativ kommer att visa ett popup-fönster varje gång du försöker lämna SlimeVR medan du har en eller flera anslutna trackers. Det påminner dig om att stänga av dina trackers när du är klar för att spara batteritid.
 
 ## Behavior settings
 
