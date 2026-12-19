@@ -32,22 +32,22 @@ private const val UPSAMPLING_TIME_CARRYOVER_MAX = 0.92f
 private val UPSAMPLING_TIME_CARRYOVER_LIMIT = 900.milliseconds
 
 // Smoothing
-private const val SMOOTHING_MS_MAX = 50.0
+private const val SMOOTHING_MS_MAX = 50.0 // 5 ticks
 
 // Prediction
-private const val PREDICTION_MS_MAX = 30.0
-private val PREDICTION_CARRYOVER_TIME = 25.milliseconds
-private const val MAX_PREDICTION_CARRYOVER_RATIO = 0.5
+private const val PREDICTION_MS_MAX = 25.0 // 2.5 ticks
+private val PREDICTION_CARRYOVER_TIME = 25.milliseconds // 2.5 ticks
+private const val MAX_PREDICTION_CARRYOVER_RATIO = 0.5 // 200tps
 
 // Used to minimize latency even more for arm tracking where it is more noticeable
 private val PART_MULTIPLIER = BodyPartMap(
 	mapOf(
-		BodyPart.LEFT_SHOULDER to 1.4,
-		BodyPart.RIGHT_SHOULDER to 1.4,
-		BodyPart.LEFT_UPPER_ARM to 1.4,
-		BodyPart.RIGHT_UPPER_ARM to 1.4,
-		BodyPart.LEFT_LOWER_ARM to 1.4,
-		BodyPart.RIGHT_LOWER_ARM to 1.4,
+		BodyPart.LEFT_SHOULDER to 1.38,
+		BodyPart.RIGHT_SHOULDER to 1.38,
+		BodyPart.LEFT_UPPER_ARM to 1.38,
+		BodyPart.RIGHT_UPPER_ARM to 1.38,
+		BodyPart.LEFT_LOWER_ARM to 1.38,
+		BodyPart.RIGHT_LOWER_ARM to 1.38,
 	),
 )
 
@@ -134,7 +134,7 @@ private fun computeInterpolationRatio(
 /**
  * This processor handles upsampling, smoothing and prediction, all in one processor for optimization's sake.
  *
- * ----- Upsampling -----
+ * --- Upsampling ---
  * Since the skeleton runs at a different rate than trackers (e.g: 500hz vs 100hz),
  * this processor handles interpolating data received from trackers across skeleton frames up
  * until the next tracker data (e.g: interpolating the 100hz data across 5 frames to reach 500hz).
@@ -148,10 +148,10 @@ private fun computeInterpolationRatio(
  * With this, processors don't have to care that trackers only send at 100hz and can know that the data from one skeleton
  * frame to another will have reliably changed according to the IRL movements.
  *
- * ----- Smoothing -----
+ * --- Smoothing ---
  * Smoothing decides how fast to get to the target rotation by just scaling down the interpolation ratio.
  *
- * ----- Prediction -----
+ * --- Prediction ---
  * Prediction decides how far away the target rotation is using an average of past rotation deltas.
  */
 class FilteringInputProcessor(val settings: Settings) :
