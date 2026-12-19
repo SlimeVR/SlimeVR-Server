@@ -254,10 +254,12 @@ class ResetsManager(
 
 		// Going left
 		in ResetBodyParts.LEFT_ARM if armsResetMode == ArmsMountingResetMode.SIDE -> -FastMath.HALF_PI
+
 		BodyPart.LEFT_SHOULDER -> -FastMath.HALF_PI
 
 		// Going right
 		in ResetBodyParts.RIGHT_ARM if armsResetMode == ArmsMountingResetMode.SIDE -> FastMath.HALF_PI
+
 		BodyPart.RIGHT_SHOULDER -> FastMath.HALF_PI
 
 		// Going back

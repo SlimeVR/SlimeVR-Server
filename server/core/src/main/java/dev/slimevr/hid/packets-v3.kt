@@ -177,7 +177,7 @@ data class HIDDeviceInfoV3(
 	val deviceType: Int,
 	val firmwareVersion: String,
 	val firmwareDate: String,
-	val sensorsNumber: Int
+	val sensorsNumber: Int,
 ) : HIDTrackerPacket,
 	HIDSeqPacket {
 	companion object {
@@ -192,7 +192,7 @@ data class HIDDeviceInfoV3(
 			deviceType = readU8(data, i + 15),
 			firmwareDate = formatFwDate(readU8(data, i + 17) shl 8 or readU8(data, i + 16)),
 			firmwareVersion = "%d.%d.%d".format(readU8(data, i + 18), readU8(data, i + 19), readU8(data, i + 20)),
-			sensorsNumber =  readU8(data, i + 21)
+			sensorsNumber = readU8(data, i + 21),
 		)
 	}
 }
