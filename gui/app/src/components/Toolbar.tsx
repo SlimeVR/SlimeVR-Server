@@ -1,6 +1,11 @@
 import { Typography } from './commons/Typography';
 import classNames from 'classnames';
-import { MountingMethod, ResetType } from 'solarxr-protocol';
+import {
+  ClearMountingResetRequestT,
+  MountingMethod,
+  ResetType,
+  RpcMessage,
+} from 'solarxr-protocol';
 import {
   BODY_PARTS_GROUPS,
   MountingResetGroup,
@@ -12,12 +17,14 @@ import { Tooltip } from './commons/Tooltip';
 import { useAtomValue } from 'jotai';
 import { assignedTrackersAtom } from '@/store/app-store';
 import { useBreakpoint } from '@/hooks/breakpoint';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ResetButtonIcon } from './home/ResetButton';
 import { MountingMethodModal } from './mounting/MountingMethodModal';
 import { useResetsSettings } from '@/hooks/resets-settings';
 import { IconButton } from './commons/IconButton';
 import { GearIcon } from './commons/icon/GearIcon';
+import { ResetIcon } from './commons/icon/ResetIcon';
+import { useWebsocketAPI } from '@/hooks/websocket-api';
 
 const MAINBUTTON_CLASSES = ({ disabled }: { disabled: boolean }) =>
   classNames(
@@ -179,9 +186,12 @@ function BasicResetButton({
 }
 
 export function Toolbar() {
+  const { sendRPCPacket } = useWebsocketAPI();
   const assignedTrackers = useAtomValue(assignedTrackersAtom);
   const { resetsSettings } = useResetsSettings();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [clearMountingConfirmation, setClearMountingConfirmation] =
+    useState(false);
 
   const splitMounting = resetsSettings?.mountingMethod === MountingMethod.POSE;
 
@@ -208,6 +218,25 @@ export function Toolbar() {
     };
   }, [assignedTrackers]);
 
+  useEffect(() => {
+    if (clearMountingConfirmation) {
+      const timeout = setTimeout(
+        () => setClearMountingConfirmation(false),
+        2000
+      );
+      return () => clearTimeout(timeout);
+    }
+  }, [clearMountingConfirmation]);
+
+  const clearMountingConfirmationAllowed = useMemo(() => {
+    return assignedTrackers.some(
+      ({ tracker }) =>
+        tracker.info &&
+        tracker.info.lastMountingMethod !== MountingMethod.UNKNOWN &&
+        tracker.info.lastMountingMethod !== MountingMethod.MANUAL
+    );
+  }, [assignedTrackers]);
+
   return (
     <>
       <div className="flex mobile:py-2 flex-col items-center bg-background-70 rounded-t-lg h-[var(--toolbar-h)] mr-2 xs:mt-2 mobile:mr-0">
@@ -225,13 +254,47 @@ export function Toolbar() {
                 variant="section-title"
                 id="toolbar-mounting_calibration"
               />
-              <IconButton
-                labelId="toolbar-mounting_calibration-pick_method"
-                className="fill-background-30 hover:fill-background-20 cursor-pointer"
-                onClick={() => setPickerOpen(true)}
-              >
-                <GearIcon size={18}></GearIcon>
-              </IconButton>
+              <div className="flex gap-1">
+                <IconButton
+                  labelId={
+                    clearMountingConfirmation
+                      ? 'toolbar-mounting_calibration-clear-confirm'
+                      : 'toolbar-mounting_calibration-clear'
+                  }
+                  disabled={!clearMountingConfirmationAllowed}
+                  className={classNames(
+                    'text-accent',
+                    clearMountingConfirmationAllowed
+                      ? 'cursor-pointer'
+                      : 'cursor-not-allowed',
+                    clearMountingConfirmationAllowed
+                      ? clearMountingConfirmation
+                        ? 'text-rose-500 hover:text-rose-300'
+                        : 'text-background-30 hover:text-background-20'
+                      : 'text-background-50'
+                  )}
+                  onClick={() => {
+                    if (clearMountingConfirmation) {
+                      sendRPCPacket(
+                        RpcMessage.ClearMountingResetRequest,
+                        new ClearMountingResetRequestT()
+                      );
+                      setClearMountingConfirmation(false);
+                    } else {
+                      setClearMountingConfirmation(true);
+                    }
+                  }}
+                >
+                  <ResetIcon size={18} />
+                </IconButton>
+                <IconButton
+                  labelId="toolbar-mounting_calibration-pick_method"
+                  className="fill-background-30 hover:fill-background-20 cursor-pointer"
+                  onClick={() => setPickerOpen(true)}
+                >
+                  <GearIcon size={18}></GearIcon>
+                </IconButton>
+              </div>
             </div>
 
             <div

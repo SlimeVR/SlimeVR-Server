@@ -1885,6 +1885,8 @@ preview-render_mode = Change rendering mode
 preview-reset_camera = Reset camera
 
 toolbar-mounting_calibration = Mounting Calibration
+toolbar-mounting_calibration-clear = Clear mounting calibration
+toolbar-mounting_calibration-clear-confirm = Really clear mounting calibration?
 toolbar-mounting_calibration-pick_method = Pick mounting method
 toolbar-mounting_calibration-default = Body
 toolbar-mounting_calibration-feet = Feet
