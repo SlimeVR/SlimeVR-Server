@@ -111,7 +111,7 @@ fun buildTestSkeleton(scope: CoroutineScope, userConfig: UserConfig = buildTestU
 	val initialBones: ComputedSkeleton = bodyPartMap()
 	buildBones(initialBones, context.state.value.boneInputs)
 	computed.tryEmit(initialBones)
-	val skeleton = Skeleton(context, computed, buildTestSettings(scope))
+	val skeleton = Skeleton(context, computed, buildTestSettings(scope), Skeleton.DEFAULT_HZ)
 	skeleton.startObserving()
 	return skeleton
 }

@@ -66,7 +66,7 @@ class HidPacketV3Test {
 		assertEquals(4, rssi.hidId)
 		assertEquals(-40, rssi.rssi)
 		val timeout = assertIs<HIDTimeout>(packets[2])
-		assertEquals(HID_TIME_UNKNOWN, timeout.secondsUntilTimeout)
+		assertEquals(HID_TIME_UNKNOWN, timeout.msUntilTimeout)
 	}
 
 	@Test

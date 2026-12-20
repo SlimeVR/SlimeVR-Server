@@ -258,7 +258,7 @@ class Skeleton(
 	fun startObserving() = context.observeAll(this)
 
 	companion object {
-		private const val DEFAULT_HZ = 500
+		const val DEFAULT_HZ = 500
 
 		fun create(scope: CoroutineScope, ctx: Phase1ContextProvider, waiter: PreciseWaiter, hz: Int = DEFAULT_HZ): Skeleton {
 			val settings = ctx.config.settings
