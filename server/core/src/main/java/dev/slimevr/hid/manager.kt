@@ -193,6 +193,7 @@ private suspend fun handleFrames(connection: HidConnection, receiver: HIDReceive
 	hello.cancelAndJoin()
 
 	val protocol = dongleInfo?.let { minOf(HID_PROTOCOL_V3, it.protocolVersion) } ?: HID_PROTOCOL_LEGACY
+	AppLogger.hid.info("Device ${receiver.context.state.value.serialNumber} set to protocol v$protocol")
 	receiver.observeProtocol(protocol)
 	launch { for (command in receiver.commands) send(command) }
 	if (dongleInfo != null) receiver.packetEvents.emit(dongleInfo)
@@ -215,10 +216,10 @@ private suspend fun awaitDongleInfo(frames: ReceiveChannel<ByteArray>): HIDDongl
 
 private fun basicDongleInfo(frame: ByteArray) = parseHIDBundleV3(frame).filterIsInstance<HIDDongleInfo.BasicDongleInfo>().firstOrNull()
 
-/** v2 device info (0) or register (255), which only a dongle on v2 sends. */
+/** v2 register (255), which only a dongle on v2 sends. */
 private fun isLegacyDeviceFrame(frame: ByteArray): Boolean {
 	val id = frame.getOrNull(0)?.toUByte()?.toInt()
-	return id == HIDPacketIdLegacy.DEVICE_INFO.id || id == HIDPacketIdLegacy.REGISTER.id
+	return id == HIDPacketIdLegacy.REGISTER.id
 }
 
 private suspend fun handleFrame(receiver: HIDReceiver, protocol: Int, frame: ByteArray) {
