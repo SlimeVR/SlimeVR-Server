@@ -87,13 +87,22 @@ sealed interface HIDDongleInfo : HIDSeqPacket {
 	}
 }
 
+enum class HIDTrackerListStatus(val value: UByte) {
+	DISCONNECTED(0u),
+	CONNECTED(1u);
+
+	companion object {
+		fun fromValue(value: UByte): HIDTrackerListStatus? = HIDTrackerListStatus.entries.firstOrNull { it.value == value }
+	}
+}
+
 data class HIDTrackerListEntry(
 	override val seq: Int,
 	override val hidId: Int,
 	val hwid: String,
 	val sensorCount: Int,
 	/** Firmware status byte; the enum it maps to is not defined by the proposal yet. */
-	val stateRaw: Int,
+	val status: HIDTrackerListStatus,
 ) : HIDTrackerPacket,
 	HIDSeqPacket {
 	companion object {
@@ -102,7 +111,7 @@ data class HIDTrackerListEntry(
 			hidId = readU8(data, i + 2),
 			hwid = decodeHwid(data, i + 3),
 			sensorCount = readU8(data, i + 11),
-			stateRaw = readU8(data, i + 12),
+			status = HIDTrackerListStatus.fromValue(readU8(data, i + 12).toUByte()) ?: HIDTrackerListStatus.DISCONNECTED,
 		)
 	}
 }
@@ -229,6 +238,8 @@ data class HIDSensorInfo(
 		)
 	}
 }
+
+
 
 data class HIDDeviceStateV3(
 	override val seq: Int,
