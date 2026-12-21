@@ -51,12 +51,12 @@ internal suspend fun registerHidDevice(
 	return deviceId
 }
 
-/** Creates or finds the [Tracker] for an already-registered HID device and links it to [hidId]. */
-internal fun ensureHidTracker(receiver: HIDReceiver, hidId: Int, deviceId: Int, imuType: ImuType? = null): Tracker? {
+/** Creates or finds the [Tracker] for an already-registered HID device and links it to [sensorId]. */
+internal fun ensureHidTracker(receiver: HIDReceiver, sensorId: Int, deviceId: Int, imuType: ImuType? = null): Tracker? {
 	val deviceState = receiver.appContext.server.getDevice(deviceId)?.context?.state?.value ?: return null
 	val hardwareId = hidTrackerHardwareId(deviceState.address)
 
-	val tracker = receiver.getTracker(hidId)
+	val tracker = receiver.getTracker(sensorId)
 		?: receiver.appContext.server.context.state.value.trackers.values
 			.find { it.context.state.value.hardwareId == hardwareId && it.context.state.value.origin == DeviceOrigin.HID }
 		?: run {
@@ -74,6 +74,6 @@ internal fun ensureHidTracker(receiver: HIDReceiver, hidId: Int, deviceId: Int, 
 			newTracker.context.dispatch(TrackerActions.SetStatus(TrackerStatus.OK))
 			newTracker
 		}
-	receiver.context.dispatch(HIDReceiverActions.TrackerRegistered(hidId, tracker.context.state.value.id))
+	receiver.context.dispatch(HIDReceiverActions.TrackerRegistered(sensorId, tracker.context.state.value.id))
 	return tracker
 }
