@@ -57,8 +57,8 @@ private fun readFramedMessages(channel: SocketChannel) = flow {
 			emit(frame)
 		}
 	} catch (e: SocketException) {
-		AppLogger.ipc.warn("Exception on socket: ${e.message}")
-	} catch (e: ClosedByInterruptException) {
+		AppLogger.ipc.warn("Exception reading from socket: ${e.message}")
+	} catch (_: ClosedByInterruptException) {
 		AppLogger.ipc.info("Socket read interrupted, dropping connection")
 	}
 }
@@ -120,7 +120,7 @@ private suspend fun acceptUnixClients(
 			while (isActive) {
 				val client = try {
 					runInterruptible { server.accept() }
-				} catch (e: ClosedByInterruptException) {
+				} catch (_: ClosedByInterruptException) {
 					break
 				}
 				AppLogger.ipc.info("$name client connected")
@@ -135,7 +135,7 @@ private suspend fun acceptUnixClients(
 						AppLogger.ipc.info("$name client disconnected")
 						try {
 							client.close()
-						} catch (ignored: IOException) {
+						} catch (_: IOException) {
 						}
 					}
 				}

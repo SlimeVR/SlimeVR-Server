@@ -32,8 +32,6 @@ val DRIVER_SUPPORTED_BONES = setOf(
 	BodyPart.RIGHT_UPPER_LEG,
 	BodyPart.LEFT_FOOT,
 	BodyPart.RIGHT_FOOT,
-	BodyPart.LEFT_SHOULDER,
-	BodyPart.RIGHT_SHOULDER,
 	BodyPart.LEFT_HAND,
 	BodyPart.RIGHT_HAND,
 )
@@ -51,8 +49,6 @@ class DriverOutgoingTrackersBehaviour(
 			BodyPart.RIGHT_UPPER_LEG to setOf(BodyPart.RIGHT_UPPER_LEG),
 			BodyPart.LEFT_FOOT to setOf(BodyPart.LEFT_FOOT, BodyPart.LEFT_LOWER_LEG),
 			BodyPart.RIGHT_FOOT to setOf(BodyPart.RIGHT_FOOT, BodyPart.RIGHT_LOWER_LEG),
-			BodyPart.LEFT_SHOULDER to setOf(BodyPart.LEFT_SHOULDER, BodyPart.LEFT_UPPER_ARM, BodyPart.LEFT_LOWER_ARM),
-			BodyPart.RIGHT_SHOULDER to setOf(BodyPart.RIGHT_SHOULDER, BodyPart.RIGHT_UPPER_ARM, BodyPart.RIGHT_LOWER_ARM),
 			BodyPart.LEFT_UPPER_ARM to setOf(BodyPart.LEFT_UPPER_ARM, BodyPart.LEFT_SHOULDER, BodyPart.LEFT_LOWER_ARM),
 			BodyPart.RIGHT_UPPER_ARM to setOf(BodyPart.RIGHT_UPPER_ARM, BodyPart.RIGHT_SHOULDER, BodyPart.RIGHT_LOWER_ARM),
 			BodyPart.LEFT_HAND to setOf(BodyPart.LEFT_HAND, BodyPart.LEFT_LOWER_ARM),

@@ -2,7 +2,6 @@ package dev.slimevr.trackingchecklist
 
 import dev.slimevr.VRServer
 import dev.slimevr.config.Settings
-import dev.slimevr.device.DeviceState
 import dev.slimevr.networkprofile.NetworkProfileManager
 import dev.slimevr.resets.ResetBodyParts
 import dev.slimevr.resets.ResetsManager
@@ -87,16 +86,16 @@ internal fun trackerStatesFlow(server: VRServer): Flow<List<ChecklistTracker>> =
 
 class HMDCheckBehaviour(private val trackerStates: StateFlow<List<ChecklistTracker>>) : TrackingChecklistBehaviourType {
 	private fun computeStep(trackers: List<ChecklistTracker>): TrackingChecklistStep {
-		val hmdTracker = trackers.firstOrNull { tracker -> tracker.isHmd }
-		val isAssigned = hmdTracker?.bodyPart == BodyPart.HEAD
+		val hmdTracker = trackers.filter { tracker -> tracker.isHmd }
+		val isAssigned = hmdTracker.any { it.bodyPart == BodyPart.HEAD }
 		return TrackingChecklistStep(
 			valid = isAssigned,
-			enabled = hmdTracker != null,
+			enabled = hmdTracker.isNotEmpty(),
 			ignorable = true,
 			visibility = TrackingChecklistStepVisibility.WHEN_INVALID,
-			extraData = if (hmdTracker != null && !isAssigned) {
+			extraData = if (hmdTracker.isNotEmpty() && !isAssigned) {
 				TrackingChecklistUnassignedHMD(
-					trackerId = hmdTracker.id.toUShort(),
+					trackerId = hmdTracker.first().id.toUShort(),
 				)
 			} else {
 				null
@@ -184,8 +183,6 @@ class SteamVRHandsCheckBehaviour(
 			routes: Routes,
 			driverConnected: Boolean,
 		): TrackingChecklistStep {
-			// The skeleton computes a hand bone from the arm chain, so routing one sends a hand
-			// tracker to SteamVR whether or not the user wears anything on that hand.
 			val handsSentToDriver = HAND_BONES.any { hand -> routes[hand]?.contains(RoutingOutput.DRIVER) == true }
 			val handTrackers = trackers.filter { tracker -> tracker.bodyPart in HAND_BONES }
 			// Controllers reach us back through the driver, anything else on a hand is a

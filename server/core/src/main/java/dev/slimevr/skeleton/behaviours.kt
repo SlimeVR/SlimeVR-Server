@@ -75,6 +75,8 @@ class LocalizerResetBehaviour(val settings: Settings) : SkeletonBehaviour {
  */
 class YouSpinMeRightRoundBehaviour(val inputHz: Int = 100, val speed: Float = 1f, val randomPacketLoss: Float = 0f, val constantPacketLoss: Float = 0f, val sendPosition: Boolean = false) : SkeletonBehaviour {
 	override fun observe(receiver: Skeleton) {
+		println("YouSpinMeRightRoundBehaviour sending fake bone data for simulation.")
+
 		receiver.context.scope.launch {
 			val interval = (millisecondsInSecond / inputHz.toFloat()).toLong().milliseconds
 			val startTime = timeSource.markNow()
@@ -90,7 +92,6 @@ class YouSpinMeRightRoundBehaviour(val inputHz: Int = 100, val speed: Float = 1f
 				receiver.context.dispatch(
 					SkeletonActions.SetBonePose(
 						BodyPart.LOWER_CHEST,
-						Vector3.ZERO,
 						Quaternion.fromRotationVector(Vector3(cos(elapsed), sin(elapsed), 0f)),
 						Vector3.ZERO,
 						null,
@@ -99,7 +100,6 @@ class YouSpinMeRightRoundBehaviour(val inputHz: Int = 100, val speed: Float = 1f
 				receiver.context.dispatch(
 					SkeletonActions.SetBonePose(
 						BodyPart.LEFT_LOWER_LEG,
-						Vector3.ZERO,
 						Quaternion.fromRotationVector(Vector3(cos(elapsed + 1000), sin(elapsed + 1000), 0f)),
 						Vector3.ZERO,
 						null,
@@ -114,7 +114,6 @@ class YouSpinMeRightRoundBehaviour(val inputHz: Int = 100, val speed: Float = 1f
 					receiver.context.dispatch(
 						SkeletonActions.SetBonePose(
 							BodyPart.HEAD,
-							Vector3.ZERO,
 							Quaternion.IDENTITY,
 							Vector3.ZERO,
 							Vector3(circleX, state.skeletonHeight + jumpHeight, circleZ),
@@ -299,7 +298,7 @@ class ComputedSkeletonBehaviour(
 
 								// If head changed position, set the new position in state (for Localizer).
 								if (bodyPart == BodyPart.HEAD && !boneInput.isPositionActive && boneInput.position != previous?.position) {
-									receiver.context.dispatch(SkeletonActions.SetBonePose(BodyPart.HEAD, Vector3.ZERO, null, null, boneInput.position, false))
+									receiver.context.dispatch(SkeletonActions.SetBonePose(BodyPart.HEAD, null, null, boneInput.position, false))
 								}
 							}
 							// Inputs changed; re-run FK

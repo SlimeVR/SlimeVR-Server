@@ -178,13 +178,20 @@ export function captureServerExit(
   const eventId = Sentry.captureMessage('server_exit_nonzero', {
     ...serverScope,
     level: 'error',
-    extra: { code, signal, outputTail },
+    tags: { code, signal },
+    extra: { outputTail },
   });
   lastServerFailure = { eventId, code, signal, outputTail };
 }
 
 export function sendCrashReport(kind: CrashReportKind) {
-  if (!Sentry.isInitialized()) return false;
+  if (!Sentry.isInitialized()) {
+    logger.warn(
+      { kind },
+      'Tried to send Sentry crash report before Sentry has initialised'
+    );
+    return false;
+  }
   const failure = lastServerFailure;
   Sentry.withScope((scope) => {
     scope.setTag(USER_REQUESTED_TAG, 'true');
@@ -192,10 +199,16 @@ export function sendCrashReport(kind: CrashReportKind) {
       event_id: failure?.eventId,
       message: failure ? 'server_exit_nonzero' : `server_${kind}`,
       level: 'error',
-      tags: serverScope.tags,
-      extra: failure
-        ? { code: failure.code, signal: failure.signal, outputTail: failure.outputTail }
-        : { outputTail: serverOutputTail() },
+      tags: failure
+        ? {
+            ...serverScope.tags,
+            code: failure.code,
+            signal: failure.signal,
+          }
+        : serverScope.tags,
+      extra: {
+        outputTail: failure?.outputTail ?? serverOutputTail(),
+      },
     });
   });
   return true;

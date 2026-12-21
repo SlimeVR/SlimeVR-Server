@@ -53,6 +53,9 @@ linux:
       to: "."
     - from: "./resources/firewall"
       to: "firewall"
+    # Exists in CI when building for AppImage
+    - from: "./resources/jre"
+      to: "jre"
   icon: "./resources/icons"
 
 deb:

@@ -52,6 +52,7 @@ import { UpperArmIcon } from '@/components/commons/icon/UpperArmIcon';
 import { Tooltip } from '@/components/commons/Tooltip';
 import { WarningBox } from '@/components/commons/TipBox';
 import { HandsWarningModal } from './components/HandsWarningModal';
+import { useSettingsDefaults } from '@/hooks/settings-defaults';
 
 const OUTPUT_LABEL_ID: Record<number, string> = {
   [RoutingOutput.DRIVER]: 'settings-routing-output-driver',
@@ -398,6 +399,7 @@ export function BoneRoutingSettings() {
   const { currentLocales } = useLocaleConfig();
   const { sendRPCPacket, useRPCPacket, useConnectedEffect } = useWebsocketAPI();
   const [settings, setSettings] = useState(new BoneRoutingSettingsResponseT());
+  const defaults = useSettingsDefaults().boneRouting;
 
   const [automatic, setAutomatic] = useState(true);
   const [routes, setRoutes] = useState<RouteMap>(new Map());
@@ -608,6 +610,10 @@ export function BoneRoutingSettings() {
             <SettingRow
               setting={groups.mode.rows.automatic}
               controlId="routing-automatic"
+              reset={{
+                modified: automatic != defaults.automatic,
+                onReset: () => setMode(defaults.automatic),
+              }}
               control={
                 <CheckboxInternal
                   variant="toggle"

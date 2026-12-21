@@ -10,6 +10,7 @@ import io.github.axisangles.ktmath.Vector3
 import solarxr_protocol.datatypes.BodyPart
 import kotlin.enums.enumEntries
 import kotlin.math.abs
+import kotlin.math.pow
 
 // At this default value, the user's spine should behave as we meant it to.
 const val DEFAULT_SPINE_UPPER_LOWER = 0.5f
@@ -42,9 +43,9 @@ private val SPINE_SOURCE_RELIABILITY = arrayOf(
 		SpineSource.UPPER_CHEST to Reliability(-11.5f, -20f), // Itself
 		// To
 		SpineSource.LOWER_CHEST to Reliability(-6f, -15f, 0f),
-		SpineSource.UPPER_WAIST to Reliability(1.5f, 4f, 0.4f),
+		SpineSource.UPPER_WAIST to Reliability(1.5f, 4f, 0.44f),
 		SpineSource.LOWER_WAIST to Reliability(2f, 5f, 0.4f),
-		SpineSource.HIP to Reliability(4f, 6.25f, 0.3f),
+		SpineSource.HIP to Reliability(4f, 6.25f, 0.4f),
 		SpineSource.UPPER_LEGS to Reliability(4f, 5f),
 	),
 	SpineSource.LOWER_CHEST to arrayOf(
@@ -52,9 +53,9 @@ private val SPINE_SOURCE_RELIABILITY = arrayOf(
 		SpineSource.UPPER_CHEST to Reliability(-18f, 40f),
 		SpineSource.LOWER_CHEST to Reliability(30f), // Itself
 		// To
-		SpineSource.UPPER_WAIST to Reliability(1.5f, 10f, 0.4f),
+		SpineSource.UPPER_WAIST to Reliability(1.5f, 10f, 0.44f),
 		SpineSource.LOWER_WAIST to Reliability(2f, 8f, 0.4f),
-		SpineSource.HIP to Reliability(4f, 7.25f, 0.3f),
+		SpineSource.HIP to Reliability(4f, 7.25f, 0.4f),
 		SpineSource.UPPER_LEGS to Reliability(4f, 6f),
 	),
 	SpineSource.UPPER_WAIST to arrayOf(
@@ -64,7 +65,7 @@ private val SPINE_SOURCE_RELIABILITY = arrayOf(
 		SpineSource.UPPER_WAIST to Reliability(40f), // Itself
 		// To
 		SpineSource.LOWER_WAIST to Reliability(16f, 18f, 0.85f),
-		SpineSource.HIP to Reliability(4.5f, 13.5f, 0.85f),
+		SpineSource.HIP to Reliability(4.5f, 13.5f, 0.88f),
 		SpineSource.UPPER_LEGS to Reliability(0.25f, 12f),
 	),
 	SpineSource.LOWER_WAIST to arrayOf(
@@ -74,7 +75,7 @@ private val SPINE_SOURCE_RELIABILITY = arrayOf(
 		SpineSource.UPPER_WAIST to Reliability(25f),
 		SpineSource.LOWER_WAIST to Reliability(38f), // Itself
 		// To
-		SpineSource.HIP to Reliability(5.25f, 13f, 0.85f),
+		SpineSource.HIP to Reliability(5.25f, 13f, 0.88f),
 		SpineSource.UPPER_LEGS to Reliability(1.75f, 11f),
 	),
 	SpineSource.HIP to arrayOf(
@@ -83,7 +84,7 @@ private val SPINE_SOURCE_RELIABILITY = arrayOf(
 		SpineSource.LOWER_CHEST to Reliability(9.75f, 9.25f),
 		SpineSource.UPPER_WAIST to Reliability(13f, 20f),
 		SpineSource.LOWER_WAIST to Reliability(14f, 30f),
-		SpineSource.HIP to Reliability(38f, 60f, 0.9f), // Itself
+		SpineSource.HIP to Reliability(38f, 60f), // Itself
 		// To
 		SpineSource.UPPER_LEGS to Reliability(7f, 17f),
 	),
@@ -133,38 +134,49 @@ private fun buildFromTo(sourceActive: Map<SpineSource, Boolean>) = SPINE_SOURCE_
 	spineSource to (from to to)
 }
 
-// Higher value makes it so attitude is less prioritized
-const val ATTITUDE_MIN = 0.3f
+// Too high or too low will make roll priority too snappy or not strong enough
+const val ROLL_MULTIPLIER = 16f
+const val REST_MULTIPLIER = 10f
+
+// Higher value makes it so local rotation is less prioritized
+const val ANGLE_MIN = 3f
+
+// How much to not prioritize a tracker with roll rotation
+const val ROLL_POW = 1.8f
 
 /**
- * Prioritize the rotation with the lowest attitude to prevent one thigh driving the whole spine by itself.
- * TODO to improve this even more for cases like crossing legs while sitting down, we need to use the rotation delta
- *  from the From. E.g: when using Upper Chest + Upper Legs, need to use delta from each Upper Leg to Upper Chest.
- *  This would allow us to apply different weights to forward (x-axis) rotation and side (z-axis rotation).
+ * Prioritize the rotation with the smallest local rotation to prevent one thigh driving the whole spine by itself.
  */
-private fun attitudeWeightedAverageRotation(inputSkeleton: InputSkeleton, bodyParts: Array<BodyPart> = arrayOf()): Quaternion? {
+private fun localWeightedAverageRotation(inputSkeleton: InputSkeleton, bodyParts: Array<BodyPart>, parentRotation: Quaternion): Quaternion? {
 	val rotationsToAverage = inputSkeleton.values.filter { it.bodyPart in bodyParts }.map { it.rotation }
-	if (rotationsToAverage.count() <= 1) return rotationsToAverage.firstOrNull()
-	// TODO should SpineSource's parameter be a Pair with a nullable second argument?
-	if (rotationsToAverage.count() > 2) error("attitudeWeightedAverageRotation only works with 2 rotations max")
+	val numRotations = rotationsToAverage.count()
+	if (numRotations <= 1) return rotationsToAverage.firstOrNull()
 
-	val attitudeLengthSum = rotationsToAverage.sumOf { ATTITUDE_MIN + (it.eulerHeading().inv() * it).angleQ().toDouble() }.toFloat()
+	// Precompute local angles "lengths" of rotations, weighted so that roll counts more
+	val localLengths = rotationsToAverage.map {
+		val local = it.localAbout(parentRotation)
+		val roll = local.project(Vector3.POS_Z).unit()
+		val rest = local / roll
+		ANGLE_MIN + (roll.angleQ() * ROLL_MULTIPLIER).pow(ROLL_POW) + (rest.angleQ() * REST_MULTIPLIER)
+	}
+	val localLengthsSum = localLengths.sum()
+	val nbDivider = (numRotations - 1f)
 	return rotationsToAverage
-		.fold(Quaternion.ZERO) { acc, rotation ->
-			// This only works for 2 rotations, but we don't have any case with >2 anyways
-			val ratio = abs(1 - ((ATTITUDE_MIN + (rotation.eulerHeading().inv() * rotation).angleQ()) / attitudeLengthSum))
+		.foldIndexed(Quaternion.ZERO) { i, acc, rotation ->
+			// Use the inverse ratio of the angle, accounting for the number of rotations
+			val ratio = abs(1f - (localLengths[i] / localLengthsSum)) / nbDivider
 			acc + (rotation * ratio)
 		}.unit()
 }
 
-private fun weightedAverageRotation(sources: List<SpineSource>, reliabilities: Map<SpineSource, Reliability>, boneInputs: InputSkeleton): Quaternion {
+private fun weightedAverageRotation(sources: List<SpineSource>, reliabilities: Map<SpineSource, Reliability>, boneInputs: InputSkeleton, fromRotation: Quaternion?): Quaternion {
 	var accProportion = 0f
 	return sources.foldIndexed(Quaternion.ZERO) { i, acc, fromSource ->
-		val rotation = attitudeWeightedAverageRotation(boneInputs, fromSource.parts)
+		val rotation = localWeightedAverageRotation(boneInputs, fromSource.parts, fromRotation ?: Quaternion.IDENTITY)
 		if (rotation != null) {
 			val proportion = if (i + 1 == sources.count()) {
 				// Use all the remaining
-				1 - accProportion
+				1f - accProportion
 			} else {
 				reliabilities[fromSource]?.proportion ?: error("No proportion found for $fromSource")
 			}
@@ -186,7 +198,7 @@ private fun weightedAverageReliability(sources: List<SpineSource>, reliabilities
 
 		val proportion = if (i + 1 == sources.count()) {
 			// Use all the remaining
-			1 - accProportion
+			1f - accProportion
 		} else {
 			reliabilities[source]?.proportion ?: error("No proportion found for $source")
 		}
@@ -227,22 +239,22 @@ private fun interpolateRatio(fromUpperToLower: Float, curvature: Float, fromReli
 private fun interpolateForwardSide(fromRotation: Quaternion, toRotation: Quaternion, forwardRatio: Float, sideRatio: Float?): Quaternion {
 	if (sideRatio == null) return fromRotation.interpQ(toRotation, forwardRatio)
 
-	// Work with the rotation delta to avoid axes being ambiguous
-	val delta = fromRotation.inv() * toRotation
+	// Work with the local rotation to avoid axes being ambiguous
+	val local = toRotation.localAbout(fromRotation)
 
-	// Decompose the delta into its twist (forward) and swing (remaining/sides) along the x-axis
-	val forward = delta.project(Vector3.POS_X).unit()
-	val side = delta / forward
+	// Decompose the local rotation into its twist (forward) and swing (remaining/sides) along the x-axis
+	val forward = local.project(Vector3.POS_X).unit()
+	val side = local / forward
 
-	// Scale each axis of the delta with our ratios
+	// Scale each axis of the local rotation with our ratios
 	val scaledForward = forward.pow(forwardRatio)
 	val scaledSide = side.pow(sideRatio)
 
-	// Recompose the delta. We removed formward from delta to get side, so we must add forward to side back.
-	val scaledDelta = scaledSide * scaledForward
+	// Recompose the local rotation. We removed forward from local rotation to get side, so we must add forward to side back.
+	val scaledLocal = scaledSide * scaledForward
 
-	// Return scaled delta applied to From rotation
-	return fromRotation * scaledDelta
+	// Return scaled local rotation applied to From rotation
+	return scaledLocal.globalAbout(fromRotation)
 }
 
 /**
@@ -271,9 +283,9 @@ class SpineInputProcessor(val settings: Settings) : SkeletonInputProcessor {
 			if (to.isEmpty()) continue // Nothing to interpolate with
 
 			// Determine the sources used for getting rotation
-			val fromRotationSources = from.ifEmpty { to }
+			val fromRotationSources = from.ifEmpty { listOf(to.first()) }
 			val fromReliabilitySources = from.ifEmpty { listOf(spineSource) }
-			val toSources = if (from.isNotEmpty()) to else to.flatMap { fromTo[it]?.second ?: continue@loop }
+			val toSources = if (from.isNotEmpty()) to else fromTo[to.first()]?.second ?: continue@loop
 			if (toSources.isEmpty()) continue
 
 			// Get From and To's weighted average reliabilities
@@ -281,8 +293,8 @@ class SpineInputProcessor(val settings: Settings) : SkeletonInputProcessor {
 			val (toForwardReliability, toSideReliability) = weightedAverageReliability(toSources, reliabilities)
 
 			// Get From and To's weighted average rotations
-			val fromRotation = weightedAverageRotation(fromRotationSources, reliabilities, boneInputs)
-			val toRotation = weightedAverageRotation(toSources, reliabilities, boneInputs)
+			val fromRotation = weightedAverageRotation(fromRotationSources, reliabilities, boneInputs, null)
+			val toRotation = weightedAverageRotation(toSources, reliabilities, boneInputs, fromRotation)
 
 			// We are interpolating as-if we were the To if From is empty
 			val sourceActive = bone.isRotationActive || from.isEmpty()
