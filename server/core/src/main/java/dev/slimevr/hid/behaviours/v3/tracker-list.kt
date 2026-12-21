@@ -25,14 +25,16 @@ class HIDTrackerListBehaviour : HIDReceiverBehaviour {
 				return@on
 			}
 
-			registerHidDevice(
-				receiver,
-				packet.hidId,
-				packet.hwid,
-				protocolVersion = HID_PROTOCOL_V3,
-				sensorCount = packet.sensorCount,
-			)
-			receiver.sendCommand(encodeTrackerHello(packet.hidId))
+			if (packet.stateRaw != 0) {
+				registerHidDevice(
+					receiver,
+					packet.hidId,
+					packet.hwid,
+					protocolVersion = HID_PROTOCOL_V3,
+					sensorCount = packet.sensorCount,
+				)
+				receiver.sendCommand(encodeTrackerHello(packet.hidId))
+			}
 		}.launchIn(receiver.context.scope)
 	}
 }
