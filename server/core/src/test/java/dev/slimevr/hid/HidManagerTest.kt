@@ -61,12 +61,18 @@ private class FakeHidConnection(private val onClose: () -> Unit) : HidConnection
 }
 
 private fun dongleInfoFrame(dataType: Int, payload: ByteArray = ByteArray(0)): ByteArray {
-	val frame = ByteArray(16)
+	val frame = ByteArray(HID_REPORT_SIZE)
 	frame[1] = HIDPacketIdV3.DONGLE_INFO.id.toByte()
 	frame[2] = dataType.toByte()
 	frame[3] = payload.size.toByte()
 	payload.copyInto(frame, 4)
 	return frame
+}
+
+private fun basicDongleInfoFrame(): ByteArray {
+	val payload = ByteArray(13)
+	payload[12] = HID_PROTOCOL_V3.toByte()
+	return dongleInfoFrame(dataType = 1, payload = payload)
 }
 
 private class FakeHidTransport : HidTransport {
@@ -118,8 +124,12 @@ class HidManagerTest {
 		assertEquals("DONGLE1", dongle.context.state.value.serialNumber)
 		assertEquals(DongleStatus.CONNECTED, dongle.context.state.value.status)
 
-		fake.connections.getValue(PATH).frames += registerFrame(3, 0xAABBCCDDEEFFL)
-		advanceTimeBy(500)
+		val connection = fake.connections.getValue(PATH)
+		connection.frames += registerFrame(3, 0xAABBCCDDEEFFL)
+		advanceTimeBy(1_500)
+		// Frames from the legacy window are skipped, so registration comes from the next one
+		connection.frames += registerFrame(3, 0xAABBCCDDEEFFL)
+		advanceTimeBy(300)
 
 		assertEquals("AABBCCDDEEFF", dongle.context.state.value.devices[3]?.address)
 	}
@@ -208,6 +218,7 @@ class HidManagerTest {
 		val connection = fake.connections.getValue(PATH)
 		assertEquals(HIDPacketIdV3.HELLO_DONGLE.id, connection.writes.first()[1].toUByte().toInt())
 
+		connection.frames += basicDongleInfoFrame()
 		connection.frames += dongleInfoFrame(dataType = 2, payload = "Butterfly".encodeToByteArray())
 		advanceTimeBy(300)
 
@@ -218,20 +229,81 @@ class HidManagerTest {
 	}
 
 	@Test
-	fun `wires the legacy behaviours when the first frame is not a 205`() = runTest {
+	fun `wires the legacy behaviours when no 205 follows a v2 frame within the window`() = runTest {
 		val fake = FakeHidTransport()
 		fake.present[PATH] = descriptor(PATH, RECEIVER_PID, "DONGLE1")
 
 		val harness = startHidManager(fake, backgroundScope)
 		advanceTimeBy(100)
 
-		fake.connections.getValue(PATH).frames += registerFrame(3, 0xAABBCCDDEEFFL)
+		val connection = fake.connections.getValue(PATH)
+		connection.frames += registerFrame(3, 0xAABBCCDDEEFFL)
+		advanceTimeBy(1_500)
+		connection.frames += registerFrame(3, 0xAABBCCDDEEFFL)
 		advanceTimeBy(300)
 
 		val dongle = dongles(harness.server).single()
 		assertEquals(HID_PROTOCOL_LEGACY, dongle.context.state.value.protocolVersion)
 		// legacyBehaviours() got observed: HIDRegistrationBehaviour handled the type-255 frame
 		assertEquals("AABBCCDDEEFF", dongle.context.state.value.devices[3]?.address)
+	}
+
+	@Test
+	fun `resends server hello until the dongle answers`() = runTest {
+		val fake = FakeHidTransport()
+		fake.present[PATH] = descriptor(PATH, RECEIVER_PID, "DONGLE1")
+
+		startHidManager(fake, backgroundScope)
+		advanceTimeBy(1_100)
+
+		val connection = fake.connections.getValue(PATH)
+		fun hellos() = connection.writes.count { it[1].toUByte().toInt() == HIDPacketIdV3.HELLO_DONGLE.id }
+		assertEquals(3, hellos())
+
+		connection.frames += basicDongleInfoFrame()
+		connection.frames += dongleInfoFrame(dataType = 2, payload = "Butterfly".encodeToByteArray())
+		advanceTimeBy(300)
+		val answered = hellos()
+		advanceTimeBy(2_000)
+
+		assertEquals(answered, hellos())
+	}
+
+	@Test
+	fun `settles v3 when a 205 arrives inside the legacy window`() = runTest {
+		val fake = FakeHidTransport()
+		fake.present[PATH] = descriptor(PATH, RECEIVER_PID, "DONGLE1")
+
+		val harness = startHidManager(fake, backgroundScope)
+		advanceTimeBy(100)
+
+		val connection = fake.connections.getValue(PATH)
+		connection.frames += registerFrame(3, 0xAABBCCDDEEFFL)
+		advanceTimeBy(500)
+		connection.frames += basicDongleInfoFrame()
+		connection.frames += dongleInfoFrame(dataType = 2, payload = "Butterfly".encodeToByteArray())
+		advanceTimeBy(1_500)
+
+		val dongle = dongles(harness.server).single()
+		assertEquals(HID_PROTOCOL_V3, dongle.context.state.value.protocolVersion)
+		// The v2 frame from before the hello is skipped
+		assertEquals(null, dongle.context.state.value.devices[3])
+	}
+
+	@Test
+	fun `skips frames that say nothing about the protocol`() = runTest {
+		val fake = FakeHidTransport()
+		fake.present[PATH] = descriptor(PATH, RECEIVER_PID, "DONGLE1")
+
+		val harness = startHidManager(fake, backgroundScope)
+		advanceTimeBy(100)
+
+		val rotation = ByteArray(16)
+		rotation[0] = HIDPacketIdLegacy.ROTATION.id.toByte()
+		fake.connections.getValue(PATH).frames += rotation
+		advanceTimeBy(2_000)
+
+		assertEquals(null, dongles(harness.server).single().context.state.value.protocolVersion)
 	}
 
 	@Test
@@ -242,6 +314,7 @@ class HidManagerTest {
 		val harness = startHidManager(fake, backgroundScope)
 		advanceTimeBy(100)
 
+		fake.connections.getValue(PATH).frames += basicDongleInfoFrame()
 		fake.connections.getValue(PATH).frames += dongleInfoFrame(dataType = 2, payload = "First".encodeToByteArray())
 		advanceTimeBy(300)
 		val dongle = dongles(harness.server).single()
@@ -252,6 +325,7 @@ class HidManagerTest {
 		fake.present["/dev/hidraw1"] = descriptor("/dev/hidraw1", RECEIVER_PID, "DONGLE1")
 		advanceTimeBy(4_000)
 
+		fake.connections.getValue("/dev/hidraw1").frames += basicDongleInfoFrame()
 		fake.connections.getValue("/dev/hidraw1").frames += dongleInfoFrame(dataType = 2, payload = "Second".encodeToByteArray())
 		advanceTimeBy(300)
 

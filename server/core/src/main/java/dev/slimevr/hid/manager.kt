@@ -9,20 +9,31 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import solarxr_protocol.data_feed.dongle_data.DongleStatus
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 val HID_POLL_INTERVAL = 3.seconds
 const val HID_READ_BUFFER_SIZE = 64
 const val HID_READ_TIMEOUT_MS = 100
 const val HID_STALL_READS = 100
+val HID_HELLO_INTERVAL = 500.milliseconds
+val HID_LEGACY_WINDOW = 1.seconds
 
 private data class ActiveReceiver(val job: Job, val receiver: HIDReceiver)
 
@@ -44,8 +55,7 @@ fun runHidManager(appContext: AppContextProvider, transport: HidTransport, scope
 					active.entries.filter { !it.value.job.isActive }.map { it.key }
 				for (key in toRemove) {
 					val entry = active.remove(key) ?: continue
-					entry.job.cancel()
-					entry.job.join()
+					entry.job.cancelAndJoin()
 					AppLogger.hid.info("HID device removed: $key")
 				}
 
@@ -108,37 +118,20 @@ fun runHidManager(appContext: AppContextProvider, transport: HidTransport, scope
 			// Stop every in-flight native read before the transport tears its backend down, so we
 			// never call hid_exit() while another thread is still inside hid_read()/hid_close().
 			withContext(NonCancellable) {
-				for ((job) in active.values) {
-					job.cancel()
-					job.join()
-				}
+				for ((job) in active.values) job.cancelAndJoin()
 				transport.shutdown()
 			}
 		}
 	}
 }
 
-private suspend fun handlePacket(receiver: HIDReceiver, protocol: Int, buffer: ByteArray, read: Int) {
-	val packets = if (protocol >= HID_PROTOCOL_V3) {
-		parseHIDBundleV3(buffer, read)
-	} else {
-		parseLegacyHIDPackets(buffer, read)
-	}
-	packets.forEach {
-		receiver.packetEvents.emit(it)
-	}
-}
-
 private suspend fun readDevice(connection: HidConnection, receiver: HIDReceiver, stallReads: Int?) {
 	try {
 		coroutineScope {
-			val writer = launch {
-				var seq = 0
-				sendHidCommand(connection, encodeHelloDongle(), (seq++).toUByte())
-				for (packet in receiver.commands) sendHidCommand(connection, packet, (seq++).toUByte())
-			}
-			readReports(connection, receiver, stallReads)
-			writer.cancel()
+			val frames = Channel<ByteArray>()
+			launch { handleFrames(connection, receiver, frames) }
+			readFrames(connection, receiver, stallReads, frames)
+			coroutineContext.cancelChildren()
 		}
 	} finally {
 		withContext(NonCancellable) {
@@ -148,12 +141,9 @@ private suspend fun readDevice(connection: HidConnection, receiver: HIDReceiver,
 	}
 }
 
-private suspend fun readReports(connection: HidConnection, receiver: HIDReceiver, stallReads: Int?) {
+private suspend fun readFrames(connection: HidConnection, receiver: HIDReceiver, stallReads: Int?, frames: SendChannel<ByteArray>) {
 	val buffer = ByteArray(HID_READ_BUFFER_SIZE)
 	var emptyReads = 0
-
-	var protocol: Int? = null
-	val helloTime = System.currentTimeMillis()
 
 	while (currentCoroutineContext().isActive) {
 		val read = try {
@@ -173,20 +163,7 @@ private suspend fun readReports(connection: HidConnection, receiver: HIDReceiver
 
 			read > 0 -> {
 				emptyReads = 0
-				if (protocol == null) {
-					val newProtocol = when {
-						buffer[1].toUByte().toInt() == HIDPacketIdV3.DONGLE_INFO.id -> buffer[16].toUByte().toInt()
-						helloTime + 1000 < System.currentTimeMillis() -> HID_PROTOCOL_LEGACY
-						else -> null
-					}
-					if (newProtocol != null) {
-						protocol = newProtocol
-						receiver.observeProtocol(protocol)
-						handlePacket(receiver, protocol, buffer, read)
-					}
-				} else {
-					handlePacket(receiver, protocol, buffer, read)
-				}
+				frames.send(buffer.copyOf(read))
 			}
 
 			// A timeout with no data: the read already blocked, so just go again, unless the
@@ -200,4 +177,51 @@ private suspend fun readReports(connection: HidConnection, receiver: HIDReceiver
 			}
 		}
 	}
+}
+
+private suspend fun handleFrames(connection: HidConnection, receiver: HIDReceiver, frames: ReceiveChannel<ByteArray>) = coroutineScope {
+	var seq = 0
+	suspend fun send(command: ByteArray) = sendHidCommand(connection, command, (seq++).toUByte())
+
+	val hello = launch {
+		while (isActive) {
+			send(encodeHelloDongle())
+			delay(HID_HELLO_INTERVAL)
+		}
+	}
+	val dongleInfo = awaitDongleInfo(frames)
+	hello.cancelAndJoin()
+
+	val protocol = dongleInfo?.let { minOf(HID_PROTOCOL_V3, it.protocolVersion) } ?: HID_PROTOCOL_LEGACY
+	receiver.observeProtocol(protocol)
+	launch { for (command in receiver.commands) send(command) }
+	if (dongleInfo != null) receiver.packetEvents.emit(dongleInfo)
+	for (frame in frames) handleFrame(receiver, protocol, frame)
+}
+
+/**
+ * Returns the basic dongle info that picks v3, or null for v2. A v2 device frame settles
+ * v2 unless basic dongle info follows within [HID_LEGACY_WINDOW], as a v3 dongle sends v2 until
+ * it gets hello. Every other frame is skipped.
+ */
+private suspend fun awaitDongleInfo(frames: ReceiveChannel<ByteArray>): HIDDongleInfo.BasicDongleInfo? {
+	for (frame in frames) {
+		val dongleInfo = basicDongleInfo(frame)
+		if (dongleInfo != null) return dongleInfo
+		if (isLegacyDeviceFrame(frame)) break
+	}
+	return withTimeoutOrNull(HID_LEGACY_WINDOW) { frames.receiveAsFlow().mapNotNull(::basicDongleInfo).first() }
+}
+
+private fun basicDongleInfo(frame: ByteArray) = parseHIDBundleV3(frame).filterIsInstance<HIDDongleInfo.BasicDongleInfo>().firstOrNull()
+
+/** v2 device info (0) or register (255), which only a dongle on v2 sends. */
+private fun isLegacyDeviceFrame(frame: ByteArray): Boolean {
+	val id = frame.getOrNull(0)?.toUByte()?.toInt()
+	return id == HIDPacketIdLegacy.DEVICE_INFO.id || id == HIDPacketIdLegacy.REGISTER.id
+}
+
+private suspend fun handleFrame(receiver: HIDReceiver, protocol: Int, frame: ByteArray) {
+	val packets = if (protocol >= HID_PROTOCOL_V3) parseHIDBundleV3(frame) else parseLegacyHIDPackets(frame)
+	for (packet in packets) receiver.packetEvents.emit(packet)
 }

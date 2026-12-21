@@ -14,19 +14,19 @@ private fun frame(vararg bytes: Byte): ByteArray {
 fun encodeHelloDongle(): ByteArray {
 	val now = System.currentTimeMillis()
 	return frame(
-		0,
-		HIDPacketIdV3.HELLO_DONGLE.id.toByte(),
-		HID_PROTOCOL_V3.toByte(),
-		SERVER_TYPE_OFFICIAL.toByte(),
-		1,
-		(now and 0xFF).toByte(), // Byte 6: Server time, ms (LSB)
-		((now ushr 8) and 0xFF).toByte(), // Byte 7
-		((now ushr 16) and 0xFF).toByte(), // Byte 8
-		((now ushr 24) and 0xFF).toByte(), // Byte 9
-		((now ushr 32) and 0xFF).toByte(), // Byte 10
-		((now ushr 40) and 0xFF).toByte(), // Byte 11
-		((now ushr 48) and 0xFF).toByte(), // Byte 12
-		((now ushr 56) and 0xFF).toByte(), // Byte 13 (MSB)
+		0, // Byte 0: Seq
+		HIDPacketIdV3.HELLO_DONGLE.id.toByte(), // Byte 1: 204
+		HID_PROTOCOL_V3.toByte(), // Byte 2: Protocol Version
+		SERVER_TYPE_OFFICIAL.toByte(), // Byte 3: Server Type
+		1, // Byte 4: Flags
+		(now and 0xFF).toByte(), // Byte 5: Server time, ms (LSB)
+		((now ushr 8) and 0xFF).toByte(), // Byte 6
+		((now ushr 16) and 0xFF).toByte(), // Byte 7
+		((now ushr 24) and 0xFF).toByte(), // Byte 8
+		((now ushr 32) and 0xFF).toByte(), // Byte 9
+		((now ushr 40) and 0xFF).toByte(), // Byte 10
+		((now ushr 48) and 0xFF).toByte(), // Byte 11
+		((now ushr 56) and 0xFF).toByte(), // Byte 12 (MSB)
 	)
 }
 

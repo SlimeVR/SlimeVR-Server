@@ -62,6 +62,7 @@ sealed interface HIDDongleInfo : HIDSeqPacket {
 		val hwid: String,
 		val hardwareType: Int,
 		val hardwareRevision: Int,
+		val protocolVersion: Int,
 	) : HIDDongleInfo
 
 	data class Model(override val seq: Int, val value: String) : HIDDongleInfo
@@ -75,7 +76,7 @@ sealed interface HIDDongleInfo : HIDSeqPacket {
 			val seq = readU8(data, i)
 			val payload = data.copyOfRange(i + 4, i + 4 + readU8(data, i + 3))
 			return when (readU8(data, i + 2)) {
-				1 -> if (payload.size >= 12) BasicDongleInfo(seq, decodeHwid(payload, 0), readU8(payload, 10), readU8(payload, 11)) else null
+				1 -> if (payload.size >= 13) BasicDongleInfo(seq, decodeHwid(payload, 0), readU8(payload, 10), readU8(payload, 11), readU8(payload, 12)) else null
 				2 -> Model(seq, payload.decodeToString())
 				3 -> Manufacturer(seq, payload.decodeToString())
 				4 -> FirmwareVersion(seq, payload.decodeToString())
