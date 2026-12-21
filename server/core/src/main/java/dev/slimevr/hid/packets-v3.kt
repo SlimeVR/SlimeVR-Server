@@ -89,7 +89,8 @@ sealed interface HIDDongleInfo : HIDSeqPacket {
 
 enum class HIDTrackerListStatus(val value: UByte) {
 	DISCONNECTED(0u),
-	CONNECTED(1u);
+	CONNECTED(1u),
+	;
 
 	companion object {
 		fun fromValue(value: UByte): HIDTrackerListStatus? = HIDTrackerListStatus.entries.firstOrNull { it.value == value }
@@ -238,8 +239,6 @@ data class HIDSensorInfo(
 		)
 	}
 }
-
-
 
 data class HIDDeviceStateV3(
 	override val seq: Int,

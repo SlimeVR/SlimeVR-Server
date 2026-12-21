@@ -60,7 +60,7 @@ class HidSleepTimers(private val receiver: HIDReceiver) {
 	fun onPacket(hidId: Int) {
 		val trackers = receiver.getTrackers(hidId)
 		// FIXME: handle individual status. should be fine for now
-		val status = trackers.firstOrNull()?.context?.state?.value?.status ?: return;
+		val status = trackers.firstOrNull()?.context?.state?.value?.status ?: return
 		if (status == TrackerStatus.SLEEPING || status == TrackerStatus.TIMED_OUT) {
 			clearSleepDeadline(hidId)
 			receiver.getTrackers(hidId).forEach { it.context.dispatch(TrackerActions.SetStatus(TrackerStatus.OK)) }

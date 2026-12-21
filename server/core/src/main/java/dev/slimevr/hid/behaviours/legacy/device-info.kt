@@ -30,7 +30,7 @@ class HIDDeviceInfoBehaviour : HIDReceiverBehaviour {
 			)
 			device.recordRssi(packet.rssi)
 
-			val tracker = ensureHidTracker(receiver, packet.hidId, 0,device.context.state.value.id, imuType = packet.imuType) ?: return@on
+			val tracker = ensureHidTracker(receiver, packet.hidId, 0, device.context.state.value.id, imuType = packet.imuType) ?: return@on
 			// legacy carries imu/mag type in every type-0, so keep re-asserting them
 			tracker.context.dispatch(TrackerActions.Update { copy(imuType = packet.imuType, magStatus = packet.magStatus, imuTemp = packet.sensorTemp) })
 			tracker.context.dispatch(TrackerActions.SetStatus(TrackerStatus.OK))

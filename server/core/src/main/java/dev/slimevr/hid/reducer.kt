@@ -4,13 +4,13 @@ fun reduce(state: HIDReceiverState, action: HIDReceiverActions): HIDReceiverStat
 	is HIDReceiverActions.DeviceRegistered -> state.copy(
 		devices = state.devices +
 			(
-					action.hidId to HIDTrackerDeviceRecord(
-						hidId = action.hidId,
-						address = action.address,
-						deviceId = action.deviceId,
-						trackerSensors = emptyMap(),
-					)
-			),
+				action.hidId to HIDTrackerDeviceRecord(
+					hidId = action.hidId,
+					address = action.address,
+					deviceId = action.deviceId,
+					trackerSensors = emptyMap(),
+				)
+				),
 	)
 
 	is HIDReceiverActions.TrackerRegistered -> {

@@ -20,7 +20,7 @@ class HIDSensorInfoBehaviour : HIDReceiverBehaviour {
 						magStatus = packet.magStatus,
 						completedRestCalibration = true,
 						intendedBodyPart = intendedBodyPart,
-						bodyPart = bodyPart?: intendedBodyPart
+						bodyPart = bodyPart ?: intendedBodyPart,
 					)
 				},
 			)

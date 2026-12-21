@@ -37,8 +37,8 @@ data class HIDTrackerDeviceRecord(
 	val hidId: Int,
 	val address: String,
 	val deviceId: Int,
-	val trackerSensors: Map<Int, Int> // Map sensorId with trackerId
-//	val sensorCount: Int = 1,
+	/** Map sensorId with trackerId */
+	val trackerSensors: Map<Int, Int>,
 )
 
 data class HIDReceiverState(
@@ -137,7 +137,7 @@ class HIDReceiver(
 		}
 
 		for (record in context.state.value.devices.values) {
-			record.trackerSensors.values.forEach { trackerId ->  appContext.server.getTracker(trackerId)?.context?.dispatch(TrackerActions.SetStatus(TrackerStatus.DISCONNECTED)) }
+			record.trackerSensors.values.forEach { trackerId -> appContext.server.getTracker(trackerId)?.context?.dispatch(TrackerActions.SetStatus(TrackerStatus.DISCONNECTED)) }
 			val device = appContext.server.getDevice(record.deviceId) ?: continue
 			device.context.dispatch(
 				DeviceActions.Update { copy(status = TrackerStatus.DISCONNECTED) },
