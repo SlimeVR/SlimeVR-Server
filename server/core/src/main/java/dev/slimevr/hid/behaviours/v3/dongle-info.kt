@@ -4,9 +4,22 @@ import dev.slimevr.hid.HIDDongleInfo
 import dev.slimevr.hid.HIDReceiver
 import dev.slimevr.hid.HIDReceiverActions
 import dev.slimevr.hid.HIDReceiverBehaviour
+import dev.slimevr.hid.encodeHelloDongle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 class HIDDongleInfoBehaviour : HIDReceiverBehaviour {
 	override fun observe(receiver: HIDReceiver) {
+
+		receiver.context.scope.launch {
+			while (isActive) {
+				delay(10.seconds)
+				receiver.sendCommand(encodeHelloDongle(sendAll = false))
+			}
+		}
+
 		receiver.packetEvents.on<HIDDongleInfo> { packet ->
 			receiver.context.dispatch(
 				HIDReceiverActions.UpdateDongleInfo {

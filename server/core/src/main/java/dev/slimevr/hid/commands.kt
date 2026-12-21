@@ -11,14 +11,14 @@ private fun frame(vararg bytes: Byte): ByteArray {
 	return out
 }
 
-fun encodeHelloDongle(): ByteArray {
+fun encodeHelloDongle(sendAll: Boolean = true): ByteArray {
 	val now = System.currentTimeMillis()
 	return frame(
 		0, // Byte 0: Seq
 		HIDPacketIdV3.HELLO_DONGLE.id.toByte(), // Byte 1: 204
 		HID_PROTOCOL_V3.toByte(), // Byte 2: Protocol Version
 		SERVER_TYPE_OFFICIAL.toByte(), // Byte 3: Server Type
-		1, // Byte 4: Flags
+		if (sendAll) 1 else 0, // Byte 4: Flags
 		(now and 0xFF).toByte(), // Byte 5: Server time, ms (LSB)
 		((now ushr 8) and 0xFF).toByte(), // Byte 6
 		((now ushr 16) and 0xFF).toByte(), // Byte 7
