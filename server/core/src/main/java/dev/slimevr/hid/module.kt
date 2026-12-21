@@ -27,11 +27,22 @@ import dev.slimevr.hid.behaviours.v3.HIDTrackerListBehaviour
 import dev.slimevr.logging.AppLogger
 import dev.slimevr.tracker.Tracker
 import dev.slimevr.tracker.TrackerActions
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import solarxr_protocol.data_feed.dongle_data.DongleStatus
 import solarxr_protocol.datatypes.TrackerStatus
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.reflect.KClass
+import kotlin.time.Duration.Companion.milliseconds
+
+val HID_COMMAND_RETRY_INTERVAL = 500.milliseconds
+const val HID_COMMAND_MAX_ATTEMPTS = 10
 
 data class HIDTrackerDeviceRecord(
 	val hidId: Int,
@@ -108,6 +119,8 @@ class HIDReceiver(
 	/** Commands for the dongle. Only the open connection's writer drains it */
 	val commands = Channel<ByteArray>(capacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+	private val retries = ConcurrentHashMap<Any, Job>()
+
 	fun startObserving() = context.observeAll(this)
 
 	/**
@@ -132,6 +145,7 @@ class HIDReceiver(
 	fun onDisconnected() {
 		// queued commands were meant for this connection, so we drain it on disconnect
 		while (commands.tryReceive().isSuccess) Unit
+		retries.values.forEach { it.cancel() }
 		context.behaviours.snapshot().forEach {
 			(it as? HIDReceiverBehaviour)?.onDisconnect()
 		}
@@ -166,6 +180,41 @@ class HIDReceiver(
 
 	fun sendCommand(packet: ByteArray) {
 		commands.trySend(packet)
+	}
+
+	/**
+	 * Resends [encode] every [HID_COMMAND_RETRY_INTERVAL] until a [confirmation] packet matching
+	 * [isConfirmed] arrives, up to [HID_COMMAND_MAX_ATTEMPTS] times. A retry started with the same
+	 * [key] replaces the running one. Cancelled on disconnect.
+	 */
+	fun <P : HIDPacket> sendCommandUntil(
+		key: Any,
+		confirmation: KClass<P>,
+		encode: () -> ByteArray,
+		isConfirmed: (P) -> Boolean,
+	) {
+		val job = context.scope.launch(start = CoroutineStart.LAZY) {
+			val confirmed = CompletableDeferred<Unit>()
+
+			val subscription = packetEvents.subscribe(confirmation, this) {
+				if (isConfirmed(it))
+					confirmed.complete(Unit)
+			}
+
+			try {
+				repeat(HID_COMMAND_MAX_ATTEMPTS) {
+					sendCommand(encode())
+					val success = withTimeoutOrNull(HID_COMMAND_RETRY_INTERVAL) { confirmed.await() }
+					if (success != null) return@launch
+				}
+				AppLogger.hid.warn("HID command $key not confirmed after $HID_COMMAND_MAX_ATTEMPTS attempts on ${context.state.value.serialNumber}")
+			} finally {
+				subscription.dispose()
+			}
+		}
+		retries.put(key, job)?.cancel()
+		job.invokeOnCompletion { retries.remove(key, job) }
+		job.start()
 	}
 
 	companion object {

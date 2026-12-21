@@ -1,6 +1,8 @@
 package dev.slimevr.hid.behaviours.v3
 
 import dev.slimevr.device.DeviceActions
+import dev.slimevr.hid.HIDDeviceInfoV3
+import dev.slimevr.hid.HIDPacketIdV3
 import dev.slimevr.hid.HIDReceiver
 import dev.slimevr.hid.HIDReceiverActions
 import dev.slimevr.hid.HIDReceiverBehaviour
@@ -25,7 +27,12 @@ class HIDTrackerListBehaviour : HIDReceiverBehaviour {
 			}
 
 			if (packet.status != HIDTrackerListStatus.DISCONNECTED) {
-				receiver.sendCommand(encodeHelloTracker(packet.hidId))
+				receiver.sendCommandUntil(
+					key = HIDPacketIdV3.HELLO_TRACKER to packet.hidId,
+					confirmation = HIDDeviceInfoV3::class,
+					isConfirmed = { it.hidId == packet.hidId },
+					encode = { encodeHelloTracker(packet.hidId) },
+				)
 			}
 		}.launchIn(receiver.context.scope)
 	}
