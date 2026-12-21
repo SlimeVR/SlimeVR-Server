@@ -33,7 +33,10 @@ class FbtPrediction : SkeletonInputProcessor  {
 	private var lastBackwardsMovement = timeSource.markNow()
 	private var lastMovement = timeSource.markNow()
 	private var headTiltMax = 5f
-
+	private var walkStrength = 0f
+	private var walkStrengthTarget = 0f
+	private var directionBlend = 0f
+	private var directionBlendTarget = 0f
 	private var lastHeadYaw = Quaternion.IDENTITY
 
 	override fun process(mutableInputSkeleton: InputSkeleton, skeletonHeight: Float) {
@@ -43,7 +46,7 @@ class FbtPrediction : SkeletonInputProcessor  {
 		val head = mutableInputSkeleton[BodyPart.HEAD]!!
 		if(head.isRotationActive) {
 			val headPosition = head.position!!
-			
+
 			// We'll need to populate the user's height properly later, this is temporary
 			if(headPosition.y > maxHeight) {
 				maxHeight = headPosition.y
@@ -96,50 +99,51 @@ class FbtPrediction : SkeletonInputProcessor  {
 				lastHeadDirection
 			}
 
+			directionBlendTarget = 1f
 			// Detect if we're walking backwards and reverse the math.
 			if (relativeForwardMovement < 0.001f || lastBackwardsMovement.elapsedNow() < DECISION_WAIT_TIME) {
 				headDirection = !headDirection
+				directionBlendTarget = 0f
 				lastBackwardsMovement = timeSource.markNow()
 			}
 
-			val leftLegTilt = (normalizedTilt + 1) / 2
+			val absoluteForwardMovement = abs(relativeForwardMovement)
+
+			// Increase or reduce walking influence based on if we were previously moving or not.
+			if(absoluteForwardMovement > 0.0005f){
+				lastMovement = timeSource.markNow()
+				walkStrengthTarget = 1f
+			}
+			if(lastMovement.elapsedNow() > DECISION_WAIT_TIME){
+				walkStrengthTarget = 0f
+			}
+
+			walkStrength = FastMath.lerp(walkStrength, walkStrengthTarget, decaySpeed * 8)
+			directionBlend = FastMath.lerp(directionBlend, directionBlendTarget, decaySpeed * 32)
+
+			// Calculate tilt for legs
+			val leftLegTilt = ((normalizedTilt + 1) / 2) * walkStrength
 			currentJointPercentages[BodyPart.LEFT_UPPER_LEG] = leftLegTilt
 			currentJointPercentages[BodyPart.LEFT_LOWER_LEG] = leftLegTilt
 			currentJointPercentages[BodyPart.LEFT_FOOT] = leftLegTilt
 
-			val rightLegTilt = (-normalizedTilt + 1) / 2
+			val rightLegTilt = ((-normalizedTilt + 1) / 2) * walkStrength
 			currentJointPercentages[BodyPart.RIGHT_UPPER_LEG] = rightLegTilt
 			currentJointPercentages[BodyPart.RIGHT_LOWER_LEG] = rightLegTilt
 			currentJointPercentages[BodyPart.RIGHT_FOOT] = rightLegTilt
 
 			if(head.position.y > standingThreshold) {
-				val absoluteForwardMovement = abs(relativeForwardMovement)
-
-				if(absoluteForwardMovement > 0.0005f){
-					lastMovement = timeSource.markNow()
-				}
-
-				// Allow leg movement after commiting to a direction.
-				if(lastMovement.elapsedNow() < DECISION_WAIT_TIME) {
 					generateUpperLeg(mutableInputSkeleton, leftUpperLeg, headYaw,
-						MAXIMUM_LEG_RANGE, !headDirection)
+						MAXIMUM_LEG_RANGE * walkStrength, directionBlend * -1f)
 					generateLowerLeg(mutableInputSkeleton, leftLowerLeg,
 						headYaw, MAXIMUM_LEG_RANGE)
 					generateUpperLeg(mutableInputSkeleton, rightUpperLeg,
-						headYaw, MAXIMUM_LEG_RANGE, headDirection)
+						headYaw, MAXIMUM_LEG_RANGE * walkStrength, directionBlend)
 					generateLowerLeg(mutableInputSkeleton, rightLowerLeg,
 						headYaw, MAXIMUM_LEG_RANGE)
 					generateFootAcceleration(mutableInputSkeleton, leftFoot)
 					generateFootAcceleration(mutableInputSkeleton, rightFoot)
-				}else{
-					val staticAngle = 0f
-					val transitionSpeed = 0.5f
-					generateStaticPitch(mutableInputSkeleton, leftUpperLeg, headYaw, staticAngle, transitionSpeed)
-					generateStaticPitch(mutableInputSkeleton, leftLowerLeg, headYaw, staticAngle, transitionSpeed)
-					generateStaticPitch(mutableInputSkeleton, rightUpperLeg, headYaw, staticAngle, transitionSpeed)
-					generateStaticPitch(mutableInputSkeleton, rightLowerLeg, headYaw, staticAngle, transitionSpeed)
-				}
-			}else if (head.position.y < standingThreshold)
+			} else if (head.position.y < standingThreshold)
 			{
 				val staticAngle = 90f
 				val transitionSpeed = 0.5f
@@ -160,7 +164,7 @@ class FbtPrediction : SkeletonInputProcessor  {
 
 	fun generateUpperLeg (
 		mutableInputSkeleton: InputSkeleton, boneInput: BoneInput?,
-		headYaw: Quaternion, rotationRange: Float, direction: Boolean
+		headYaw: Quaternion, rotationRange: Float, direction: Float
 	){
 		if (!boneInput!!.isRotationActive) {
 			var euler = (headYaw.inv() * boneInput.rotation).toEulerAngles(EulerOrder.XYZ)
@@ -256,16 +260,16 @@ class FbtPrediction : SkeletonInputProcessor  {
 		start: Float,
 		end: Float,
 		time: Float?,
-		movingForward : Boolean
+		bumpBlend : Float
 	): Float {
 		val bumpEnd = 0.80f
 		val progress = time!!.coerceIn(0f, 1f)
 		val basePitch = FastMath.lerp(start, end, progress)
-		if (!movingForward || progress <= 0.5f || progress >= bumpEnd) {
-			return basePitch
-		}
+		//if (progress <= 0.5f || progress >= bumpEnd) {
+			//return basePitch
+		//}
 		val normalizedProgress = (progress - 0.5f) / (bumpEnd - 0.5f)
 		val bump = 4f * normalizedProgress * (1f - normalizedProgress)
-		return basePitch + (60f - end) * bump
+		return basePitch + (90f * bumpBlend) * bump
 	}
 }
