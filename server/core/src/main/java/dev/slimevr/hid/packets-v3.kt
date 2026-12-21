@@ -41,8 +41,8 @@ enum class HIDPacketIdV3(val id: Int, val length: Int, val decode: ((ByteArray, 
 	TIMEOUT(19, 12, { d, i -> HIDTimeout.decode(d, i) }),
 	BUTTON(20, 5, { d, i -> HIDButton.decode(d, i) }),
 	CONFIG_TRACKER(21, 13, null), // TBD
-	TRACKER_HELLO(50, 5, null),
-	SERVER_HELLO(204, 5, null),
+	HELLO_TRACKER(50, 5, null),
+	HELLO_DONGLE(204, 5, null),
 	DONGLE_INFO(205, -1, { d, i -> HIDDongleInfo.decode(d, i) }), // length is data[i + 3] + 4
 	CLEAR_PAIRING(206, 3, null),
 	SEND_TRACKERS_LIST(207, 2, null),
@@ -57,7 +57,7 @@ enum class HIDPacketIdV3(val id: Int, val length: Int, val decode: ((ByteArray, 
 }
 
 sealed interface HIDDongleInfo : HIDSeqPacket {
-	data class BasicInfo(
+	data class BasicDongleInfo(
 		override val seq: Int,
 		val hwid: String,
 		val hardwareType: Int,
@@ -75,7 +75,7 @@ sealed interface HIDDongleInfo : HIDSeqPacket {
 			val seq = readU8(data, i)
 			val payload = data.copyOfRange(i + 4, i + 4 + readU8(data, i + 3))
 			return when (readU8(data, i + 2)) {
-				1 -> if (payload.size >= 12) BasicInfo(seq, decodeHwid(payload, 0), readU8(payload, 10), readU8(payload, 11)) else null
+				1 -> if (payload.size >= 12) BasicDongleInfo(seq, decodeHwid(payload, 0), readU8(payload, 10), readU8(payload, 11)) else null
 				2 -> Model(seq, payload.decodeToString())
 				3 -> Manufacturer(seq, payload.decodeToString())
 				4 -> FirmwareVersion(seq, payload.decodeToString())

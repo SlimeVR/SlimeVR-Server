@@ -53,16 +53,17 @@ class HidSleepTimers(private val receiver: HIDReceiver) {
 				delay(remaining)
 				remaining = (lastSeen[hidId] ?: Duration.ZERO) + idleTimeout - startedAt.elapsedNow()
 			}
-			receiver.getTracker(hidId)?.context?.dispatch(TrackerActions.SetStatus(silenceStatus(hidId)))
+			receiver.getTrackers(hidId).forEach { it.context.dispatch(TrackerActions.SetStatus(silenceStatus(hidId))) }
 		}
 	}
 
 	fun onPacket(hidId: Int) {
-		val tracker = receiver.getTracker(hidId) ?: return
-		val status = tracker.context.state.value.status
+		val trackers = receiver.getTrackers(hidId)
+		// FIXME: handle individual status. should be fine for now
+		val status = trackers.firstOrNull()?.context?.state?.value?.status ?: return;
 		if (status == TrackerStatus.SLEEPING || status == TrackerStatus.TIMED_OUT) {
 			clearSleepDeadline(hidId)
-			tracker.context.dispatch(TrackerActions.SetStatus(TrackerStatus.OK))
+			receiver.getTrackers(hidId).forEach { it.context.dispatch(TrackerActions.SetStatus(TrackerStatus.OK)) }
 		}
 		armIdleTimeout(hidId)
 	}

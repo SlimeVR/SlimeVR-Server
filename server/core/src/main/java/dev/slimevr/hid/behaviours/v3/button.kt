@@ -9,7 +9,8 @@ import solarxr_protocol.datatypes.TrackerActionMethod
 class HIDButtonV3Behaviour(private val appContext: AppContextProvider) : HIDReceiverBehaviour {
 	override fun observe(receiver: HIDReceiver) {
 		receiver.packetEvents.on<HIDButton> { packet ->
-			val tracker = receiver.getTracker(packet.hidId) ?: return@on
+			// TODO: probably handle a sensorId properly here. for glove sensor id 0 is the palm
+			val tracker = receiver.getTracker(packet.hidId, 0) ?: return@on
 			appContext.trackerActionManager.actionTriggered(
 				tracker.context.state.value.id,
 				"HIDButtonV3",

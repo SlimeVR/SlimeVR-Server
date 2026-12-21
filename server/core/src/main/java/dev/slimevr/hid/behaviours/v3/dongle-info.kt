@@ -11,7 +11,7 @@ class HIDDongleInfoBehaviour : HIDReceiverBehaviour {
 			receiver.context.dispatch(
 				HIDReceiverActions.UpdateDongleInfo {
 					when (packet) {
-						is HIDDongleInfo.BasicInfo -> copy(hardwareAddress = packet.hwid, hardwareRevision = packet.hardwareRevision.toString())
+						is HIDDongleInfo.BasicDongleInfo -> copy(hardwareAddress = packet.hwid, hardwareRevision = packet.hardwareRevision.toString())
 						is HIDDongleInfo.Model -> copy(model = packet.value)
 						is HIDDongleInfo.Manufacturer -> copy(manufacturer = packet.value)
 						is HIDDongleInfo.FirmwareVersion -> copy(firmwareVersion = packet.value)

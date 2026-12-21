@@ -11,7 +11,7 @@ class HIDSensorInfoBehaviour : HIDReceiverBehaviour {
 	override fun observe(receiver: HIDReceiver) {
 		receiver.packetEvents.on<HIDSensorInfo> { packet ->
 			val device = receiver.getDevice(packet.hidId) ?: return@on
-			val tracker = ensureHidTracker(receiver, packet.sensorId, deviceId = device.context.state.value.id, packet.imuType) ?: return@on
+			val tracker = ensureHidTracker(receiver, packet.hidId, packet.sensorId, deviceId = device.context.state.value.id, packet.imuType) ?: return@on
 			val bodyPart = packet.defaultBodyPosition.takeIf { it != 0 }?.let { BodyPart.fromValue(it.toUByte()) }
 			tracker.context.dispatch(
 				TrackerActions.Update {
@@ -19,7 +19,8 @@ class HIDSensorInfoBehaviour : HIDReceiverBehaviour {
 						imuType = packet.imuType,
 						magStatus = packet.magStatus,
 						completedRestCalibration = true,
-						intendedBodyPart = bodyPart ?: intendedBodyPart,
+						intendedBodyPart = intendedBodyPart,
+						bodyPart = bodyPart?: intendedBodyPart
 					)
 				},
 			)

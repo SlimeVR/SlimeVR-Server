@@ -11,7 +11,7 @@ class HIDStatusBehaviour : HIDReceiverBehaviour {
 	override fun observe(receiver: HIDReceiver) {
 		receiver.packetEvents.on<HIDStatusLegacy> { packet ->
 			val device = receiver.getDevice(packet.hidId) ?: return@on
-			if (receiver.getTracker(packet.hidId) != null) {
+			if (receiver.getTracker(packet.hidId, 0) != null) {
 				device.context.dispatch(
 					DeviceActions.Update { copy(status = packet.status, signalStrength = packet.rssi) },
 				)

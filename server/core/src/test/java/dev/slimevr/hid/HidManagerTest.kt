@@ -121,7 +121,7 @@ class HidManagerTest {
 		fake.connections.getValue(PATH).frames += registerFrame(3, 0xAABBCCDDEEFFL)
 		advanceTimeBy(500)
 
-		assertEquals("AABBCCDDEEFF", dongle.context.state.value.trackers[3]?.address)
+		assertEquals("AABBCCDDEEFF", dongle.context.state.value.devices[3]?.address)
 	}
 
 	@Test
@@ -206,7 +206,7 @@ class HidManagerTest {
 		advanceTimeBy(100)
 
 		val connection = fake.connections.getValue(PATH)
-		assertEquals(HIDPacketIdV3.SERVER_HELLO.id, connection.writes.first()[1].toUByte().toInt())
+		assertEquals(HIDPacketIdV3.HELLO_DONGLE.id, connection.writes.first()[1].toUByte().toInt())
 
 		connection.frames += dongleInfoFrame(dataType = 2, payload = "Butterfly".encodeToByteArray())
 		advanceTimeBy(300)
@@ -231,7 +231,7 @@ class HidManagerTest {
 		val dongle = dongles(harness.server).single()
 		assertEquals(HID_PROTOCOL_LEGACY, dongle.context.state.value.protocolVersion)
 		// legacyBehaviours() got observed: HIDRegistrationBehaviour handled the type-255 frame
-		assertEquals("AABBCCDDEEFF", dongle.context.state.value.trackers[3]?.address)
+		assertEquals("AABBCCDDEEFF", dongle.context.state.value.devices[3]?.address)
 	}
 
 	@Test

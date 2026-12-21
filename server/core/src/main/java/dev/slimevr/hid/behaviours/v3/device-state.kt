@@ -25,7 +25,7 @@ class HIDDeviceStateBehaviour : HIDReceiverBehaviour {
 			)
 			val sensorTemp = packet.sensorTemp
 			if (sensorTemp != null) {
-				receiver.getTracker(packet.hidId)?.context?.dispatch(TrackerActions.Update { copy(imuTemp = sensorTemp) })
+				receiver.getTrackers(packet.hidId).forEach { it.context.dispatch(TrackerActions.Update { copy(imuTemp = sensorTemp) })}
 			}
 		}.launchIn(receiver.context.scope)
 	}

@@ -22,7 +22,7 @@ class HIDBatteryBehaviour : HIDReceiverBehaviour {
 			)
 			device.recordRssi(packet.rssi)
 
-			receiver.getTracker(packet.hidId)?.let { tracker ->
+			receiver.getTracker(packet.hidId, 0)?.let { tracker ->
 				tracker.context.dispatch(TrackerActions.Update { copy(imuTemp = packet.sensorTemp) })
 			}
 		}.launchIn(receiver.context.scope)

@@ -154,7 +154,7 @@ private fun createDongle(dongle: HIDReceiverState, mask: DongleDataMask): Dongle
 	firmwareVersion = dongle.firmwareVersion.takeIf { mask.firmwareVersion },
 	firmwareDate = dongle.firmwareDate.takeIf { mask.firmwareDate },
 	boardType = dongle.boardType.takeIf { mask.boardType },
-	devicesIds = dongle.trackers.values.map { it.deviceId.toUShort() }.distinct().takeIf { mask.devicesIds },
+	devicesIds = dongle.devices.values.map { it.deviceId.toUShort() }.distinct().takeIf { mask.devicesIds },
 	status = dongle.status.takeIf { mask.status } ?: DongleStatus.NONE,
 	protocolVersion = dongle.protocolVersion?.toUShort().takeIf { mask.protocolVersion },
 )

@@ -6,9 +6,7 @@ import dev.slimevr.hid.HIDReceiverActions
 import dev.slimevr.hid.HIDReceiverBehaviour
 import dev.slimevr.hid.HIDTrackerListEntry
 import dev.slimevr.hid.HID_ALL_TRACKERS
-import dev.slimevr.hid.HID_PROTOCOL_V3
-import dev.slimevr.hid.behaviours.registerHidDevice
-import dev.slimevr.hid.encodeTrackerHello
+import dev.slimevr.hid.encodeHelloTracker
 import dev.slimevr.logging.AppLogger
 import solarxr_protocol.datatypes.DeviceOrigin
 import solarxr_protocol.datatypes.TrackerStatus
@@ -26,14 +24,9 @@ class HIDTrackerListBehaviour : HIDReceiverBehaviour {
 			}
 
 			if (packet.stateRaw != 0) {
-				registerHidDevice(
-					receiver,
-					packet.hidId,
-					packet.hwid,
-					protocolVersion = HID_PROTOCOL_V3,
-					sensorCount = packet.sensorCount,
-				)
-				receiver.sendCommand(encodeTrackerHello(packet.hidId))
+				println("Sending hello tracker for: ${packet}")
+
+				receiver.sendCommand(encodeHelloTracker(packet.hidId))
 			}
 		}.launchIn(receiver.context.scope)
 	}

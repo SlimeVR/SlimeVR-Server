@@ -11,6 +11,7 @@ import dev.slimevr.hid.behaviours.registerHidDevice
 class HIDDeviceInfoV3Behaviour : HIDReceiverBehaviour {
 	override fun observe(receiver: HIDReceiver) {
 		receiver.packetEvents.on<HIDDeviceInfoV3> { packet ->
+			println("Received device info for ${packet}")
 			val deviceId = registerHidDevice(receiver, packet.hidId, packet.hwid, protocolVersion = HID_PROTOCOL_V3)
 			receiver.appContext.server.getDevice(deviceId)?.context?.dispatch(
 				DeviceActions.Update {
@@ -22,7 +23,6 @@ class HIDDeviceInfoV3Behaviour : HIDReceiverBehaviour {
 					)
 				},
 			)
-			ensureHidTracker(receiver, packet.hidId, deviceId)
 		}.launchIn(receiver.context.scope)
 	}
 }

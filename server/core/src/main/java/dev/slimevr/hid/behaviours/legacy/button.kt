@@ -24,7 +24,7 @@ class HIDButtonLegacyBehaviour(private val appContext: AppContextProvider) : HID
 		lastButton[hidId] = button
 		if (!fired) return
 
-		val tracker = receiver.getTracker(hidId) ?: return
+		val tracker = receiver.getTracker(hidId, 0) ?: return
 		appContext.trackerActionManager.actionTriggered(
 			tracker.context.state.value.id,
 			"HIDButtonLegacy",

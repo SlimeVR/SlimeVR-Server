@@ -2,25 +2,24 @@ package dev.slimevr.hid
 
 fun reduce(state: HIDReceiverState, action: HIDReceiverActions): HIDReceiverState = when (action) {
 	is HIDReceiverActions.DeviceRegistered -> state.copy(
-		trackers = state.trackers +
+		devices = state.devices +
 			(
-				action.hidId to HIDTrackerRecord(
-					hidId = action.hidId,
-					address = action.address,
-					deviceId = action.deviceId,
-					trackerId = null,
-					sensorCount = action.sensorCount,
-				)
-				),
+					action.hidId to HIDTrackerDeviceRecord(
+						hidId = action.hidId,
+						address = action.address,
+						deviceId = action.deviceId,
+						trackerSensors = emptyMap(),
+					)
+			),
 	)
 
 	is HIDReceiverActions.TrackerRegistered -> {
-		val existing = state.trackers[action.hidId] ?: return state
-		state.copy(trackers = state.trackers + (action.hidId to existing.copy(trackerId = action.trackerId)))
+		val existing = state.devices[action.hidId] ?: return state
+		state.copy(devices = state.devices + (action.hidId to existing.copy(trackerSensors = existing.trackerSensors + (action.sensorId to action.trackerId))))
 	}
 
 	is HIDReceiverActions.DeviceUnregistered -> state.copy(
-		trackers = state.trackers.filterValues { it.address != action.address },
+		devices = state.devices.filterValues { it.address != action.address },
 	)
 
 	is HIDReceiverActions.SetStatus -> state.copy(status = action.status)

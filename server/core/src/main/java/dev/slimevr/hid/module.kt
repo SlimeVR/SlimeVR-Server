@@ -33,12 +33,12 @@ import kotlinx.coroutines.channels.Channel
 import solarxr_protocol.data_feed.dongle_data.DongleStatus
 import solarxr_protocol.datatypes.TrackerStatus
 
-data class HIDTrackerRecord(
+data class HIDTrackerDeviceRecord(
 	val hidId: Int,
 	val address: String,
 	val deviceId: Int,
-	val trackerId: Int?,
-	val sensorCount: Int = 1,
+	val trackerSensors: Map<Int, Int> // Map sensorId with trackerId
+//	val sensorCount: Int = 1,
 )
 
 data class HIDReceiverState(
@@ -58,12 +58,12 @@ data class HIDReceiverState(
 	val hardwareAddress: String?,
 	val boardType: String?,
 
-	val trackers: Map<Int, HIDTrackerRecord>,
+	val devices: Map<Int, HIDTrackerDeviceRecord>,
 )
 
 sealed interface HIDReceiverActions {
 	data class DeviceRegistered(val hidId: Int, val address: String, val deviceId: Int, val sensorCount: Int = 1) : HIDReceiverActions
-	data class TrackerRegistered(val hidId: Int, val trackerId: Int) : HIDReceiverActions
+	data class TrackerRegistered(val hidId: Int, val sensorId: Int, val trackerId: Int) : HIDReceiverActions
 	data class DeviceUnregistered(val address: String) : HIDReceiverActions
 	data class SetStatus(val status: DongleStatus) : HIDReceiverActions
 	data class SetProtocolVersion(val version: Int) : HIDReceiverActions
@@ -136,8 +136,8 @@ class HIDReceiver(
 			(it as? HIDReceiverBehaviour)?.onDisconnect()
 		}
 
-		for (record in context.state.value.trackers.values) {
-			record.trackerId?.let { id -> appContext.server.getTracker(id) }?.context?.dispatch(TrackerActions.SetStatus(TrackerStatus.DISCONNECTED))
+		for (record in context.state.value.devices.values) {
+			record.trackerSensors.values.forEach { trackerId ->  appContext.server.getTracker(trackerId)?.context?.dispatch(TrackerActions.SetStatus(TrackerStatus.DISCONNECTED)) }
 			val device = appContext.server.getDevice(record.deviceId) ?: continue
 			device.context.dispatch(
 				DeviceActions.Update { copy(status = TrackerStatus.DISCONNECTED) },
@@ -149,14 +149,19 @@ class HIDReceiver(
 	}
 
 	fun getDevice(hidId: Int): Device? {
-		val record = context.state.value.trackers[hidId] ?: return null
+		val record = context.state.value.devices[hidId] ?: return null
 		return appContext.server.getDevice(record.deviceId)
 	}
 
-	fun getTracker(hidId: Int): Tracker? {
-		val record = context.state.value.trackers[hidId] ?: return null
-		val trackerId = record.trackerId ?: return null
+	fun getTracker(hidId: Int, sensorId: Int): Tracker? {
+		val record = context.state.value.devices[hidId] ?: return null
+		val trackerId = record.trackerSensors[sensorId] ?: return null
 		return appContext.server.getTracker(trackerId)
+	}
+
+	fun getTrackers(hidId: Int): List<Tracker> {
+		val record = context.state.value.devices[hidId] ?: return emptyList()
+		return record.trackerSensors.values.mapNotNull { appContext.server.getTracker(it) }
 	}
 
 	fun sendCommand(packet: ByteArray) {
@@ -185,7 +190,7 @@ class HIDReceiver(
 					isDirect = isDirect,
 					status = DongleStatus.DISCONNECTED,
 					protocolVersion = null,
-					trackers = emptyMap(),
+					devices = emptyMap(),
 					displayName = "Dongle #$serialNumber",
 					customName = savedConfig?.customName,
 					hardwareRevision = null,
