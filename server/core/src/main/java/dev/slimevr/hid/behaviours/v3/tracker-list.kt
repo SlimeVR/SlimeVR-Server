@@ -14,10 +14,13 @@ import dev.slimevr.logging.AppLogger
 import solarxr_protocol.datatypes.DeviceOrigin
 import solarxr_protocol.datatypes.TrackerStatus
 
+private fun helloTrackerKey(hwid: String) = HIDPacketIdV3.HELLO_TRACKER to hwid
+
 class HIDTrackerListBehaviour : HIDReceiverBehaviour {
 	override fun observe(receiver: HIDReceiver) {
 		receiver.packetEvents.on<HIDTrackerListEntry> { packet ->
 			if (packet.hidId == HID_ALL_TRACKERS) {
+				receiver.cancelCommand(helloTrackerKey(packet.hwid))
 				receiver.appContext.server.context.state.value.devices.values
 					.find { it.context.state.value.macAddress == packet.hwid && it.context.state.value.origin == DeviceOrigin.HID }
 					?.context?.dispatch(DeviceActions.Update { copy(status = TrackerStatus.DISCONNECTED) })
@@ -26,14 +29,17 @@ class HIDTrackerListBehaviour : HIDReceiverBehaviour {
 				return@on
 			}
 
-			if (packet.status != HIDTrackerListStatus.DISCONNECTED) {
-				receiver.sendCommandUntil(
-					key = HIDPacketIdV3.HELLO_TRACKER to packet.hidId,
-					confirmation = HIDDeviceInfoV3::class,
-					isConfirmed = { it.hidId == packet.hidId },
-					encode = { encodeHelloTracker(packet.hidId) },
-				)
+			if (packet.status == HIDTrackerListStatus.DISCONNECTED) {
+				receiver.cancelCommand(helloTrackerKey(packet.hwid))
+				return@on
 			}
+
+			receiver.sendCommandUntil(
+				key = helloTrackerKey(packet.hwid),
+				confirmation = HIDDeviceInfoV3::class,
+				isConfirmed = { it.hidId == packet.hidId },
+				encode = { encodeHelloTracker(packet.hidId) },
+			)
 		}.launchIn(receiver.context.scope)
 	}
 }

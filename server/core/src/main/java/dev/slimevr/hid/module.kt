@@ -217,6 +217,11 @@ class HIDReceiver(
 		job.start()
 	}
 
+	/** Stops the [sendCommandUntil] retry running under [key], if any. */
+	fun cancelCommand(key: Any) {
+		retries.remove(key)?.cancel()
+	}
+
 	companion object {
 		fun create(
 			id: Int,
