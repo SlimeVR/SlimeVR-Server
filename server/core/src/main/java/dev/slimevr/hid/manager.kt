@@ -125,8 +125,6 @@ private suspend fun handlePacket(receiver: HIDReceiver, protocol: Int, buffer: B
 		parseLegacyHIDPackets(buffer, read)
 	}
 	packets.forEach {
-		if (it !is HIDRssi)
-			println("Received packet $it")
 		receiver.packetEvents.emit(it)
 	}
 }
@@ -178,7 +176,7 @@ private suspend fun readReports(connection: HidConnection, receiver: HIDReceiver
 				if (protocol == null) {
 					val newProtocol = when {
 						buffer[1].toUByte().toInt() == HIDPacketIdV3.DONGLE_INFO.id -> buffer[16].toUByte().toInt()
-//						helloTime + 1000 < System.currentTimeMillis() -> HID_PROTOCOL_LEGACY
+						helloTime + 1000 < System.currentTimeMillis() -> HID_PROTOCOL_LEGACY
 						else -> null
 					}
 					if (newProtocol != null) {
