@@ -24,8 +24,6 @@ class HIDTrackerListBehaviour : HIDReceiverBehaviour {
 			}
 
 			if (packet.stateRaw != 0) {
-				println("Sending hello tracker for: ${packet}")
-
 				receiver.sendCommand(encodeHelloTracker(packet.hidId))
 			}
 		}.launchIn(receiver.context.scope)
