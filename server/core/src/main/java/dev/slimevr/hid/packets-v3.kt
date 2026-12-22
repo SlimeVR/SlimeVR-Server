@@ -43,7 +43,7 @@ enum class HIDPacketIdV3(val id: Int, val length: Int, val decode: ((ByteArray, 
 	CONFIG_TRACKER(21, 13, null), // TBD
 	HELLO_TRACKER(50, 5, null),
 	HELLO_DONGLE(204, 5, null),
-	DONGLE_INFO(205, -1, { d, i -> HIDDongleInfo.decode(d, i) }), // length is data[i + 3] + 4
+	DONGLE_INFO(205, 64, { d, i -> HIDDongleInfo.decode(d, i) }), // length is data[i + 3] + 4
 	CLEAR_PAIRING(206, 3, null),
 	SEND_TRACKERS_LIST(207, 2, null),
 	TRACKERS_LIST(208, 13, { d, i -> HIDTrackerListEntry.decode(d, i) }),
@@ -320,13 +320,6 @@ private fun asciiString(data: ByteArray, offset: Int, maxLength: Int): String {
 	return String(data, offset, end - offset, Charsets.US_ASCII)
 }
 
-/** Length of the v3 packet starting at [offset], or -1 if it cannot be determined / does not fit. */
-private fun v3PacketLength(type: HIDPacketIdV3, data: ByteArray, offset: Int, end: Int): Int {
-	if (type != HIDPacketIdV3.DONGLE_INFO) return type.length
-	if (offset + 4 > end) return -1
-	return readU8(data, offset + 3) + 4
-}
-
 /**
  * Protocol v3: a single HID report carrying a bundle of variable-length packets. Reads the
  * 2-byte `seq`/`id` header, sizes the packet by id, decodes it, and advances. Stops at the end
@@ -340,7 +333,7 @@ fun parseHIDBundleV3(data: ByteArray, length: Int = data.size): List<HIDPacket> 
 		val id = readU8(data, i + 1)
 		if (id == 0 || id == 255) break
 		val type = HIDPacketIdV3.fromId(id) ?: break
-		val packetLength = v3PacketLength(type, data, i, end)
+		val packetLength = type.length
 		if (packetLength < 2 || i + packetLength > end) break
 		type.decode?.invoke(data, i)?.let { packets.add(it) }
 		i += packetLength
