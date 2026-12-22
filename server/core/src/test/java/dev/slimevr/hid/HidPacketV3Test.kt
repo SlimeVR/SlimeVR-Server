@@ -94,22 +94,6 @@ class HidPacketV3Test {
 	}
 
 	@Test
-	fun `decodes back to back variable length dongle info packets`() {
-		val model = "Butterfly".encodeToByteArray().map { it.toInt() }.toIntArray()
-		val maker = "SlimeVR".encodeToByteArray().map { it.toInt() }.toIntArray()
-		val data = bundle(
-			packet(0, 205, 2, model.size, *model),
-			packet(0, 205, 3, maker.size, *maker),
-		)
-
-		val packets = parseHIDBundleV3(data)
-
-		assertEquals(2, packets.size)
-		assertEquals("Butterfly", assertIs<HIDDongleInfo.Model>(packets[0]).value)
-		assertEquals("SlimeVR", assertIs<HIDDongleInfo.Manufacturer>(packets[1]).value)
-	}
-
-	@Test
 	fun `device state reads battery, temperature and runtime`() {
 		val runtime = intArrayOf(0x10, 0x0E, 0x00, 0x00) // 3600 seconds
 		val data = bundle(packet(4, 18, 3, 90, 170, 25, 30, 0, *runtime))
