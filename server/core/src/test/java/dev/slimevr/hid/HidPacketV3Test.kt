@@ -83,7 +83,7 @@ class HidPacketV3Test {
 
 	@Test
 	fun `stops when a declared length overruns the report`() {
-		// One good RSSI packet, then a device-info header (21 bytes) with only 4 bytes left
+		// One good RSSI packet, then a device-info header (22 bytes) with only 4 bytes left
 		val good = packet(1, 8, 3, 20)
 		val truncatedHeader = packet(2, HIDPacketIdV3.DEVICE_INFO.id, 9, 9)
 		val data = ByteArray(good.size + truncatedHeader.size)

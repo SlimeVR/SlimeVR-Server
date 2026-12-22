@@ -13,7 +13,7 @@ sealed interface HIDTrackerPacket : HIDPacket {
 	val hidId: Int
 }
 
-/** A v3 packet carrying a per-tracker sequence number (0 = ignore). */
+/** A packet carrying a per-tracker sequence number (0 = ignore, always 0 on v2). */
 sealed interface HIDSeqPacket : HIDPacket {
 	val seq: Int
 }

@@ -99,11 +99,6 @@ private fun v3Behaviours(appContext: AppContextProvider): List<HIDReceiverBehavi
 	HIDPacketLossBehaviour(),
 	HIDSleepV3Behaviour(),
 	HIDButtonV3Behaviour(appContext),
-	HIDRotationBehaviour(),
-	HIDBatteryBehaviour(),
-	HIDStatusBehaviour(),
-	HIDSleepLegacyBehaviour(),
-	HIDButtonLegacyBehaviour(appContext),
 )
 
 private fun legacyBehaviours(appContext: AppContextProvider): List<HIDReceiverBehaviour> = listOf(

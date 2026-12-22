@@ -189,8 +189,8 @@ class HidManagerTest {
 		fake.present[PATH] = descriptor(PATH, RECEIVER_PID, "DONGLE1")
 
 		startHidManager(fake, backgroundScope)
-		// 30 empty reads at 100ms is the stall threshold, plus a poll interval to reopen
-		advanceTimeBy(7_000)
+		// The stall threshold in empty reads, plus a poll interval to reopen
+		advanceTimeBy(HID_STALL_READS * HID_READ_TIMEOUT_MS.toLong() + HID_POLL_INTERVAL.inWholeMilliseconds)
 
 		assertTrue(fake.openCount > 1, "expected a reopen, opened ${fake.openCount} time(s)")
 	}

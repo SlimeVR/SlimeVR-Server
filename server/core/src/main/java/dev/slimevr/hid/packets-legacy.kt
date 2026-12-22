@@ -10,14 +10,13 @@ import solarxr_protocol.datatypes.TrackerStatus
 import solarxr_protocol.datatypes.hardware_info.BoardType
 import solarxr_protocol.datatypes.hardware_info.ImuType
 import solarxr_protocol.datatypes.hardware_info.McuType
-import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
 private const val HID_PACKET_SIZE = 16
 
-private const val LEGACY_DEPRECATION = "Legacy HID protocol v2; new firmware negotiates v3 and sends the bundle packets instead"
+private const val LEGACY_DEPRECATION = "Legacy HID packet layout, used by v2 and by v3 until trackers send the v3 data packets"
 
 enum class HIDPacketIdLegacy(val id: Int, val decode: (ByteArray, Int) -> HIDPacket) {
 	DEVICE_INFO(0, { d, i -> HIDDeviceInfoLegacy.decode(d, i) }),
@@ -80,12 +79,15 @@ data class HIDDeviceInfoLegacy(
 
 @Deprecated(LEGACY_DEPRECATION)
 data class HIDRotationLegacy(
+	override val seq: Int,
 	override val hidId: Int,
 	val rotation: Quaternion,
 	val acceleration: Vector3,
-) : HIDTrackerPacket {
+) : HIDTrackerPacket,
+	HIDSeqPacket {
 	companion object {
-		fun decode(data: ByteArray, i: Int) = HIDRotationLegacy(
+		fun decode(data: ByteArray, i: Int, seq: Int = 0) = HIDRotationLegacy(
+			seq = seq,
 			hidId = readU8(data, i + 1),
 			rotation = decodeQ15Quat(data, i + 2),
 			acceleration = decodeAccel(data, i + 10),
@@ -95,6 +97,7 @@ data class HIDRotationLegacy(
 
 @Deprecated(LEGACY_DEPRECATION)
 data class HIDRotationBatteryLegacy(
+	override val seq: Int,
 	override val hidId: Int,
 	val rotation: Quaternion,
 	val acceleration: Vector3,
@@ -102,9 +105,11 @@ data class HIDRotationBatteryLegacy(
 	val batteryVoltage: Float,
 	val sensorTemp: Float?,
 	val rssi: Int,
-) : HIDTrackerPacket {
+) : HIDTrackerPacket,
+	HIDSeqPacket {
 	companion object {
-		fun decode(data: ByteArray, i: Int) = HIDRotationBatteryLegacy(
+		fun decode(data: ByteArray, i: Int, seq: Int = 0) = HIDRotationBatteryLegacy(
+			seq = seq,
 			hidId = readU8(data, i + 1),
 			rotation = decodeExpMapQuat(data, i + 5),
 			acceleration = decodeAccel(data, i + 9),
@@ -118,14 +123,17 @@ data class HIDRotationBatteryLegacy(
 
 @Deprecated(LEGACY_DEPRECATION)
 data class HIDStatusLegacy(
+	override val seq: Int,
 	override val hidId: Int,
 	val status: TrackerStatus,
 	val rssi: Int,
 	val packetsReceived: Int,
 	val packetsLost: Int,
-) : HIDTrackerPacket {
+) : HIDTrackerPacket,
+	HIDSeqPacket {
 	companion object {
-		fun decode(data: ByteArray, i: Int) = HIDStatusLegacy(
+		fun decode(data: ByteArray, i: Int, seq: Int = 0) = HIDStatusLegacy(
+			seq = seq,
 			hidId = readU8(data, i + 1),
 			status = TrackerStatus.fromValue((readU8(data, i + 2) + 1).toUByte()) ?: TrackerStatus.OK,
 			rssi = -readU8(data, i + 15),
@@ -137,12 +145,15 @@ data class HIDStatusLegacy(
 
 @Deprecated(LEGACY_DEPRECATION)
 data class HIDRotationMagLegacy(
+	override val seq: Int,
 	override val hidId: Int,
 	val rotation: Quaternion,
 	val magnetometer: Vector3,
-) : HIDTrackerPacket {
+) : HIDTrackerPacket,
+	HIDSeqPacket {
 	companion object {
-		fun decode(data: ByteArray, i: Int) = HIDRotationMagLegacy(
+		fun decode(data: ByteArray, i: Int, seq: Int = 0) = HIDRotationMagLegacy(
+			seq = seq,
 			hidId = readU8(data, i + 1),
 			rotation = decodeQ15Quat(data, i + 2),
 			magnetometer = decodeMag(data, i + 10),
@@ -151,21 +162,26 @@ data class HIDRotationMagLegacy(
 }
 
 @Deprecated(LEGACY_DEPRECATION)
-data class HIDRuntimeLegacy(override val hidId: Int, val runtime: Long) : HIDTrackerPacket {
+data class HIDRuntimeLegacy(override val seq: Int, override val hidId: Int, val runtime: Long) :
+	HIDTrackerPacket,
+	HIDSeqPacket {
 	companion object {
-		fun decode(data: ByteArray, i: Int) = HIDRuntimeLegacy(hidId = readU8(data, i + 1), runtime = readLE64Unsigned(data, i + 2))
+		fun decode(data: ByteArray, i: Int, seq: Int = 0) = HIDRuntimeLegacy(seq = seq, hidId = readU8(data, i + 1), runtime = readLE64Unsigned(data, i + 2))
 	}
 }
 
 @Deprecated(LEGACY_DEPRECATION)
 data class HIDDataLegacy(
+	override val seq: Int,
 	override val hidId: Int,
 	val button: Int,
 	val timeout: Int,
 	val rssi: Int,
-) : HIDTrackerPacket {
+) : HIDTrackerPacket,
+	HIDSeqPacket {
 	companion object {
-		fun decode(data: ByteArray, i: Int) = HIDDataLegacy(
+		fun decode(data: ByteArray, i: Int, seq: Int = 0) = HIDDataLegacy(
+			seq = seq,
 			hidId = readU8(data, i + 1),
 			button = readU8(data, i + 2),
 			timeout = readU8(data, i + 3) shl 8 or readU8(data, i + 4),
@@ -176,15 +192,18 @@ data class HIDDataLegacy(
 
 @Deprecated(LEGACY_DEPRECATION)
 data class HIDRotationButtonLegacy(
+	override val seq: Int,
 	override val hidId: Int,
 	val button: Int,
 	val timeout: Int,
 	val rotation: Quaternion,
 	val acceleration: Vector3,
 	val rssi: Int,
-) : HIDTrackerPacket {
+) : HIDTrackerPacket,
+	HIDSeqPacket {
 	companion object {
-		fun decode(data: ByteArray, i: Int) = HIDRotationButtonLegacy(
+		fun decode(data: ByteArray, i: Int, seq: Int = 0) = HIDRotationButtonLegacy(
+			seq = seq,
 			hidId = readU8(data, i + 1),
 			button = readU8(data, i + 2),
 			timeout = readU8(data, i + 3) shl 8 or readU8(data, i + 4),

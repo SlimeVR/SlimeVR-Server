@@ -20,13 +20,13 @@ const val HID_TIME_UNKNOWN: Long = 0xFFFFFFFFL
  * that are listed here just so the walker can step over them.
  */
 enum class HIDPacketIdV3(val id: Int, val length: Int, val decode: ((ByteArray, Int) -> HIDPacket?)?) {
-	LEGACY_ROTATION(1, 17, { d, i -> HIDRotationLegacy.decode(d, i + 1) }),
-	LEGACY_ROTATION_BATTERY(2, 17, { d, i -> HIDRotationBatteryLegacy.decode(d, i + 1) }),
-	LEGACY_STATUS(3, 17, { d, i -> HIDStatusLegacy.decode(d, i + 1) }),
-	LEGACY_ROTATION_MAG(4, 17, { d, i -> HIDRotationMagLegacy.decode(d, i + 1) }),
-	LEGACY_RUNTIME(5, 17, { d, i -> HIDRuntimeLegacy.decode(d, i + 1) }),
-	LEGACY_DATA(6, 17, { d, i -> HIDDataLegacy.decode(d, i + 1) }),
-	LEGACY_ROTATION_BUTTON(7, 17, { d, i -> HIDRotationButtonLegacy.decode(d, i + 1) }),
+	LEGACY_ROTATION(1, 17, { d, i -> HIDRotationLegacy.decode(d, i + 1, seq = readU8(d, i)) }),
+	LEGACY_ROTATION_BATTERY(2, 17, { d, i -> HIDRotationBatteryLegacy.decode(d, i + 1, seq = readU8(d, i)) }),
+	LEGACY_STATUS(3, 17, { d, i -> HIDStatusLegacy.decode(d, i + 1, seq = readU8(d, i)) }),
+	LEGACY_ROTATION_MAG(4, 17, { d, i -> HIDRotationMagLegacy.decode(d, i + 1, seq = readU8(d, i)) }),
+	LEGACY_RUNTIME(5, 17, { d, i -> HIDRuntimeLegacy.decode(d, i + 1, seq = readU8(d, i)) }),
+	LEGACY_DATA(6, 17, { d, i -> HIDDataLegacy.decode(d, i + 1, seq = readU8(d, i)) }),
+	LEGACY_ROTATION_BUTTON(7, 17, { d, i -> HIDRotationButtonLegacy.decode(d, i + 1, seq = readU8(d, i)) }),
 	RSSI(8, 4, { d, i -> HIDRssi.decode(d, i) }),
 	ROTATION(9, 11, { d, i -> HIDRotationV3.decode(d, i, sensor = false) }),
 	ACCELERATION(10, 9, { d, i -> HIDAccelerationV3.decode(d, i, sensor = false) }),
