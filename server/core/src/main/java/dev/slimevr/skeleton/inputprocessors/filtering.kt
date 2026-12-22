@@ -42,12 +42,12 @@ private const val MAX_PREDICTION_CARRYOVER_RATIO = 0.5 // 200tps
 // Used to minimize latency even more for arm tracking where it is more noticeable
 private val PART_MULTIPLIER = BodyPartMap(
 	mapOf(
-		BodyPart.LEFT_SHOULDER to 1.38,
-		BodyPart.RIGHT_SHOULDER to 1.38,
-		BodyPart.LEFT_UPPER_ARM to 1.38,
-		BodyPart.RIGHT_UPPER_ARM to 1.38,
-		BodyPart.LEFT_LOWER_ARM to 1.38,
-		BodyPart.RIGHT_LOWER_ARM to 1.38,
+		BodyPart.LEFT_SHOULDER to 1.4,
+		BodyPart.RIGHT_SHOULDER to 1.4,
+		BodyPart.LEFT_UPPER_ARM to 1.4,
+		BodyPart.RIGHT_UPPER_ARM to 1.4,
+		BodyPart.LEFT_LOWER_ARM to 1.4,
+		BodyPart.RIGHT_LOWER_ARM to 1.4,
 	),
 )
 

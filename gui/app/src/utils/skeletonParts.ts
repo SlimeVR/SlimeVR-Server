@@ -65,8 +65,8 @@ type ModelRatios = {
   girthFrom?: GirthBasis;
 };
 
-const RIG_SHOULDER_WIDTH = 0.338;
-const RIG_HIP_WIDTH = 0.23;
+const RIG_SHOULDER_WIDTH = 0.2;
+const RIG_HIP_WIDTH = 0.24;
 const RIG_HAND_LENGTH = 0.08;
 const RIG_FOOT_LENGTH = 0.13;
 
@@ -228,7 +228,7 @@ const neckScale: ShapeScale = {
   },
 };
 
-const shoulderScale = spanBone({ width: 1, depth: 1, length: 1 });
+const shoulderScale = spanBone({ width: 1, depth: 1, length: 1.67 });
 const handScale = spanBone({ width: 1.0, depth: 1.0, length: 1.0, girthFrom: 'hand' });
 const upperArmScale = spanBone({
   girthFrom: 'shoulders',
@@ -316,15 +316,15 @@ export const SKELETON_PART_PRESETS: Record<BodyPart, BonePartConfig> = {
   [BodyPart.LEFT_SHOULDER]: part(
     model('shoulder', {
       scale: shoulderScale,
-      rotation: turn({ width: -16 }),
-      offset: inBoneLengths({ width: 0.05, length: -0.33 }),
+      rotation: turn({ width: -12, depth: 18 }),
+      offset: inBoneLengths({ width: -0.26, length: 0.1 }),
     })
   ),
   [BodyPart.RIGHT_SHOULDER]: part(
     model('shoulder', {
       scale: otherSide(shoulderScale),
-      rotation: turn({ width: -16 }),
-      offset: inBoneLengths({ width: -0.05, length: -0.33 }),
+      rotation: turn({ width: -12, depth: 18 }),
+      offset: inBoneLengths({ width: 0.26, length: 0.1 }),
     })
   ),
   [BodyPart.LEFT_UPPER_ARM]: part(

@@ -110,6 +110,8 @@ private val SHOULDERS_WIDTH_BY_STATURE = listOf(
 	1.3f to 1.000f,
 )
 
+private const val SHOULDERS_START = 0.4f
+
 // TODO : Placeholder, move the defaults to config defaults somehow
 val BONE_SPECS: Map<SkeletonBone, BoneSpec> = mapOf(
 	SkeletonBone.NECK to BoneSpec(default = 0.1f, min = 0.01f, max = 0.3f, curve = LINEAR_WITH_HEIGHT),
@@ -123,10 +125,10 @@ val BONE_SPECS: Map<SkeletonBone, BoneSpec> = mapOf(
 	SkeletonBone.LOWER_LEG to BoneSpec(default = 0.5f, min = 0.01f, max = 0.8f, curve = LOWER_LEG_LENGTH_BY_STATURE),
 	SkeletonBone.FOOT_LENGTH to BoneSpec(default = 0.115f, min = 0.01f, max = 0.35f, curve = FOOT_LENGTH_BY_STATURE),
 	SkeletonBone.FOOT_SHIFT to BoneSpec(default = -0.02f, min = -0.2f, max = 0.2f, curve = LINEAR_WITH_HEIGHT),
-	SkeletonBone.SHOULDERS_DISTANCE to BoneSpec(default = 0.05f, min = 0.01f, max = 0.3f, curve = LINEAR_WITH_HEIGHT),
-	SkeletonBone.SHOULDERS_WIDTH to BoneSpec(default = 0.35f, min = 0.01f, max = 0.8f, curve = SHOULDERS_WIDTH_BY_STATURE),
-	SkeletonBone.UPPER_ARM to BoneSpec(default = 0.29f, min = 0.01f, max = 0.6f, curve = UPPER_ARM_LENGTH_BY_STATURE),
-	SkeletonBone.LOWER_ARM to BoneSpec(default = 0.27f, min = 0.01f, max = 0.6f, curve = LOWER_ARM_LENGTH_BY_STATURE),
+	SkeletonBone.SHOULDERS_DISTANCE to BoneSpec(default = 0.105f, min = 0f, max = 0.25f, curve = LINEAR_WITH_HEIGHT),
+	SkeletonBone.SHOULDERS_WIDTH to BoneSpec(default = 0.33f, min = 0.01f, max = 0.8f, curve = SHOULDERS_WIDTH_BY_STATURE),
+	SkeletonBone.UPPER_ARM to BoneSpec(default = 0.28f, min = 0.01f, max = 0.6f, curve = UPPER_ARM_LENGTH_BY_STATURE),
+	SkeletonBone.LOWER_ARM to BoneSpec(default = 0.25f, min = 0.01f, max = 0.6f, curve = LOWER_ARM_LENGTH_BY_STATURE),
 	SkeletonBone.HAND to BoneSpec(default = 0.073f, min = 0.01f, max = 0.3f, curve = HAND_LENGTH_BY_STATURE),
 )
 
@@ -157,14 +159,17 @@ private val BONE_VALUE_TO_OFFSETS: Map<SkeletonBone, BodyPartMap<Vector3>> = map
 	SkeletonBone.LOWER_LEG to BodyPartMap(mapOf(BodyPart.LEFT_LOWER_LEG to Vector3.NEG_Y, BodyPart.RIGHT_LOWER_LEG to Vector3.NEG_Y)),
 	SkeletonBone.FOOT_LENGTH to BodyPartMap(mapOf(BodyPart.LEFT_FOOT to Vector3.NEG_Z, BodyPart.RIGHT_FOOT to Vector3.NEG_Z)),
 	SkeletonBone.FOOT_SHIFT to BodyPartMap(mapOf(BodyPart.LEFT_LOWER_LEG to Vector3.NEG_Z, BodyPart.RIGHT_LOWER_LEG to Vector3.NEG_Z)),
-	SkeletonBone.SHOULDERS_DISTANCE to BodyPartMap(mapOf(BodyPart.LEFT_SHOULDER to Vector3.NEG_Y, BodyPart.RIGHT_SHOULDER to Vector3.NEG_Y)),
-	SkeletonBone.SHOULDERS_WIDTH to BodyPartMap(mapOf(BodyPart.LEFT_SHOULDER to Vector3.NEG_X / 2f, BodyPart.RIGHT_SHOULDER to Vector3.POS_X / 2f)),
+	SkeletonBone.SHOULDERS_WIDTH to BodyPartMap(mapOf(BodyPart.LEFT_SHOULDER to (Vector3.NEG_X / 2f) * (1f - SHOULDERS_START), BodyPart.RIGHT_SHOULDER to (Vector3.POS_X / 2f) * (1f - SHOULDERS_START))),
 	SkeletonBone.UPPER_ARM to BodyPartMap(mapOf(BodyPart.LEFT_UPPER_ARM to Vector3.NEG_Y, BodyPart.RIGHT_UPPER_ARM to Vector3.NEG_Y)),
 	SkeletonBone.LOWER_ARM to BodyPartMap(mapOf(BodyPart.LEFT_LOWER_ARM to Vector3.NEG_Y, BodyPart.RIGHT_LOWER_ARM to Vector3.NEG_Y)),
 	SkeletonBone.HAND to BodyPartMap(mapOf(BodyPart.LEFT_HAND to Vector3.NEG_Y, BodyPart.RIGHT_HAND to Vector3.NEG_Y)),
 )
 
 private val BONE_VALUE_TO_HEAD_OFFSETS: Map<SkeletonBone, BodyPartMap<Vector3>> = mapOf(
+	// Shoulders are attached to end of the upper chest. We want to offset to start from the start.
+	SkeletonBone.UPPER_CHEST to BodyPartMap(mapOf(BodyPart.LEFT_SHOULDER to Vector3.POS_Y, BodyPart.RIGHT_SHOULDER to Vector3.POS_Y)),
+	SkeletonBone.SHOULDERS_DISTANCE to BodyPartMap(mapOf(BodyPart.LEFT_SHOULDER to Vector3.NEG_Y, BodyPart.RIGHT_SHOULDER to Vector3.NEG_Y)),
+	SkeletonBone.SHOULDERS_WIDTH to BodyPartMap(mapOf(BodyPart.LEFT_SHOULDER to (Vector3.NEG_X / 2f) * SHOULDERS_START, BodyPart.RIGHT_SHOULDER to (Vector3.POS_X / 2f) * SHOULDERS_START)),
 	SkeletonBone.HIPS_WIDTH to BodyPartMap(mapOf(BodyPart.LEFT_UPPER_LEG to Vector3.NEG_X / 2f, BodyPart.RIGHT_UPPER_LEG to Vector3.POS_X / 2f)),
 )
 
@@ -268,9 +273,15 @@ fun toBoneValues(tailOffsets: BodyPartMap<Vector3>, headOffsets: BodyPartMap<Vec
 		table[bone]?.map { (cfg, cfgVec) -> cfg to vec.dot(cfgVec) } ?: emptyList()
 	}
 
+	// The shoulders start from the end of the upper chest, so its length is baked in the shoulders'
+	// and needs to be removed (hacky way)
+	val upperChestLength = tailOffsets[BodyPart.UPPER_CHEST]?.let { -it.y } ?: 0f
+
 	return (invert(tailOffsets, BONE_OFFSET_TO_VALUES) + invert(headOffsets, BONE_HEAD_OFFSET_TO_VALUES))
 		.groupBy({ it.first }, { it.second })
-		.mapValues { it.value.first() }
+		.mapValues { (cfg, values) ->
+			if (cfg == SkeletonBone.SHOULDERS_DISTANCE) values.first() + upperChestLength else values.first()
+		}
 }
 
 fun clampBoneValue(bone: SkeletonBone, value: Float): Float = BONE_SPECS.getValue(bone).let { value.coerceIn(it.min, it.max) }

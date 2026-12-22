@@ -18,9 +18,11 @@ data class ArmSource(
 
 val ARM_TO_SOURCE = arrayOf(
 	BodyPart.LEFT_SHOULDER to arrayOf(
+		ArmSource(BodyPart.LEFT_UPPER_ARM, true, 0.06f),
 		ArmSource(BodyPart.UPPER_CHEST, false, null, true),
 	),
 	BodyPart.RIGHT_SHOULDER to arrayOf(
+		ArmSource(BodyPart.RIGHT_UPPER_ARM, true, 0.06f),
 		ArmSource(BodyPart.UPPER_CHEST, false, null, true),
 	),
 
