@@ -12,7 +12,6 @@ import kotlin.time.Duration.Companion.seconds
 
 class HIDDongleInfoBehaviour : HIDReceiverBehaviour {
 	override fun observe(receiver: HIDReceiver) {
-
 		receiver.context.scope.launch {
 			while (isActive) {
 				delay(10.seconds)

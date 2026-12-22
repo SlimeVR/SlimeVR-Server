@@ -197,8 +197,9 @@ class HIDReceiver(
 			val confirmed = CompletableDeferred<Unit>()
 
 			val subscription = packetEvents.subscribe(confirmation, this) {
-				if (isConfirmed(it))
+				if (isConfirmed(it)) {
 					confirmed.complete(Unit)
+				}
 			}
 
 			try {

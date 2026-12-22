@@ -218,17 +218,20 @@ private fun basicDongleInfo(frame: ByteArray) = parseHIDBundleV3(frame).filterIs
 
 /** v2 register (255), which only a dongle on v2 sends. */
 private fun isLegacyDeviceFrame(frame: ByteArray): Boolean {
-	for(i in 0..3) {
+	for (i in 0..3) {
 		val id = frame.getOrNull(i * 16)?.toUByte()?.toInt() ?: return false
-		if(id == HIDPacketIdLegacy.REGISTER.id) {
+		if (id == HIDPacketIdLegacy.REGISTER.id) {
 			// Just in case, check packet padding
-			if(readLE64Unsigned(frame, i * 16 + 8) == 0L)
+			if (readLE64Unsigned(frame, i * 16 + 8) == 0L) {
 				return true
+			}
 		}
-		if(id > 7) // Not sure if legacy packet or something else
-			return false;
+		if (id > 7) {
+			// Not sure if legacy packet or something else
+			return false
+		}
 	}
-	return false;
+	return false
 }
 
 private suspend fun handleFrame(receiver: HIDReceiver, protocol: Int, frame: ByteArray) {

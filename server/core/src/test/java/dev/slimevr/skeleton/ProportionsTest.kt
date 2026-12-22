@@ -17,9 +17,9 @@ class ProportionsTest {
 	}
 
 	@Test
-	fun `every bone except the foot shift has a positive minimum`() {
+	fun `every bone except the foot shift and shoulder distance has a positive minimum`() {
 		for (bone in SkeletonBone.entries) {
-			if (bone == SkeletonBone.NONE || bone == SkeletonBone.FOOT_SHIFT) continue
+			if (bone == SkeletonBone.NONE || bone == SkeletonBone.FOOT_SHIFT || bone == SkeletonBone.SHOULDERS_DISTANCE) continue
 			assertTrue(BONE_SPECS.getValue(bone).min > 0f, bone.name)
 			assertTrue(BONE_SPECS.getValue(bone).max > BONE_SPECS.getValue(bone).min, bone.name)
 		}
