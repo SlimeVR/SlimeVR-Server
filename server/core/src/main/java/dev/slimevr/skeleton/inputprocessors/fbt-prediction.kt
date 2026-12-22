@@ -133,7 +133,6 @@ class FbtPrediction : SkeletonInputProcessor {
 			}
 			if (lastBackwardsMovement.elapsedNow() < DECISION_WAIT_TIME) {
 				headDirectionBlendTarget = 0f
-				//strafeTurnTarget = -strafeTurnTarget
 			}
 
 			// Increase or reduce walking influence based on if we were previously moving or not.
@@ -212,48 +211,50 @@ class FbtPrediction : SkeletonInputProcessor {
 				generateFootAcceleration(mutableInputSkeleton, leftFoot)
 				generateFootAcceleration(mutableInputSkeleton, rightFoot)
 			} else if (head.position.y < standingThreshold) {
-				val staticAngle = 90f
+				val staticAngleUpper = 90f
+				val staticAngleLower = 0f
+				val staticAngleFoot = 90f
 				val transitionSpeed = 0.5f
 				generateStaticPitch(
 					mutableInputSkeleton,
 					leftUpperLeg,
 					headYaw,
-					staticAngle,
+					staticAngleUpper,
 					transitionSpeed
 				)
 				generateStaticPitch(
 					mutableInputSkeleton,
 					leftLowerLeg,
 					headYaw,
-					staticAngle,
+					staticAngleLower,
 					transitionSpeed
 				)
 				generateStaticPitch(
 					mutableInputSkeleton,
 					rightUpperLeg,
 					headYaw,
-					staticAngle,
+					staticAngleUpper,
 					transitionSpeed
 				)
 				generateStaticPitch(
 					mutableInputSkeleton,
 					rightLowerLeg,
 					headYaw,
-					staticAngle,
+					staticAngleLower,
 					transitionSpeed
 				)
 				generateStaticPitch(
 					mutableInputSkeleton,
 					leftFoot,
 					headYaw,
-					staticAngle,
+					staticAngleFoot,
 					transitionSpeed
 				)
 				generateStaticPitch(
 					mutableInputSkeleton,
 					rightFoot,
 					headYaw,
-					staticAngle,
+					staticAngleFoot,
 					transitionSpeed
 				)
 				setFootAcceleration(
