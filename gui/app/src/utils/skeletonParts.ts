@@ -316,15 +316,15 @@ export const SKELETON_PART_PRESETS: Record<BodyPart, BonePartConfig> = {
   [BodyPart.LEFT_SHOULDER]: part(
     model('shoulder', {
       scale: shoulderScale,
-      rotation: turn({ width: -12, depth: 18 }),
-      offset: inBoneLengths({ width: -0.26, length: 0.1 }),
+      rotation: turn({ width: -15, depth: 8 }),
+      offset: inBoneLengths({ width: -0.29, length: 0.11 }),
     })
   ),
   [BodyPart.RIGHT_SHOULDER]: part(
     model('shoulder', {
       scale: otherSide(shoulderScale),
-      rotation: turn({ width: -12, depth: 18 }),
-      offset: inBoneLengths({ width: 0.26, length: 0.1 }),
+      rotation: turn({ width: -15, depth: 8 }),
+      offset: inBoneLengths({ width: 0.29, length: 0.11 }),
     })
   ),
   [BodyPart.LEFT_UPPER_ARM]: part(
