@@ -127,11 +127,13 @@ class FbtPrediction : SkeletonInputProcessor {
 
 			headDirectionBlendTarget = 1f
 
-			// Detect if we're walking backwards and reverse the math.
-			if (relativeForwardMovement < 0.001f || lastBackwardsMovement.elapsedNow() < DECISION_WAIT_TIME) {
+			// Detect if we're walking backwards.
+			if (relativeForwardMovement < 0.001f) {
+				lastBackwardsMovement = timeSource.markNow()
+			}
+			if (lastBackwardsMovement.elapsedNow() < DECISION_WAIT_TIME) {
 				headDirectionBlendTarget = 0f
 				//strafeTurnTarget = -strafeTurnTarget
-				lastBackwardsMovement = timeSource.markNow()
 			}
 
 			// Increase or reduce walking influence based on if we were previously moving or not.
@@ -160,9 +162,9 @@ class FbtPrediction : SkeletonInputProcessor {
 			val torsoTilt = ((normalizedTilt + 1) / 2) * walkStrength
 			currentJointPercentages[BodyPart.UPPER_CHEST] = torsoTilt
 
-			// Calculate tilt for hip
-			val hipYaw = (strafeTurn + 1) / 2
-			currentJointPercentages[BodyPart.HIP] = hipYaw
+			// Calculate strafe tilt for hip
+			val hipStrafe = (strafeTurn + 1) / 2
+			currentJointPercentages[BodyPart.HIP] = hipStrafe
 
 			// Calculate tilt for legs
 			val leftLegTilt = ((normalizedTilt + 1) / 2) * walkStrength
