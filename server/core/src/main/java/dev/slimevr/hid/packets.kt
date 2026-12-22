@@ -3,7 +3,6 @@ package dev.slimevr.hid
 import com.jme3.math.FastMath
 import io.github.axisangles.ktmath.Quaternion
 import io.github.axisangles.ktmath.Vector3
-import kotlin.math.PI
 
 /** Marker for anything decoded out of an HID report, legacy or v3. */
 sealed interface HIDPacket
@@ -13,7 +12,7 @@ sealed interface HIDTrackerPacket : HIDPacket {
 	val hidId: Int
 }
 
-/** A packet carrying a per-tracker sequence number (0 = ignore, always 0 on v2). */
+/** A packet carrying the seq of the air packet it came in, wrapping 0-255 (always 0 on v2). */
 sealed interface HIDSeqPacket : HIDPacket {
 	val seq: Int
 }
