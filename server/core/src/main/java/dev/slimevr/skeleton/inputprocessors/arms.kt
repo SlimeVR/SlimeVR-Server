@@ -18,50 +18,48 @@ data class ArmSource(
 
 val ARM_TO_SOURCE = arrayOf(
 	BodyPart.LEFT_SHOULDER to arrayOf(
-		ArmSource(BodyPart.LEFT_UPPER_ARM, true, 0.04f),
 		ArmSource(BodyPart.UPPER_CHEST, false, null, true),
 	),
 	BodyPart.RIGHT_SHOULDER to arrayOf(
-		ArmSource(BodyPart.RIGHT_UPPER_ARM, true, 0.04f),
 		ArmSource(BodyPart.UPPER_CHEST, false, null, true),
 	),
 
 	BodyPart.LEFT_UPPER_ARM to arrayOf(
 		ArmSource(BodyPart.LEFT_LOWER_ARM, true),
 		ArmSource(BodyPart.LEFT_HAND, true),
-		ArmSource(BodyPart.LEFT_SHOULDER, true, 0.4f),
+		ArmSource(BodyPart.LEFT_SHOULDER, true, 0.3f),
 		ArmSource(BodyPart.UPPER_CHEST, false),
 	),
 	BodyPart.RIGHT_UPPER_ARM to arrayOf(
 		ArmSource(BodyPart.RIGHT_LOWER_ARM, true),
 		ArmSource(BodyPart.RIGHT_HAND, true),
-		ArmSource(BodyPart.RIGHT_SHOULDER, true, 0.4f),
+		ArmSource(BodyPart.RIGHT_SHOULDER, true, 0.3f),
 		ArmSource(BodyPart.UPPER_CHEST, false),
 	),
 
 	BodyPart.LEFT_LOWER_ARM to arrayOf(
 		ArmSource(BodyPart.LEFT_HAND, true),
 		ArmSource(BodyPart.LEFT_UPPER_ARM, true),
-		ArmSource(BodyPart.LEFT_SHOULDER, true, 0.2f),
+		ArmSource(BodyPart.LEFT_SHOULDER, true, 0.25f),
 		ArmSource(BodyPart.UPPER_CHEST, false),
 	),
 	BodyPart.RIGHT_LOWER_ARM to arrayOf(
 		ArmSource(BodyPart.RIGHT_HAND, true),
 		ArmSource(BodyPart.RIGHT_UPPER_ARM, true),
-		ArmSource(BodyPart.RIGHT_SHOULDER, true, 0.2f),
+		ArmSource(BodyPart.RIGHT_SHOULDER, true, 0.25f),
 		ArmSource(BodyPart.UPPER_CHEST, false),
 	),
 
 	BodyPart.LEFT_HAND to arrayOf(
 		ArmSource(BodyPart.LEFT_LOWER_ARM),
 		ArmSource(BodyPart.LEFT_UPPER_ARM),
-		ArmSource(BodyPart.LEFT_SHOULDER, true, 0.25f),
+		ArmSource(BodyPart.LEFT_SHOULDER, true, 0.2f),
 		ArmSource(BodyPart.UPPER_CHEST, false),
 	),
 	BodyPart.RIGHT_HAND to arrayOf(
 		ArmSource(BodyPart.RIGHT_LOWER_ARM),
 		ArmSource(BodyPart.RIGHT_UPPER_ARM),
-		ArmSource(BodyPart.RIGHT_SHOULDER, true, 0.25f),
+		ArmSource(BodyPart.RIGHT_SHOULDER, true, 0.2f),
 		ArmSource(BodyPart.UPPER_CHEST, false),
 	),
 )
