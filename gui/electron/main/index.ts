@@ -396,7 +396,7 @@ function createWindow() {
     mainWindow = null;
   });
 
-  handleIpc('window-actions', (e, action) => {
+  handleIpc(IPC_CHANNELS.WINDOW_ACTIONS, (e, action) => {
     if (mainWindow === null) return;
     switch (action) {
       case 'close':
@@ -415,8 +415,8 @@ function createWindow() {
     }
   });
 
-  handleIpc('open-dialog', (e, options) => dialog.showOpenDialog(options));
-  handleIpc('save-dialog', (e, options) => dialog.showSaveDialog(options));
+  handleIpc(IPC_CHANNELS.OPEN_DIALOG, (e, options) => dialog.showOpenDialog(options));
+  handleIpc(IPC_CHANNELS.SAVE_DIALOG, (e, options) => dialog.showSaveDialog(options));
 
   const icon = nativeImage.createFromPath(
     getPlatform() === 'macos' ? appleTrayIcon : trayIcon

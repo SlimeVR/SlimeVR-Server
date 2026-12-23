@@ -61,35 +61,33 @@ export interface ErrorReportingState {
 }
 
 export interface IElectronAPI {
-  onGuiLogEvents: (
-    cb: (events: GuiLogEvent[], backlog: boolean) => void
-  ) => () => void;
-  guiLogFiles: () => Promise<GuiLogFile[]>;
-  readGuiLogFile: (name: string) => Promise<Uint8Array | null>;
-  onCrowdinPopupClosed: (cb: () => void) => () => void;
   openUrl: (url: string) => Promise<void>;
   osStats: () => Promise<OSStats>;
-  openLogsFolder: () => Promise<void>;
-  openConfigFolder: () => Promise<void>;
   close: () => void;
-  hide: () => void;
   minimize: () => void;
   toggleMaximize: () => void;
+  hide: () => void;
   showDecorations: (decorations: boolean) => void;
-  setTranslations: (translations: Record<string, string>) => void;
-  i18nOverride: () => Promise<string | false>;
-  getStorage: (type: 'settings' | 'cache') => Promise<CrossStorage>;
+  log: (type: 'info' | 'error' | 'warn', ...args: unknown[]) => void;
   openDialog: (options: OpenDialogOptions) => Promise<OpenDialogReturnValue>;
   saveDialog: (options: SaveDialogOptions) => Promise<SaveDialogReturnValue>;
-  log: (type: 'info' | 'error' | 'warn', ...args: unknown[]) => void;
+  i18nOverride: () => Promise<string | false>;
+  setTranslations: (translations: Record<string, string>) => void;
+  getStorage: (type: 'settings' | 'cache') => Promise<CrossStorage>;
+  getInstallDir: () => Promise<string>;
   openFile: (path: string) => void;
+  openLogsFolder: () => Promise<void>;
+  openConfigFolder: () => Promise<void>;
   ghGet: <T extends GHGet>(options: T) => Promise<GHReturn[T['type']]>;
   setPresence: (options: DiscordPresence) => void;
-  getInstallDir: () => Promise<string>;
   isSteam: () => Promise<boolean>;
   setKeybindRecording: (recording: boolean) => void;
   setErrorReporting: (state: ErrorReportingState) => void;
   sendCrashReport: (kind: CrashReportKind) => Promise<boolean>;
+  onGuiLogEvents: (cb: (events: GuiLogEvent[], backlog: boolean) => void) => () => void;
+  guiLogFiles: () => Promise<GuiLogFile[]>;
+  readGuiLogFile: (name: string) => Promise<Uint8Array | null>;
+  onCrowdinPopupClosed: (cb: () => void) => () => void;
 }
 
 declare global {
