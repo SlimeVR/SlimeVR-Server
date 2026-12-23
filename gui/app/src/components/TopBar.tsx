@@ -5,6 +5,9 @@ import {
   ServerInfosRequestT,
   ServerInfosResponseT,
   TrackerStatus,
+  SkeletonProportionsResponseT,
+  TrackingChecklistStepId,
+  SkeletonSettingsResponseT,
 } from 'solarxr-protocol';
 import { useWebsocketAPI } from '@/hooks/websocket-api';
 import { CloseIcon } from './commons/icon/CloseIcon';
@@ -31,6 +34,16 @@ import { connectedIMUTrackersAtom } from '@/store/app-store';
 import { useElectron } from '@/hooks/electron';
 import { openUrl } from '@/hooks/crossplatform';
 import { ProfileQuickSwitch } from './ProfileQuickSwitch';
+import { Clickable } from './commons/Clickable';
+import { useVRCConfig } from '@/hooks/vrc-config';
+import { EYE_HEIGHT_TO_HEIGHT_RATIO } from '@/hooks/height';
+import { useLocaleConfig } from '@/i18n/config';
+import { useTrackingChecklist } from '@/hooks/tracking-checklist';
+import {
+  useStayAlignedSettings,
+  useStayAlignedStatus,
+} from '@/hooks/stay-aligned';
+import { useResetsSettings } from '@/hooks/resets-settings';
 
 // Title bar buttons share one round hit target.
 const TITLE_BAR_BUTTON_CLASS =
@@ -98,6 +111,85 @@ export function TopBar({
   const doesMatchSettings = useMatch({
     path: '/settings/*',
   });
+  const { state } = useVRCConfig();
+  const [displayHeight, setDisplayHeight] = useState('');
+  const [serverSettings, setServerSettings] =
+    useState<SkeletonSettingsResponseT | null>();
+  const { currentLocales } = useLocaleConfig();
+  const { steps } = useTrackingChecklist();
+  const settings = useStayAlignedSettings();
+  const status = useStayAlignedStatus();
+  const { resetsSettings: resetSettings } = useResetsSettings();
+
+  const meterFormat = Intl.NumberFormat(currentLocales, {
+    style: 'unit',
+    unit: 'meter',
+    maximumFractionDigits: 2,
+  });
+
+  const degreeFormat = Intl.NumberFormat(currentLocales, {
+    style: 'unit',
+    unit: 'degree',
+    unitDisplay: 'narrow',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
+  useRPCPacket(
+    RpcMessage.SkeletonProportionsResponse,
+    (settings: SkeletonProportionsResponseT) => {
+      const displayHeight =
+        settings.skeletonHeight / EYE_HEIGHT_TO_HEIGHT_RATIO; //convert hmdHeight to real height
+      const roundedHeight = Math.round(displayHeight * 10000) / 10000; // round to 4 digits
+      const formattedHeight = meterFormat.format(roundedHeight); //format in meters
+      setDisplayHeight(formattedHeight);
+    }
+  );
+
+  useRPCPacket(
+    RpcMessage.SkeletonSettingsResponse,
+    (settings: SkeletonSettingsResponseT) => {
+      setServerSettings(settings);
+    }
+  );
+
+  const copyInfo = () => {
+    if (!state || !state.isSupported || !serverSettings || !status) {
+      //"state" is VRC settings and "settings" as well as "status" is stay Aligned settings
+      return;
+    }
+
+    navigator.clipboard.writeText(`
+      ### SlimeVR setup information
+      Calibration-
+      Lock: ${state.state.spineMode}
+      AM: ${state.state.avatarMeasurementType}
+      VRCH: ${state.state.userHeight}
+      SVRH: ${displayHeight}*
+
+      Tracking-
+      HMD:  //whether HMD is connected
+      Smooth: ${serverSettings.ratios?.smoothingStrength} //smoothing setting
+      Predict: ${serverSettings.ratios?.predictionStrength} //prediction setting
+      SkateC: ${serverSettings.toggles?.skatingCorrection} //skating correction
+      FloorC: ${serverSettings.toggles?.floorClip} //floor clip
+      FloorP: ${serverSettings.toggles?.footPlant} //foot plant(?)
+      Limits: ${serverSettings.toggles?.enforceConstraints} //skeletal limits
+      Mounting: ${resetSettings?.mountingMethod}, ${resetSettings?.armsMountingResetMode} //pose is which type, T pose is bottom one
+      StayAligned: ${settings.settings?.enabled}, ${degreeFormat.format(status.largestCorrection?.degrees ?? 0)} //state and largest correction
+      Versions: ${(__VERSION_TAG__ || __COMMIT_HASH__) + (__GIT_CLEAN__ ? '' : '-dirty')} //add driver version too
+
+      Network-
+      IP1: ${localIp}
+      firewall: ${
+        steps
+          .map((step) => step.id)
+          .includes(TrackingChecklistStepId.NETWORK_PROFILE_PUBLIC)
+          ? 'private'
+          : 'public'
+      }
+    `);
+  };
 
   const closeApp = async () => {
     if (!electron.isElectron) throw 'no electron';
@@ -171,14 +263,25 @@ export function TopBar({
               )}
               {(!doesMatchSettings || !isMobile) && <VersionTag />}
               {doesMatchSettings && (
-                <div
-                  className={classNames(
-                    'flex justify-around flex-col text-standard-bold text-status-special',
-                    'bg-status-special bg-opacity-20 rounded-lg px-3 select-text'
-                  )}
-                >
-                  {localIp || 'unknown local ip'}
-                </div>
+                <>
+                  <div
+                    className={classNames(
+                      'flex justify-around flex-col text-standard-bold text-status-special',
+                      'bg-status-special bg-opacity-20 rounded-lg px-3 select-text'
+                    )}
+                  >
+                    {localIp || 'unknown local ip'}
+                  </div>
+                  <Clickable
+                    className={classNames(
+                      'flex justify-around flex-col text-standard-bold text-status-special',
+                      'bg-status-special bg-opacity-20 rounded-lg px-3 select-text'
+                    )}
+                    onClick={copyInfo}
+                  >
+                    Copy Support Info
+                  </Clickable>
+                </>
               )}
 
               {version && electron.isElectron && (
