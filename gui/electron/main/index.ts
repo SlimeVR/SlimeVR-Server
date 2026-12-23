@@ -529,7 +529,6 @@ const spawnServer = async () => {
 
   const serverArgs = ['-Xmx128M', '-jar', serverJar];
   if (options.steam) serverArgs.push('--steam');
-  if (options.install) serverArgs.push('--install');
   if (options.noUdev) serverArgs.push('--no-udev');
 
   serverArgs.push('run');
