@@ -5,7 +5,7 @@ import { useWebsocketAPI } from './websocket-api';
 import { useConfig } from './config';
 import { useElectron } from './electron';
 
-export function useBHV() {
+export function useBVH() {
   const electron = useElectron();
   const { config } = useConfig();
   const { useRPCPacket, sendRPCPacket, useConnectedEffect } = useWebsocketAPI();

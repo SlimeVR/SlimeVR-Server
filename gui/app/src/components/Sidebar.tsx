@@ -23,7 +23,7 @@ import { Vector3 } from 'three';
 import { RecordIcon } from './commons/icon/RecordIcon';
 import { PauseIcon } from './commons/icon/PauseIcon';
 import { useConfig } from '@/hooks/config';
-import { useBHV } from '@/hooks/bvh';
+import { useBVH } from '@/hooks/bvh';
 import { usePauseTracking } from '@/hooks/pause-tracking';
 import { PlayIcon } from './commons/icon/PlayIcon';
 import { RecenterIcon } from './commons/icon/RecenterIcon';
@@ -37,7 +37,7 @@ export function PreviewControls({ open }: { open: boolean }) {
     state: bvhState,
     toggle: toggleBVH,
     available: bvhAvailable,
-  } = useBHV();
+  } = useBVH();
   const { paused, toggle: toggleTracking } = usePauseTracking();
 
   const { cmFormat } = useMemo(() => {
