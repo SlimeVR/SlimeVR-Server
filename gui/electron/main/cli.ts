@@ -3,10 +3,6 @@ import { Option, program } from 'commander';
 program
   .option('-p, --path <path>', 'set launch path')
   .option('-s, --steam', 'steam mode')
-  .option(
-    '--skip-server-if-running',
-    'gui will not launch the server if it is already running'
-  )
   .allowUnknownOption()
   // Allow passing arguments to Electron.
   .allowExcessArguments();

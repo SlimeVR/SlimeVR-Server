@@ -499,17 +499,14 @@ const isServerRunning = async () => !(await isPortAvailable(21110));
 const SERVER_OUTPUT_TAIL_LINES = 200;
 
 const spawnServer = async () => {
-  if (options.skipServerIfRunning && (await isServerRunning())) {
-    logger.info(
-      { skipServerIfRunning: options.skipServerIfRunning },
-      'Server is already running, skipping server start'
-    );
+  if (await isServerRunning()) {
+    logger.info('Server is already running, skipping server start');
     return;
   }
 
   const serverJar = findServerJar();
   if (!serverJar) {
-    logger.info('server jar not found, skipping');
+    logger.info('Server jar not found, skipping');
     return;
   }
   const sharedDir = dirname(serverJar);
@@ -588,6 +585,23 @@ const createFolders = async () => {
 let isQuitting = false;
 
 app.whenReady().then(async () => {
+  const locked = app.requestSingleInstanceLock();
+  if (!locked) {
+    const clicked = await dialog.showMessageBox({
+      type: 'warning',
+      title: 'SlimeVR',
+      message:
+        'Another instance of SlimeVR is already open. Opening multiple instances is not recommended outside of testing purposes.',
+      buttons: ['I know what I am doing!', 'Close and focus original window'],
+      defaultId: 1 /* Close and focus original window */,
+    });
+    if (clicked.response != 0 /* I know what I am doing! */) {
+      // Tell the main window to focus
+      app.requestSingleInstanceLock({ focus: true });
+      app.exit(1);
+    }
+  }
+
   protocol.handle('app', async (request) => {
     const { pathname } = new URL(request.url);
     const filePath = path.normalize(join(__dirname, '../renderer', pathname));
@@ -635,6 +649,14 @@ app.whenReady().then(async () => {
   createWindow();
 
   logger.info('SlimeVR started!');
+
+  app.on('second-instance', (e, argv, workingDirectory, additionalData: any) => {
+    logger.info({ workingDirectory, additionalData }, 'A second instance was opened');
+    if (additionalData?.focus && mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
 
   app.on('window-all-closed', () => {
     app.quit();
