@@ -20,6 +20,7 @@ import dev.slimevr.skeleton.inputprocessors.HeadPositionFallbackInputProcessor
 import dev.slimevr.skeleton.inputprocessors.NeckInputProcessor
 import dev.slimevr.skeleton.inputprocessors.SpineInputProcessor
 import dev.slimevr.skeleton.inputprocessors.ToesInputProcessor
+import dev.slimevr.skeleton.inputprocessors.FbtPrediction
 import dev.slimevr.skeleton.targetprocessors.FloorClipTargetProcessor
 import dev.slimevr.skeleton.targetprocessors.PositionalTargetProcessor
 import dev.slimevr.skeleton.targetprocessors.SkatingCorrectionTargetProcessor
@@ -297,6 +298,7 @@ class Skeleton(
 						SpineInputProcessor(settings),
 						NeckInputProcessor(),
 						DirectLinkInputProcessor(),
+						FbtPrediction(),
 						ArmsInputProcessor(),
 						FingersInputProcessor(),
 						ToesInputProcessor(),
