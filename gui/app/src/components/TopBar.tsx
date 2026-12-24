@@ -1,4 +1,4 @@
-import { ComponentProps, ReactNode, useContext, useState } from 'react';
+import { ComponentProps, ReactNode, useContext, useRef, useState } from 'react';
 import { NavLink, useMatch } from 'react-router-dom';
 import {
   RpcMessage,
@@ -8,6 +8,11 @@ import {
   SkeletonProportionsResponseT,
   TrackingChecklistStepId,
   SkeletonSettingsResponseT,
+  MountingMethod,
+  ArmsMountingResetMode,
+  VRCSpineMode,
+  VRCAvatarMeasurementType,
+  SkeletonProportionsRequestT,
 } from 'solarxr-protocol';
 import { useWebsocketAPI } from '@/hooks/websocket-api';
 import { CloseIcon } from './commons/icon/CloseIcon';
@@ -38,7 +43,7 @@ import { Clickable } from './commons/Clickable';
 import { useVRCConfig } from '@/hooks/vrc-config';
 import { EYE_HEIGHT_TO_HEIGHT_RATIO } from '@/hooks/height';
 import { useLocaleConfig } from '@/i18n/config';
-import { useTrackingChecklist } from '@/hooks/tracking-checklist';
+import { TrackingChecklistContectC } from '@/hooks/tracking-checklist';
 import {
   useStayAlignedSettings,
   useStayAlignedStatus,
@@ -111,15 +116,15 @@ export function TopBar({
   const doesMatchSettings = useMatch({
     path: '/settings/*',
   });
-  const { state } = useVRCConfig();
-  const [displayHeight, setDisplayHeight] = useState('');
-  const [serverSettings, setServerSettings] =
-    useState<SkeletonSettingsResponseT | null>();
   const { currentLocales } = useLocaleConfig();
-  const { steps } = useTrackingChecklist();
+  const { resetsSettings: resetSettings } = useResetsSettings();
+  const { state } = useVRCConfig();
   const settings = useStayAlignedSettings();
   const status = useStayAlignedStatus();
-  const { resetsSettings: resetSettings } = useResetsSettings();
+  const steps = useContext(TrackingChecklistContectC)?.steps;
+  const displayHeight = useRef(0);
+  const [serverSettings, setServerSettings] =
+    useState<SkeletonSettingsResponseT | null>();
 
   const meterFormat = Intl.NumberFormat(currentLocales, {
     style: 'unit',
@@ -138,13 +143,18 @@ export function TopBar({
   useRPCPacket(
     RpcMessage.SkeletonProportionsResponse,
     (settings: SkeletonProportionsResponseT) => {
-      const displayHeight =
-        settings.skeletonHeight / EYE_HEIGHT_TO_HEIGHT_RATIO; //convert hmdHeight to real height
-      const roundedHeight = Math.round(displayHeight * 10000) / 10000; // round to 4 digits
-      const formattedHeight = meterFormat.format(roundedHeight); //format in meters
-      setDisplayHeight(formattedHeight);
+      const height = settings.skeletonHeight / EYE_HEIGHT_TO_HEIGHT_RATIO;
+      const roundedHeight = Math.round(height * 10000) / 10000;
+      displayHeight.current = roundedHeight;
     }
   );
+
+  useConnectedEffect(() => {
+    sendRPCPacket(
+      RpcMessage.SkeletonProportionsRequest,
+      new SkeletonProportionsRequestT()
+    );
+  }, []);
 
   useRPCPacket(
     RpcMessage.SkeletonSettingsResponse,
@@ -156,35 +166,38 @@ export function TopBar({
   const copyInfo = () => {
     if (!state || !state.isSupported || !serverSettings || !status) {
       //"state" is VRC settings and "settings" as well as "status" is stay Aligned settings
+      console.log('cant copy to clipboard');
       return;
     }
 
     navigator.clipboard.writeText(`
       ### SlimeVR setup information
       Calibration-
-      Lock: ${state.state.spineMode}
-      AM: ${state.state.avatarMeasurementType}
-      VRCH: ${state.state.userHeight}
-      SVRH: ${displayHeight}*
+      Lock: ${VRCSpineMode[state.state.spineMode]}
+      AM: ${VRCAvatarMeasurementType[state.state.avatarMeasurementType]}
+      VRC Height: ${meterFormat.format(Math.round(state.state.userHeight * 10000) / 10000)}
+      SVR Height: ${meterFormat.format(displayHeight.current)}
 
       Tracking-
       HMD:  //whether HMD is connected
-      Smooth: ${serverSettings.ratios?.smoothingStrength} //smoothing setting
-      Predict: ${serverSettings.ratios?.predictionStrength} //prediction setting
-      SkateC: ${serverSettings.toggles?.skatingCorrection} //skating correction
-      FloorC: ${serverSettings.toggles?.floorClip} //floor clip
-      FloorP: ${serverSettings.toggles?.footPlant} //foot plant(?)
-      Limits: ${serverSettings.toggles?.enforceConstraints} //skeletal limits
-      Mounting: ${resetSettings?.mountingMethod}, ${resetSettings?.armsMountingResetMode} //pose is which type, T pose is bottom one
-      StayAligned: ${settings.settings?.enabled}, ${degreeFormat.format(status.largestCorrection?.degrees ?? 0)} //state and largest correction
+      Smooth: ${Math.trunc((serverSettings.ratios?.smoothingStrength ?? 0) * 100)}%
+      Predict: ${Math.trunc((serverSettings.ratios?.predictionStrength ?? 0) * 100)}%
+      Skate Correction: ${serverSettings.toggles?.skatingCorrection}
+      Floor Clip: ${serverSettings.toggles?.floorClip}
+      Floor Plant: ${serverSettings.toggles?.footPlant}
+      Skeletal Limits: ${serverSettings.toggles?.enforceConstraints}
+      Mounting Method: ${MountingMethod[resetSettings?.mountingMethod ?? 0]}, ${ArmsMountingResetMode[resetSettings?.armsMountingResetMode ?? 0]}
+      StayAligned: ${settings.settings?.enabled ? 'Enabled' : 'Disabled'}, ${degreeFormat.format(status.largestCorrection?.degrees ?? 0)}
       Versions: ${(__VERSION_TAG__ || __COMMIT_HASH__) + (__GIT_CLEAN__ ? '' : '-dirty')} //add driver version too
 
       Network-
-      IP1: ${localIp}
+      Local IP: ${localIp}
       firewall: ${
-        steps
-          .map((step) => step.id)
-          .includes(TrackingChecklistStepId.NETWORK_PROFILE_PUBLIC)
+        steps?.some(
+          (step) =>
+            step.id === TrackingChecklistStepId.NETWORK_PROFILE_PUBLIC &&
+            step.valid
+        )
           ? 'private'
           : 'public'
       }
