@@ -140,8 +140,6 @@ reset-mounting = รีเซ็ตตั้งศูนย์การติด
 reset-mounting-feet = รีเซ็ตทิศทางติดตั้งเท้า
 reset-mounting-fingers = รีเซ็ตการติดตั้งนิ้วมือ
 reset-yaw = รีเซ็ตแกนตั้ง
-reset-error-mounting-need_full_reset = ต้องรีเซ็ตทั้งหมดก่อนการตั้งศูนย์การติดตั้ง
-reset-error-yaw-need_full_reset = ต้องรีเซ็ตทั้งหมดก่อนรีเซ็ตแกนตั้ง
 
 ## Navigation bar
 
@@ -331,12 +329,6 @@ settings-driver-status-badge-disabled = ปิด
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = การกรองข้อมูล
-settings-general-tracker_mechanics-filtering-type-none = ไม่มีการกรอง
-settings-general-tracker_mechanics-filtering-type-none-description = ใช้ค่าการหมุนตามจริง จะไม่มีการกรองข้อมูลใดๆ
-settings-general-tracker_mechanics-filtering-type-smoothing = ทำให้ราบรื่น
-settings-general-tracker_mechanics-filtering-type-smoothing-description = ทำให้การเคลื่อนไหวราบรื่นขึ้น แต่จะเพิ่มความหน่วง
-settings-general-tracker_mechanics-filtering-type-prediction = คาดการณ์
-settings-general-tracker_mechanics-filtering-amount = ปริมาณ
 settings-general-tracker_mechanics-yaw-reset-smooth-time = เวลาหน่วงการรีเซ็ตแกนตั้ง(ตั้งที่ 0 วินาทีเพื่อปิดการใช้)
 settings-general-tracker_mechanics-save_mounting_reset = บันทึกค่าการตั้งศูนย์การติดตั้งโดยอัตโนมัติ
 settings-general-tracker_mechanics-save_mounting_reset-description =
@@ -375,31 +367,18 @@ settings-general-fk_settings-leg_tweak-skating_correction-amount = ปริม�
 settings-general-fk_settings-leg_fk = การจับตำแหน่งขา
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = บังคับรีเซ็ตการติดตั้งเท้า
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = บังคับรีเซ็ตการติดตั้งเท้าในระหว่างการรีเซ็ตการติดตั้งทั่วไป
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = ป้องกันไม่ให้ข้อต่อหมุนเกินขีดจำกัด
 settings-general-fk_settings-ik = ข้อมูลตำแหน่ง
 settings-general-fk_settings-skeleton_settings-ratios = สัดส่วนโครงกระดูก
 settings-general-fk_settings-self_localization-title = โหมด Mocap
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = เปิดใช้การรีเซ็ตด้วยการแตะแทร็กเกอร์ แทร็กเกอร์ที่อยู่สูงที่สุดบนลำตัวจะใช้สำหรับการรีเซ็ตแกนตั้ง แทร็กเกอร์ที่อยู่สูงที่สุดบนขาซ้ายใช้สำหรับรีเซ็ตทั้งหมด และแทร็กเกอร์ที่อยู่สูงที่สุดบนขาขวาใช้สำหรับรีเซ็ตตั้งศูนย์การติดตั้ง โดยการแตะจะต้องเกิดขึ้นภายในเวลา 0.3 วินาทีคูณด้วยจำนวนครั้งของการแตะเพื่อให้ระบบรับรู้
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps = { $amount } ครั้ง
 # This is a unit: 3 trackers, 2 trackers, 1 tracker
 # $amount (Number) - Amount of trackers
 settings-general-gesture_control-trackers = { $amount } ตัว
-settings-general-gesture_control-yawResetEnabled = ใช้การแตะเพื่อรีเซ็ตแกนตั้ง
-settings-general-gesture_control-yawResetDelay = เวลาหน่วงก่อนรีเซ็ตแกนตั้ง
-settings-general-gesture_control-yawResetTaps = แตะเพื่อรีเซ็ตแกนตั้ง
-settings-general-gesture_control-fullResetEnabled = ใช้การแตะเพื่อรีเซ็ตทั้งหมด
-settings-general-gesture_control-fullResetDelay = เวลาหน่วงก่อนรีเซ็ตทั้งหมด
-settings-general-gesture_control-fullResetTaps = แตะเพื่อรีเซ็ตทั้งหมด
-settings-general-gesture_control-mountingResetEnabled = ใช้การแตะเพื่อรีเซ็ตการตั้งศูนย์การติดตั้ง
-settings-general-gesture_control-mountingResetDelay = เวลาหน่วงก่อนทำการรีเซ็ตการติดตั้ง
-settings-general-gesture_control-mountingResetTaps = แตะเพื่อรีเซ็ตการติดตั้ง
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = จำนวนแทร็กเกอร์ที่เกินเกณฑ์
 
 ## Appearance settings
 
@@ -411,20 +390,16 @@ settings-general-interface-lang-description = เปลี่ยนภาษา�
 settings-general-interface-lang-placeholder = เลือกภาษาที่จะใช้
 # Keep the font name untranslated
 settings-interface-appearance-font = ฟอนต์ของ GUI
-settings-interface-appearance-font-description = ตัวเลือกนี้เปลี่ยนฟอนต์ที่ใช้อินเทอร์เฟซ
 settings-interface-appearance-font-placeholder = ฟอนต์เริ่มต้น
 settings-interface-appearance-font-os_font = ฟอนต์ของ OS
 settings-interface-appearance-font-slime_font = Font เริ่มต้น
 settings-interface-appearance-font_size = ขนาดฟอนต์พื้นฐาน
-settings-interface-appearance-font_size-description = ตัวเลือกนี้ส่งผลต่อขนาดฟอนต์ของอินเทอร์เฟซทั้งหมด ยกเว้นแผงการตั้งค่านี้
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = การแจ้งเตือนด้วยเสียง
-settings-general-interface-feedback_sound-description = ตัวเลือกนี้จะเล่นเสียงเมื่อมีการใช้การรีเซ็ต
 settings-general-interface-feedback_sound-volume = ระดับเสียง
 settings-general-interface-connected_trackers_warning = แจ้งเตือนแทร็กเกอร์ที่ยังเปิดอยู่
-settings-general-interface-connected_trackers_warning-description = ตัวเลือกนี้จะแสดงหน้าต่างป๊อปอัพทุกครั้งที่คุณพยายามออกจาก SlimeVR ในขณะที่มีแทร็กเกอร์เชื่อมต่ออยู่ตั้งแต่หนึ่งตัวขึ้นไป เตือนให้คุณปิดแทร็กเกอร์เมื่อใช้งานเสร็จเพื่อรักษาอายุแบตเตอรี่
 
 ## Behavior settings
 
@@ -990,7 +965,6 @@ tracking_checklist-NETWORK_PROFILE_PUBLIC-open = เปิด Control Panel
 tracking_checklist-STAY_ALIGNED_CONFIGURED = ตั้งค่า Stay Aligned
 tracking_checklist-STAY_ALIGNED_CONFIGURED-desc = บันทึกท่าท่างใน Stay Aligned เพื่อลดการดริฟท์
 tracking_checklist-ignore = ละเว้น
-preview-mocap_mode_soon = โหมด Mocap (เร็ว ๆ นี้™)
 preview-disable_render = ปิดการแสดงตัวอย่าง
 preview-disabled_render = การแสดงตัวอย่างถูกปิด
 toolbar-mounting_calibration = ตั้งศูนย์การติดตั้ง
