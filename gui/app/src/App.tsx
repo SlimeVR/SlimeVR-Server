@@ -242,13 +242,25 @@ export default function App() {
     )
       .then((res) => res.json())
       .catch(() => null)
-      .then((json: any[]) => json.filter((rl) => rl?.prerelease === false));
+      .then((json: any[]) =>
+        json.filter((rl) => {
+          if (!rl.tag_name) return false;
 
+          return (
+            // only keep full releases
+            rl.prerelease === false ||
+            // as well as prereleases with the same truncated version (chopping off e.g. '.rc.1')
+            (semver.prerelease(__VERSION_TAG__) &&
+              semver.truncate(rl.tag_name, 'patch') ==
+                semver.truncate(__VERSION_TAG__, 'patch'))
+          );
+        })
+      );
     if (!releases) return;
 
-    if (typeof releases[0].tag_name !== 'string') return;
-
-    const version = semver.coerce(releases[0].tag_name);
+    const version = semver.coerce(releases[0].tag_name, {
+      includePrerelease: true,
+    });
 
     if (version && semver.gt(version, __VERSION_TAG__)) {
       setUpdateFound(releases[0].tag_name);
