@@ -93,7 +93,7 @@ export function SettingRow({
             [classNames(
               'col-start-1 col-span-2 w-full',
               hasText ? 'row-start-3' : 'row-start-2',
-              'xs:col-start-2 xs:col-span-1 xs:row-start-1 xs:row-span-2 xs:w-56 lg:w-72'
+              'xs:col-start-2 xs:col-span-1 xs:row-start-1 xs:row-span-2 xs:w-64 lg:w-72'
             )]: controlWidth === 'wide',
           })}
         >
