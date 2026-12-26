@@ -25,6 +25,9 @@
 -dontwarn org.jetbrains.annotations.Async$Schedule
 -dontwarn reactor.blockhound.integration.BlockHoundIntegration
 
+# JDK-only, referenced by ktor's ReloadingZipFileSystem which we never use
+-dontwarn com.sun.nio.file.**
+
 -keep class io.ktor.** { *; }
 -keep class io.netty.** { *; }
 -keep class kotlin.reflect.jvm.internal.** { *; }
@@ -33,6 +36,11 @@
 -dontwarn io.netty.**
 -dontwarn com.typesafe.**
 -dontwarn org.slf4j.**
+
+# used by Sentry only when compileSdk>=37 but they forgot to add the proguard rule?
+# fixed by https://github.com/getsentry/sentry-java/commit/f09a512f8f470ddb8d43e949e29677ff540b2f8e
+# but it's not in a release yet, we can remove this on next 8.x release
+-dontwarn android.app.AnrWarningResult
 
 # Proguard configuration for Jackson 2.x
 # https://github.com/FasterXML/jackson-docs/wiki/JacksonOnAndroid
