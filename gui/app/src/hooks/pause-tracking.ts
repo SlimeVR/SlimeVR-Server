@@ -18,7 +18,7 @@ export function usePauseTracking() {
     const pause = new SetPauseTrackingRequestT(!paused);
     sendRPCPacket(RpcMessage.SetPauseTrackingRequest, pause);
 
-    if (!config) return;
+    if (!config?.feedbackSound) return;
     if (pause.pauseTracking) {
       restartAndPlay(trackingPauseSound, config.feedbackSoundVolume);
     } else {
