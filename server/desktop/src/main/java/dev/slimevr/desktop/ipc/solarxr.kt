@@ -137,7 +137,11 @@ suspend fun handleSolarXRBridge(
 		}
 	} finally {
 		AppLogger.solarxr.info("$name disconnected ($transport)")
-		bridge.disconnect()
-		coroutineContext.cancelChildren()
+		try {
+			bridge.drainInbound()
+		} finally {
+			bridge.disconnect()
+			coroutineContext.cancelChildren()
+		}
 	}
 }

@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import solarxr_protocol.rpc.LegTweaksTmpChange
 import solarxr_protocol.rpc.LegTweaksTmpClear
+import solarxr_protocol.rpc.SetPauseTrackingRequest
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -44,6 +45,16 @@ private fun TestScope.testConn(): Pair<SolarXRBridge, Skeleton> {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SkeletonSettingsTest {
+
+	@Test
+	fun `drain handles a queued pause request`() = runTest {
+		val (conn, skeleton) = testConn()
+
+		conn.rpcDispatcher.emit(SetPauseTrackingRequest(pauseTracking = true))
+		conn.drainInbound()
+
+		assertTrue(skeleton.context.state.value.paused)
+	}
 
 	@Test
 	fun `LegTweaksTmpChange disables the requested toggles`() = runTest {

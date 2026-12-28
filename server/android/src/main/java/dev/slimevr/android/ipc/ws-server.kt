@@ -65,7 +65,11 @@ suspend fun createAndroidSolarXRWebsocketServer(appContext: AppContextProvider) 
 						}
 					} finally {
 						AppLogger.ipc.info("$name disconnected (websocket)")
-						bridge.disconnect()
+						try {
+							bridge.drainInbound()
+						} finally {
+							bridge.disconnect()
+						}
 					}
 				}
 			}
