@@ -103,7 +103,7 @@ export function NumberSelector<T extends FieldValues = FieldValues>({
                   tabIndex={-1}
                   className={segment}
                   onClick={() => bump(false, true)}
-                  disabled={doubleStepFn(num, false) < min || disabled}
+                  disabled={stepFn(num, false) < min || disabled}
                 >
                   {showButtonWithNumber
                     ? decimalFormat.format(-doubleStep)
@@ -134,7 +134,7 @@ export function NumberSelector<T extends FieldValues = FieldValues>({
                   tabIndex={-1}
                   className={segment}
                   onClick={() => bump(true, true)}
-                  disabled={doubleStepFn(num, true) > max || disabled}
+                  disabled={stepFn(num, true) > max || disabled}
                 >
                   {showButtonWithNumber
                     ? decimalFormat.format(doubleStep)
