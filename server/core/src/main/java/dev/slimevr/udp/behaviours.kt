@@ -86,7 +86,7 @@ class PacketBehaviour : UDPConnectionBehaviour {
 			if (num == 0L && now - state.lastPacket > CONNECTION_TIMEOUT_MS) {
 				AppLogger.udp.info("Reconnecting")
 			} else if (num != null && num != 0L && num <= state.lastPacketNum) {
-				AppLogger.udp.warn("Received packet with wrong packet number")
+				AppLogger.udp.debug("Received packet with wrong packet number")
 				return@on
 			}
 			receiver.context.dispatch(UDPConnectionActions.LastPacket(packetNum = num, time = now))
