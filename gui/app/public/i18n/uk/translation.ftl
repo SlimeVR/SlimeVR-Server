@@ -237,12 +237,6 @@ settings-driver-enable = Увімкнути
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = Фільтрація
-settings-general-tracker_mechanics-filtering-type-none = Без фільтрації
-settings-general-tracker_mechanics-filtering-type-none-description = Використовуйте обертання як є. Ніякої фільтрації не зробить.
-settings-general-tracker_mechanics-filtering-type-smoothing = Згладжування
-settings-general-tracker_mechanics-filtering-type-smoothing-description = Згладжує рухи, але додає деяку затримку.
-settings-general-tracker_mechanics-filtering-type-prediction = Передбачення
-settings-general-tracker_mechanics-filtering-amount = Кількість
 settings-general-tracker_mechanics-yaw-reset-smooth-time = Час згладжування скидання рискання (0 сек. відключає згладжування)
 settings-general-tracker_mechanics-save_mounting_reset = Зберегти автоматичне калібрування положення трекерів
 settings-general-tracker_mechanics-save_mounting_reset-description =
@@ -276,7 +270,6 @@ settings-general-fk_settings-self_localization-title = Режим Мокап
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = Дозволяє запускати скидання, торкнувшись трекера. Трекер найвищий на вашому тулубі використовується для скидання рискання, трекер найвищий на лівій нозі використовується для повного скидання, а трекер найвищий на правій нозі використовується для скидання положення. Слід зазначити, що для реєстрації дотики мають тривати протягом 0,3 секунди.
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps =
@@ -286,17 +279,6 @@ settings-general-gesture_control-taps =
         [many] { $amount } дотиків
        *[other] { $amount } дотиків
     }
-settings-general-gesture_control-yawResetEnabled = Увімкнути дотик, щоб скинути нахил
-settings-general-gesture_control-yawResetDelay = Затримка скидання нахилу
-settings-general-gesture_control-yawResetTaps = Дотики для скидання нахилу
-settings-general-gesture_control-fullResetEnabled = Увімкнути дотик для повного скидання
-settings-general-gesture_control-fullResetDelay = Затримка повного скидання
-settings-general-gesture_control-fullResetTaps = Дотики для повного скидання
-settings-general-gesture_control-mountingResetEnabled = Увімкнути дотик для скидання положення
-settings-general-gesture_control-mountingResetDelay = Затримка скидання положення
-settings-general-gesture_control-mountingResetTaps = Дотики для скидання положення
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = Трекери перевищують поріг
 
 ## Appearance settings
 
@@ -308,20 +290,16 @@ settings-general-interface-lang-description = Змініть мову за за�
 settings-general-interface-lang-placeholder = Виберіть мову для використання
 # Keep the font name untranslated
 settings-interface-appearance-font = Шрифт GUI
-settings-interface-appearance-font-description = Це змінює шрифт, який використовується інтерфейсом.
 settings-interface-appearance-font-placeholder = Шрифт за замовчуванням
 settings-interface-appearance-font-os_font = Шрифт операційної системи
 settings-interface-appearance-font-slime_font = Шрифт за замовчуванням
 settings-interface-appearance-font_size = Базове масштабування шрифту
-settings-interface-appearance-font_size-description = Це впливає на розмір шрифту всього інтерфейсу, крім цієї панелі налаштувань.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Звук зворотного зв'язку
-settings-general-interface-feedback_sound-description = Ця опція відтворюватиме звуковий сигнал при спрацьовуванні скидання
 settings-general-interface-feedback_sound-volume = Гучність звуку зворотного зв'язку
 settings-general-interface-connected_trackers_warning = Попередження про підключені трекери
-settings-general-interface-connected_trackers_warning-description = Ця опція відображатиме спливаюче вікно кожного разу, коли ви намагатиметеся вийти зі SlimeVR, якщо підключено один або декілька трекерів. Він нагадує вам вимкнути ваші трекери, коли ви закінчите, щоб зберегти заряд батареї.
 
 ## Behavior settings
 

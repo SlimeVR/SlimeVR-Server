@@ -291,12 +291,6 @@ settings-driver-enable = enaybwe
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = fiwtewing~
-settings-general-tracker_mechanics-filtering-type-none = no fiwwtewing~
-settings-general-tracker_mechanics-filtering-type-none-description = use wowtations as is. wiw nawt do any fiwwtewing.
-settings-general-tracker_mechanics-filtering-type-smoothing = smowthing
-settings-general-tracker_mechanics-filtering-type-smoothing-description = smowthes movements but adds some watency~
-settings-general-tracker_mechanics-filtering-type-prediction = pwediction~
-settings-general-tracker_mechanics-filtering-amount = amownt
 settings-general-tracker_mechanics-yaw-reset-smooth-time = nyaw weset smootse taim (0s disaeblez smooting)
 settings-general-tracker_mechanics-save_mounting_reset = saiv awtomatic meownting weset calibwaytion
 settings-general-tracker_mechanics-save_mounting_reset-description =
@@ -325,13 +319,11 @@ settings-general-fk_settings-leg_tweak-toe_snap = toe snap
 settings-general-fk_settings-leg_tweak-foot_plant = pawb pwant
 settings-general-fk_settings-leg_tweak-skating_correction-amount = skawting cowwection stwength
 settings-general-fk_settings-leg_fk = leg twacking
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = pwevents da joins fwom wotating past da wimit
 settings-general-fk_settings-skeleton_settings-ratios = skeweton watios
 settings-general-fk_settings-self_localization-title = mocap mowd
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = awwows fow wesets to be twiggewed by bapping a twackew. teh twackew hyest up on youw towso is used fow yaw weset, the twackew hyest up on youw weft weg is use fow fuww reset, and da twackew hiest up on youw wight weg is used fow mounting weset. it shouwd be menshuned dat baps must bappen wifin 0.6 second to be wegistewed.
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps =
@@ -346,17 +338,6 @@ settings-general-gesture_control-trackers =
         [one] 1 twackew
        *[other] { $amount } twackews
     }
-settings-general-gesture_control-yawResetEnabled = enabwe bap to yaw weset
-settings-general-gesture_control-yawResetDelay = yaw weset deway
-settings-general-gesture_control-yawResetTaps = baps fow yaw weset
-settings-general-gesture_control-fullResetEnabled = enabwe bap to fuww weset
-settings-general-gesture_control-fullResetDelay = fuww weset deway
-settings-general-gesture_control-fullResetTaps = baps fow fuww weset
-settings-general-gesture_control-mountingResetEnabled = enable wap to weset mountwing
-settings-general-gesture_control-mountingResetDelay = mountwing weset deway
-settings-general-gesture_control-mountingResetTaps = baps for mountwing weset
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = twackews over thweshowd
 
 ## Appearance settings
 
@@ -368,20 +349,16 @@ settings-general-interface-lang-description = change the defawwt wanguage yuw wa
 settings-general-interface-lang-placeholder = sewect teh wanguage to use
 # Keep the font name untranslated
 settings-interface-appearance-font = gui fawnt
-settings-interface-appearance-font-description = dis change da fawnt use by da intewface.
 settings-interface-appearance-font-placeholder = defawt fawnt
 settings-interface-appearance-font-os_font = os fawnt
 settings-interface-appearance-font-slime_font = defawt fawnt
 settings-interface-appearance-font_size = bass fawn scawing
-settings-interface-appearance-font_size-description = dis affects da fawnt size of da whol intewface except dis setting panew.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = feeback sownd
-settings-general-interface-feedback_sound-description = dis awptshun wiww pway a sownd wen a weset is twiggered (meow~!)
 settings-general-interface-feedback_sound-volume = feedback sownd volyume
 settings-general-interface-connected_trackers_warning = Connected twackews wawning
-settings-general-interface-connected_trackers_warning-description = This option wiww show a pop-up evewy time you twy exiting SwimeVR whiwe having one ow mowe connected twackews. It weminds you to tuwn off youw twackews when you awe done to pwesewve battewy wife.
 
 ## Behavior settings
 

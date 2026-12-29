@@ -139,8 +139,6 @@ reset-mounting = Calibração de Montagem
 reset-mounting-feet = Calibrar Pés
 reset-mounting-fingers = Calibrar Dedos
 reset-yaw = Redefinir Rápido (Guinada)
-reset-error-mounting-need_full_reset = É necessário fazer uma redefinição completa antes da montagem
-reset-error-yaw-need_full_reset = É necessário executar "Redefinir Tudo" antes de "Redefinir Rápido (Guinada)"
 
 ## Navigation bar
 
@@ -330,12 +328,6 @@ settings-driver-status-badge-disabled = Desativado
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = Filtros
-settings-general-tracker_mechanics-filtering-type-none = Sem filtro
-settings-general-tracker_mechanics-filtering-type-none-description = Usa as rotações como estão. Não aplicará nenhuma filtragem.
-settings-general-tracker_mechanics-filtering-type-smoothing = Suavização
-settings-general-tracker_mechanics-filtering-type-smoothing-description = Suaviza os movimentos, mas adiciona um pouco de latência.
-settings-general-tracker_mechanics-filtering-type-prediction = Predição
-settings-general-tracker_mechanics-filtering-amount = Quantidade
 settings-general-tracker_mechanics-yaw-reset-smooth-time = Tempo de suavização do "Redefinir Rápido (Guinada)" (0s desativa a suavização)
 settings-general-tracker_mechanics-save_mounting_reset = Salvar calibração automática de montagem
 settings-general-tracker_mechanics-save_mounting_reset-description = Salva a calibração automática de montagem dos trackers entre reinicializações. Útil ao usar um traje em que os trackers não se movem entre as sessões. <b>Não recomendado para usuários normais!</b>
@@ -372,14 +364,12 @@ settings-general-fk_settings-leg_tweak-skating_correction-amount = Força da cor
 settings-general-fk_settings-leg_fk = Tracking de pernas
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = Forçar a calibração de montagem dos pés
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = Forçar a calibração de montagem dos pés durante a calibração de montagem do corpo.
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = Evita que as articulações rotacionem além de seu limite
 settings-general-fk_settings-ik = Dados de posição
 settings-general-fk_settings-skeleton_settings-ratios = Proporções do esqueleto
 settings-general-fk_settings-self_localization-title = Modo mocap
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = Permite que redefinições sejam acionadas ao tocar em um tracker. O tracker mais alto no tronco é usado para "Redefinir direção", o tracker mais alto na perna esquerda é usado para executar "Redefinir Tudo", e o tracker mais alto na perna direita é usado para a "Calibração de Montagem". Os toques devem ocorrer dentro do limite de 0,3 segundos multiplicado pelo número de toques para serem reconhecidos.
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps =
@@ -395,17 +385,6 @@ settings-general-gesture_control-trackers =
         [many] trackers
        *[other] trackers
     }
-settings-general-gesture_control-yawResetEnabled = Ativar toque para executar "Redefinir Rápido (Guinada)"
-settings-general-gesture_control-yawResetDelay = Atraso para executar "Redefinir Rápido (Guinada)"
-settings-general-gesture_control-yawResetTaps = Toques para executar "Redefinir Rápido (Guinada)"
-settings-general-gesture_control-fullResetEnabled = Ativar toque para executar "Redefinir Tudo"
-settings-general-gesture_control-fullResetDelay = Atraso do "Redefinir Tudo"
-settings-general-gesture_control-fullResetTaps = Toques para executar "Redefinir Tudo"
-settings-general-gesture_control-mountingResetEnabled = Ativar toque para realizar a "Calibração de Montagem"
-settings-general-gesture_control-mountingResetDelay = Atraso da calibração da montagem
-settings-general-gesture_control-mountingResetTaps = Toques para calibração de montagem
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = Trackers acima do limite
 
 ## Appearance settings
 
@@ -417,20 +396,16 @@ settings-general-interface-lang-description = Alterar o idioma padrão que prete
 settings-general-interface-lang-placeholder = Selecione o idioma que vai usar
 # Keep the font name untranslated
 settings-interface-appearance-font = Fonte da interface
-settings-interface-appearance-font-description = Isso altera a fonte usada pela interface.
 settings-interface-appearance-font-placeholder = Fonte padrão
 settings-interface-appearance-font-os_font = Fonte do sistema
 settings-interface-appearance-font-slime_font = Fonte padrão
 settings-interface-appearance-font_size = Escala da fonte
-settings-interface-appearance-font_size-description = Isso afeta o tamanho da fonte de toda a interface, exceto neste painel de configurações.
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = Som de feedback
-settings-general-interface-feedback_sound-description = Essa opção reproduzirá um som quando um reset for acionado.
 settings-general-interface-feedback_sound-volume = Volume do som de feedback
 settings-general-interface-connected_trackers_warning = Aviso de trackers conectados
-settings-general-interface-connected_trackers_warning-description = Essa opção exibirá um pop-up toda vez que você tentar fechar o SlimeVR enquanto tiver um ou mais trackers conectados. Ela o lembrará de desligar os trackers quando você terminar para preservar a vida útil da bateria.
 
 ## Behavior settings
 
@@ -1043,7 +1018,6 @@ tracking_checklist-NETWORK_PROFILE_PUBLIC-open = Abrir o Painel de Controle
 tracking_checklist-STAY_ALIGNED_CONFIGURED = Configurar o Manter Alinhado
 tracking_checklist-STAY_ALIGNED_CONFIGURED-desc = Grave as poses da função Manter Alinhado para reduzir o drift
 tracking_checklist-ignore = Ignorar
-preview-mocap_mode_soon = Modo Mocap (Em Breve™)
 preview-disable_render = Desativar renderização
 preview-disabled_render = Renderização desativada
 toolbar-mounting_calibration = Calibração de Montagem

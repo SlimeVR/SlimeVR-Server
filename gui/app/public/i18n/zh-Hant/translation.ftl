@@ -173,10 +173,6 @@ reset-mounting-feet = 重置腳部配戴
 reset-mounting-toes = 腳趾校正
 reset-mounting-fingers = 重置手指配戴
 reset-yaw = 左右偏擺重置
-reset-error-mounting-need_full_reset = 配戴校正前需要完整重置
-reset-error-yaw-need_full_reset = 左右偏擺重置前需要完整重置
-reset-error-need_positional_head = 踏步配戴校正需要搭配 VR 頭戴顯示器或是可定位的追蹤器
-reset-error-no_trackers = 沒有可用的追蹤器
 reset-error-no_feet_tracker = 未指定/沒有腳部追蹤器
 
 ## Navigation bar
@@ -265,7 +261,6 @@ tracker-infos-display_name = 顯示名稱
 tracker-infos-custom_name = 自訂名稱
 tracker-infos-url = 追蹤器 URL
 tracker-infos-hardware_identifier = 硬體 ID
-tracker-infos-data_type = 資料型態
 tracker-infos-imu = 慣性測量單元 (IMU)
 tracker-infos-board_type = 主板
 tracker-infos-network_version = 通訊協定版本
@@ -483,13 +478,6 @@ settings-general-mounting_method = 配戴校正方法
 settings-general-mounting_method-pose_only = 僅用於姿勢型配戴校正。
 settings-general-mounting_method-description = 校正追蹤器的配戴方向時，要使用哪種校正方法來進行。
 settings-general-tracker_mechanics-filtering = 濾波
-settings-general-tracker_mechanics-filtering-type-none = 不進行濾波
-settings-general-tracker_mechanics-filtering-type-none-description = 使用原始資料，不進行濾波。
-settings-general-tracker_mechanics-filtering-type-smoothing = 平滑型
-settings-general-tracker_mechanics-filtering-type-smoothing-description = 讓運動更加平滑，但會增加一些延遲。
-settings-general-tracker_mechanics-filtering-type-prediction = 預測型
-settings-general-tracker_mechanics-filtering-amount = 濾波強度
-settings-general-tracker_mechanics-filtering-amount-no_filtering = 選擇一個濾波方法來設定強度。
 settings-general-fk_settings-reset_behaviour_group = 重置行為
 settings-general-tracker_mechanics-yaw-reset-smooth-time = 左右偏擺重置平滑過渡時間
 settings-general-tracker_mechanics-yaw-reset-smooth-time-description = 進行左右偏移重置時，平滑化追蹤器的旋轉角度。0 秒會關閉此選項。
@@ -515,7 +503,6 @@ settings-stay_aligned-debug-copy-short = 複製
 
 ## Keybinds Page
 
-settings-keybinds-description = 變更不同捷徑的快捷鍵
 keybind_config-keybind_name = 快捷鍵
 keybind_config-keybind_value = 組合鍵
 settings-keybinds_reset-all-button = 重置全部設定
@@ -558,7 +545,6 @@ settings-general-fk_settings-leg_fk = 腿部追蹤
 settings-general-fk_settings-leg_fk-reset_mounting_feet-v1 = 強制重置腳部配戴
 settings-general-fk_settings-leg_fk-reset_mounting_feet-description-v1 = 使用普通的配戴重置時，強制重置腳部配戴。
 settings-general-fk_settings-constraints_group = 約束
-settings-general-fk_settings-enforce_joint_constraints-enforce_constraints-description = 避免關節旋轉超出極限
 settings-general-fk_settings-position_group = 定位追蹤
 settings-general-fk_settings-ik = 定位資料
 settings-general-fk_settings-reset_settings-reset_reliable_reference_attitude = 重置頭戴顯示器上下旋轉
@@ -578,7 +564,6 @@ settings-general-fk_settings-self_localization-title = 動作捕捉模式
 
 ## Gesture control settings (tracker tapping)
 
-settings-general-gesture_control-description = 使用敲擊追蹤器的方法觸發重置。敲擊軀幹所配戴的最高的追蹤器會啟用左右偏擺重置，敲擊左腳配戴最高的追蹤器會觸發完整重置，敲擊右腳配戴最高的追蹤器會觸發配戴重置。請注意，需要在 0.3 秒內滿足敲擊次數才會觸發。
 # This is a unit: 3 taps, 2 taps, 1 tap
 # $amount (Number) - Amount of taps (touches to the tracker's case)
 settings-general-gesture_control-taps =
@@ -588,27 +573,12 @@ settings-general-gesture_control-taps =
 # This is a unit: 3 trackers, 2 trackers, 1 tracker
 # $amount (Number) - Amount of trackers
 settings-general-gesture_control-trackers = { $amount } 個追蹤器
-settings-general-gesture_control-column-reset = 重置
 settings-general-gesture_control-column-tracker = 追蹤器
 settings-general-gesture_control-column-taps = 敲擊次數
 settings-general-gesture_control-column-delay = 延遲
 settings-general-gesture_control-yawReset-name = 左右偏擺重置
 settings-general-gesture_control-fullReset-name = 完整重置
 settings-general-gesture_control-mountingReset-name = 配戴校正
-settings-general-gesture_control-yawResetEnabled = 敲擊以左右偏擺重置
-settings-general-gesture_control-yawResetDelay = 左右偏擺重置延遲
-settings-general-gesture_control-yawResetTaps = 左右偏擺重置敲擊次數
-settings-general-gesture_control-yawResetTracker = 左右偏擺重置的追蹤器
-settings-general-gesture_control-fullResetEnabled = 敲擊以完整重置
-settings-general-gesture_control-fullResetDelay = 完整重置延遲
-settings-general-gesture_control-fullResetTaps = 完整重置敲擊次數
-settings-general-gesture_control-fullResetTracker = 完整重置的追蹤器
-settings-general-gesture_control-mountingResetEnabled = 敲擊以配戴重置
-settings-general-gesture_control-mountingResetDelay = 重置配戴延遲
-settings-general-gesture_control-mountingResetTaps = 重置配戴敲擊次數
-settings-general-gesture_control-mountingResetTracker = 配戴重置的追蹤器
-# The number of trackers that can have higher acceleration before a tap is rejected
-settings-general-gesture_control-numberTrackersOverThreshold = 觸發敲擊判定的最多追蹤器數量
 
 ## Appearance settings
 
@@ -629,20 +599,16 @@ settings-general-interface-crowdin_in_context-enable = 開啟情境式翻譯
 settings-general-interface-crowdin_in_context-close = 關閉情境式翻譯
 # Keep the font name untranslated
 settings-interface-appearance-font = UI 字體
-settings-interface-appearance-font-description = 本設定會修改 UI 所使用的字體。
 settings-interface-appearance-font-placeholder = 預設字體
 settings-interface-appearance-font-os_font = 作業系統字體
 settings-interface-appearance-font-slime_font = 預設字體
 settings-interface-appearance-font_size = 文字縮放
-settings-interface-appearance-font_size-description = 本設定會影響整個 UI 的文字大小，除了本設定面板以外。
 
 ## Notification settings
 
 settings-general-interface-feedback_sound = 聲音回饋
-settings-general-interface-feedback_sound-description = 啟用本選項後，觸發重置時會發出提示音。
 settings-general-interface-feedback_sound-volume = 聲音回饋音量
 settings-general-interface-connected_trackers_warning = 已連接追蹤器警告
-settings-general-interface-connected_trackers_warning-description = 啟用本選項後，每次當退出 SlimeVR 時仍有追蹤器連接著會顯示通知，提醒你在使用完畢時關閉追蹤器電源來節省電池電量。
 
 ## Behavior settings
 
@@ -671,7 +637,6 @@ settings-interface-behavior-skeleton_mesh-label = 使用 3D 造形
 settings-interface-behavior-skeleton_mesh-lines = 線形
 settings-interface-behavior-skeleton_mesh-mesh = 3D 造形
 settings-interface-behavior-controller_nav = 遊戲控制器操作
-settings-interface-behavior-controller_nav-description = 使用遊戲控制器選擇項目操作，十字鍵或左搖桿移動游標，A 鍵選擇，B 鍵返回，只有在連接控制器時才會使用。按住 Ctrl 或是 Alt 加上鍵盤方向鍵會以相同方式移動游標。
 
 ## Serial settings
 
@@ -754,7 +719,6 @@ settings-osc-vrchat-status-output-last-frame = 最後傳送幀資料：{ $elapse
 settings-osc-vrchat-status-output-no-frame = 尚未傳送幀資料。
 settings-osc-vrchat-status-source-manual = 手動
 settings-osc-vrchat-status-source-auto = 自動偵測
-settings-osc-vrchat-status-oscquery-disabled = OSCQuery 已關閉（手動網路模式）
 settings-osc-vrchat-status-oscquery-advertising = 在 { $port } 埠廣播
 settings-osc-vrchat-status-oscquery-searching = 尚未找到 VRChat 客戶端。
 settings-osc-vrchat-status-oscquery-discovered-title = 已發現的 VRChat 客戶端：
@@ -865,7 +829,6 @@ settings-home-table_columns = 表格欄位
 settings-home-table_columns-desc = 選擇哪些欄位要顯示在追蹤器表格上
 settings-home-display_group = 顯示
 settings-home-tracker_display = 追蹤器資訊
-settings-home-tracker_display-desc = 選擇哪些額外資訊要顯示在追蹤器上
 settings-home-tracker_display-battery_voltage = 電池電壓
 settings-home-tracker_display-numeric_signal = 訊號強度數值
 
@@ -1263,7 +1226,6 @@ home-settings-close = 關閉
 home-connection_group-wifi = Wi-Fi 追蹤器
 home-connection_group-driver = VR 裝置
 home-no_trackers-title = 追蹤器尚未連接
-home-no_trackers-description = 連接追蹤器或是打開既有的追蹤器來開始使用
 home-no_trackers-connect = 連接追蹤器
 home-no_trackers-guide = 閱讀設定指南
 # Accessible names and tooltips for the icon-only buttons in a connection group's toolbox
@@ -1519,7 +1481,6 @@ tracking_checklist-VRCHAT_OSC_TRACKING_DISABLED-desc =
     <OscTrackingLink>開啟方法看這裡。</OscTrackingLink>
 tracking_checklist-VRCHAT_OSC_TRACKING_DISABLED-open = 開啟 VRChat OSC 設定
 tracking_checklist-ignore = 忽略
-preview-mocap_mode_soon = 動作捕捉模式（即將推出™）
 preview-disable_render = 停用預覽
 preview-disabled_render = 預覽已停用
 preview-render_mode = 變更渲染模式

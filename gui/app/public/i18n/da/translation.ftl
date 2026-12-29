@@ -212,12 +212,6 @@ settings-driver-enable = Aktiver
 ## Tracker mechanics
 
 settings-general-tracker_mechanics-filtering = Filtrering
-settings-general-tracker_mechanics-filtering-type-none = Ingen filtrering
-settings-general-tracker_mechanics-filtering-type-none-description = Brug rotationer, som de er. Vil ikke foretage nogen filtrering.
-settings-general-tracker_mechanics-filtering-type-smoothing = Udjævning
-settings-general-tracker_mechanics-filtering-type-smoothing-description = Udjævner bevægelser, men tilføjer en smule latens.
-settings-general-tracker_mechanics-filtering-type-prediction = Forudsigelse
-settings-general-tracker_mechanics-filtering-amount = Mængde
 
 ## Stay Aligned pose recorder
 
@@ -246,7 +240,6 @@ settings-general-gesture_control-taps =
         [one] tryk
        *[other] tryk
     }
-settings-general-gesture_control-yawResetEnabled = Aktivér tryk for at yaw resette
 
 ## Appearance settings
 
@@ -259,7 +252,6 @@ settings-general-interface-lang-placeholder = Vælg det sprog, der skal bruges
 ## Notification settings
 
 settings-general-interface-feedback_sound = Feedback lyd
-settings-general-interface-feedback_sound-description = Denne indstilling afspiller en lyd, når du nulstiller
 settings-general-interface-feedback_sound-volume = Feedback lydstyrke
 
 ## Behavior settings
