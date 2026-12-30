@@ -166,6 +166,12 @@ class SolarXRBridge(
 			}
 	}
 
+	suspend fun drainInbound() {
+		dataFeedDispatcher.drain()
+		rpcDispatcher.drain()
+		driverDispatcher.drain()
+	}
+
 	fun disconnect() {
 		dispose()
 		appContext.server.context.dispatch(VRServerActions.SolarXRDisconnected(id))

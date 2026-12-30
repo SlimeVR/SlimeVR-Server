@@ -40,6 +40,19 @@ class EventDispatcherTest {
 	}
 
 	@Test
+	fun `drain waits for previously emitted events to be handled`() = runTest {
+		val seen = mutableListOf<Int>()
+		val dispatcher = EventDispatcher<TestEvent>("test", backgroundScope)
+		dispatcher.on<TestEvent.A> { seen += it.n }.launchIn(backgroundScope)
+
+		dispatcher.emit(TestEvent.A(1))
+		dispatcher.emit(TestEvent.A(2))
+		dispatcher.drain()
+
+		assertContentEquals(listOf(1, 2), seen)
+	}
+
+	@Test
 	fun `a handler only receives the type it subscribed to`() = runTest {
 		val a = mutableListOf<Int>()
 		val b = mutableListOf<Int>()

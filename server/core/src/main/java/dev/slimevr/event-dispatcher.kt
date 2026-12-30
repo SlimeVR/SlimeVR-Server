@@ -1,6 +1,7 @@
 package dev.slimevr
 
 import dev.slimevr.logging.AppLogger
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.DisposableHandle
@@ -70,7 +71,23 @@ class EventDispatcher<T : Any>(
 	// enqueueDepth is what the producer saw in the mailbox at send time. Depth 0 means nothing was
 	// ahead of this event, so its whole queue wait is the scheduler getting the parked drain coroutine
 	// back onto a thread, not a backlog. Splitting the wait on it is what separates the two.
-	private class Envelope<T>(val payload: T, val enqueuedAtNanos: Long, val enqueueDepth: Int)
+	private sealed interface Envelope<out T : Any> {
+		val enqueuedAtNanos: Long
+		val enqueueDepth: Int
+
+		class Event<T : Any>(
+			val payload: T,
+			override val enqueuedAtNanos: Long,
+			override val enqueueDepth: Int,
+		) : Envelope<T>
+
+		class Barrier(
+			val completed: CompletableDeferred<Unit>,
+		) : Envelope<Nothing> {
+			override val enqueuedAtNanos: Long = 0
+			override val enqueueDepth: Int = 0
+		}
+	}
 
 	private val subs = CopyOnWriteArrayList<Sub<T>>()
 
@@ -105,24 +122,31 @@ class EventDispatcher<T : Any>(
 		scope.launch {
 			for (envelope in mailbox) {
 				depth.decrementAndGet()
-				val type = envelope.payload::class
+				when (envelope) {
+					is Envelope.Barrier -> envelope.completed.complete(Unit)
 
-				val waitNanos = System.nanoTime() - envelope.enqueuedAtNanos
-				if (waitNanos > peakWaitNanos.get()) peakWaitNanos.set(waitNanos)
-				metrics?.recordQueueWait(waitNanos, envelope.enqueueDepth)
+					is Envelope.Event -> {
+						val payload = envelope.payload
+						val type = payload::class
 
-				val handlersStartNanos = System.nanoTime()
-				if (metrics == null) {
-					for (sub in handlersFor(type)) sub.action(envelope.payload)
-				} else {
-					for (sub in handlersFor(type)) {
-						val start = System.nanoTime()
-						sub.action(envelope.payload)
-						metrics?.recordHandler(System.nanoTime() - start, type)
+						val waitNanos = System.nanoTime() - envelope.enqueuedAtNanos
+						if (waitNanos > peakWaitNanos.get()) peakWaitNanos.set(waitNanos)
+						metrics?.recordQueueWait(waitNanos, envelope.enqueueDepth)
+
+						val handlersStartNanos = System.nanoTime()
+						if (metrics == null) {
+							for (sub in handlersFor(type)) sub.action(payload)
+						} else {
+							for (sub in handlersFor(type)) {
+								val start = System.nanoTime()
+								sub.action(payload)
+								metrics?.recordHandler(System.nanoTime() - start, type)
+							}
+						}
+						val handlersNanos = System.nanoTime() - handlersStartNanos
+						if (handlersNanos > peakHandlerNanos.get()) peakHandlerNanos.set(handlersNanos)
 					}
 				}
-				val handlersNanos = System.nanoTime() - handlersStartNanos
-				if (handlersNanos > peakHandlerNanos.get()) peakHandlerNanos.set(handlersNanos)
 			}
 		}
 
@@ -143,17 +167,33 @@ class EventDispatcher<T : Any>(
 		val now = System.nanoTime()
 		metrics?.recordArrival(now)
 
-		val envelope = Envelope(event, now, if (metrics != null) depth.get() else 0)
+		val envelope = Envelope.Event(event, now, if (metrics != null) depth.get() else 0)
+		enqueue(envelope)
+	}
+
+	/** Suspends until every event already emitted has been handled. */
+	suspend fun drain() {
+		val completed = CompletableDeferred<Unit>()
+		if (!enqueue(Envelope.Barrier(completed))) return
+		completed.await()
+	}
+
+	private suspend fun enqueue(envelope: Envelope<T>): Boolean {
 		val result = mailbox.trySend(envelope)
-		if (result.isSuccess) return recordDepth()
-		if (result.isClosed) return
+		if (result.isSuccess) {
+			recordDepth()
+			return true
+		}
+		if (result.isClosed) return false
 
 		stalled.incrementAndGet()
-		try {
+		return try {
 			mailbox.send(envelope)
 			recordDepth()
+			true
 		} catch (_: ClosedSendChannelException) {
 			// The owner can go away between the trySend above and here.
+			false
 		}
 	}
 
